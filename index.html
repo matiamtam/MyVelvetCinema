@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121014" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VelvetCinema" />
   <title>MyVelvetCinema — The Archive</title>
-  <link rel="icon" type="image/jpeg" href="myicon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="myicon.png" />
+  <link rel="apple-touch-icon" href="myicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -1594,6 +1601,141 @@
       }
       .favorites-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .castle-page {
+        margin: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        min-height: 100dvh;
+      }
+
+      .castle-banner {
+        height: 88px;
+      }
+
+      .castle-banner-title {
+        font-size: 2.35rem;
+        padding: 2px 18px 4px;
+      }
+
+      .top-nav-strip {
+        flex-direction: column;
+      }
+
+      .nav-brand-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--ink-rule);
+        justify-content: center;
+        padding: 9px 12px;
+      }
+
+      .nav-links-group {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        border-bottom: 1px solid var(--ink-rule);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .nav-tab-btn {
+        padding: 10px 14px;
+        font-size: 0.82rem;
+        min-height: 40px;
+      }
+
+      .nav-right-controls {
+        border-left: none;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .top-search-wrap {
+        width: 100%;
+        order: 10;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      input[type="search"],
+      select,
+      textarea,
+      .top-search-input,
+      .watched-search-input,
+      .sort-select,
+      .picker-select,
+      .mp3-track-select {
+        font-size: 16px !important;
+        min-height: 38px;
+      }
+
+      .retro-btn {
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 0.78rem;
+      }
+
+      .mp3-btn {
+        width: 42px;
+        height: 36px;
+      }
+
+      .mp3-btn.is-play {
+        width: 54px;
+      }
+
+      .center-column {
+        padding: 16px 14px 32px;
+      }
+
+      .side-column {
+        padding: 12px 14px;
+      }
+
+      .side-panel-img {
+        max-height: 150px;
+      }
+
+      .poster-wall-grid,
+      .lists-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+      }
+
+      .modal-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+      }
+
+      .modal-panel {
+        padding: 18px 14px;
+        max-height: 88dvh;
+      }
+
+      .modal-poster {
+        max-width: 170px;
+        margin: 0 auto;
+      }
+
+      .calendar-days {
+        gap: 2px;
+      }
+
+      .cal-day {
+        min-height: 46px;
+        padding: 2px;
       }
     }
 
@@ -4925,6 +5067,13 @@ var MP3_TRACKS = [
 
       renderAll();
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
   </script>
 </body>
 </html>
