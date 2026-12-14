@@ -3830,26 +3830,28 @@
       }
 
       function parseCsvRows(text) {
-        var rows = [], row = [], field = '', inQuotes = false;
-        for (var i = 0; i < text.length; i++) {
-          var ch = text[i], next = text[i + 1];
-          if (inQuotes) {
-            if (ch === '"' && next === '"') { field += '"'; i++; }
-            else if (ch === '"') { inQuotes = false; }
-            else { field += ch; }
-          } else if (ch === '"') { inQuotes = true; }
-          else if (ch === ',') { row.push(field); field = ''; }
-          else if (ch === '
-' && next === '
-') { row.push(field); rows.push(row); row = []; field = ''; i++; }
-          else if (ch === '
-' || ch === '
-') { row.push(field); rows.push(row); row = []; field = ''; }
-          else { field += ch; }
-        }
-        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-        return rows;
-      }
+  var rows = [], row = [], field = '', inQuotes = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { field += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { field += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === '\r' && next === '\n') {
+      row.push(field); rows.push(row); row = []; field = ''; i++;
+    } else if (ch === '\n' || ch === '\r') {
+      row.push(field); rows.push(row); row = []; field = '';
+    } else if (ch === ',') {
+      row.push(field); field = '';
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
 
       async function processLetterboxdCsv(csvText, fileName, explicitMode) {
         var cleanText = csvText.replace(/^﻿/, '');
