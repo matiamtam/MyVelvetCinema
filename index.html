@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css" />
+  <link id="theme-cursor-link" rel="stylesheet" href="https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css" />
 
   <style>
     :root {
@@ -57,6 +57,142 @@
       background-position: center;
       background-repeat: no-repeat;
       background-attachment: fixed;
+    }
+
+
+    body.theme-gothic {
+      --paper-bg: #0b0a0c;
+      --paper-card: #121014;
+      --paper-input: #1a171e;
+      --paper-hover: #241f29;
+      --ink-dark: #ebe4d8;
+      --ink-muted: #a69b9d;
+      --ink-faint: #6c6266;
+      --ink-rule: #463c44;
+      --accent-rose: #c93b5b;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(235, 228, 216, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(160, 40, 65, 0.05) 1px, transparent 0);
+    }
+
+    body.theme-gothic.has-custom-bg {
+      background-image:
+        linear-gradient(rgba(11, 10, 12, 0.78), rgba(11, 10, 12, 0.84)),
+        var(--custom-bg-image);
+    }
+
+    body.theme-gothic .castle-page {
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
+    }
+
+    body.theme-gothic .main-window-view.has-main-bg {
+      background-image:
+        linear-gradient(rgba(18, 16, 20, 0.82), rgba(18, 16, 20, 0.9)),
+        var(--custom-bg-image);
+    }
+
+    body.theme-gothic .castle-banner {
+      background-color: #16131a;
+      background-image:
+        radial-gradient(rgba(235, 228, 216, 0.22) 1.1px, transparent 1.15px),
+        radial-gradient(rgba(140, 32, 54, 0.25) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(18, 16, 20, 0.35) 0%, rgba(7, 6, 9, 0.75) 100%);
+    }
+
+    body.theme-gothic .castle-banner-title {
+      background: rgba(18, 16, 20, 0.9);
+      color: var(--ink-dark);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    body.theme-gothic .side-column {
+      background: rgba(14, 12, 16, 0.94);
+    }
+
+    body.theme-gothic .mp3-widget {
+      background: #17141b;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    body.theme-gothic .mp3-screen {
+      background: #1e242b;
+      border-color: var(--ink-rule);
+    }
+
+    body.theme-gothic .mp3-track-title {
+      color: #eef2f6;
+    }
+
+    body.theme-gothic .mp3-track-artist,
+    body.theme-gothic .mp3-time-row {
+      color: #a8b4c0;
+    }
+
+    body.theme-gothic .mp3-progress-bar {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    body.theme-gothic .mp3-progress-fill {
+      background: #d8c7b8;
+    }
+
+    body.theme-gothic .retro-btn-primary {
+      background: #d8cfc2;
+      color: #121014;
+    }
+
+    body.theme-gothic .retro-btn-primary:hover {
+      background: #ebe4d8;
+    }
+
+    body.theme-gothic .nav-tab-btn.is-active,
+    body.theme-gothic .retro-btn.is-active,
+    body.theme-gothic .mp3-btn.is-play,
+    body.theme-gothic .mini-cal-day.is-today,
+    body.theme-gothic .slot-row.is-active {
+      background: #d8cfc2;
+      color: #121014;
+    }
+
+    body.theme-gothic .retro-btn-danger {
+      border-color: #b9385a;
+      color: #ff9cb3;
+      background: rgba(185, 56, 90, 0.14);
+    }
+
+    body.theme-gothic .retro-btn-danger:hover {
+      background: #b9385a;
+      color: #fff;
+    }
+
+    body.theme-gothic .toggle-icon-btn.is-liked {
+      background: rgba(185, 56, 90, 0.22);
+      border-color: #d94b6d;
+      color: #ff9eb5;
+    }
+
+    body.theme-gothic .toggle-icon-btn.is-favorite {
+      background: rgba(212, 168, 67, 0.18);
+      border-color: #d4a843;
+      color: #f3d284;
+    }
+
+    body.theme-gothic .list-detail-hero-box.has-banner::before {
+      background: rgba(18, 16, 20, 0.84);
+    }
+
+    .gothic-divider {
+      text-align: center;
+      font-family: "Georgia", serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      color: var(--ink-muted);
+      margin: 4px 0 18px;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Outer Castle Page Frame */
@@ -579,9 +715,8 @@
       text-align: center;
       line-height: 1.1;
       color: var(--ink-dark);
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--ink-rule);
+      margin-bottom: 4px;
+      padding-bottom: 2px;
     }
 
     .status-banner {
@@ -1545,6 +1680,7 @@
         <!-- CENTER PANEL (Scrollable Main View) -->
         <main class="center-column" id="center-panel" aria-live="polite">
           <h1 id="center-main-heading" class="center-hero-title">Movies Archive</h1>
+          <div id="center-hero-divider" class="gothic-divider" aria-hidden="true">♰─────────────────────*༺♱༻*───────────────────────♰</div>
           <div id="status-banner" class="status-banner" role="status"></div>
 
           <!-- Search Matches View -->
@@ -1564,7 +1700,7 @@
               </div>
               <div id="favorites-grid" class="favorites-grid"></div>
             </section>
-
+          <div class="gothic-divider" aria-hidden="true">♰─────────────────────*༺♱༻*───────────────────────♰</div>
             <section id="liked-section" class="center-section" aria-labelledby="liked-heading">
               <div class="section-header">
                 <h2 id="liked-heading" class="section-heading">Liked films</h2>
@@ -1579,7 +1715,7 @@
                 <div id="liked-grid" class="poster-wall-grid"></div>
               </div>
             </section>
-
+          <div class="gothic-divider" aria-hidden="true">♰─────────────────────*༺♱༻*───────────────────────♰</div>
             <section id="watched-section" class="center-section" aria-labelledby="watched-heading">
               <div class="section-header">
                 <h2 id="watched-heading" class="section-heading">Watched films</h2>
@@ -1618,6 +1754,8 @@
               <div id="fav-shows-grid" class="favorites-grid"></div>
             </div>
 
+
+          <div class="gothic-divider" aria-hidden="true">♰─────────────────────*༺♱༻*───────────────────────♰</div>
             <div class="center-section" aria-labelledby="shows-watchlist-heading">
               <div class="section-header">
                 <h2 id="shows-watchlist-heading" class="section-heading">Watchlist</h2>
@@ -1625,6 +1763,8 @@
               <div id="shows-watchlist-grid" class="poster-wall-grid"></div>
             </div>
 
+
+          <div class="gothic-divider" aria-hidden="true">♰─────────────────────*༺♱༻*───────────────────────♰</div>
             <div class="center-section">
               <div class="section-header">
                 <h2 class="section-heading">Watched shows</h2>
@@ -1728,7 +1868,7 @@
 
           <div class="status-note-box">
             <div class="status-note-head">
-              <span>current films&shows</span>
+              <span>current films&amp;shows</span>
               <span id="reel-count-badge">0 entries</span>
             </div>
           </div>
@@ -1761,7 +1901,7 @@
     </div>
 
     <footer class="page-footer-strip">
-      <span>MyVelvetCinema · Single-File HTML</span>
+      <span>MyVelvetCinema</span>
       <span>c. velvet archive</span>
     </footer>
   </div>
@@ -1797,6 +1937,14 @@
     <div class="drawer-head">
       <h2 class="drawer-title">Appearance</h2>
       <button id="appearance-drawer-close" class="modal-close" style="position:static;" type="button" aria-label="Close Appearance Drawer">&times;</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Change Theme</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="theme-light-btn" class="retro-btn is-active" type="button" data-theme-choice="light">Velvet Parchment</button>
+        <button id="theme-gothic-btn" class="retro-btn" type="button" data-theme-choice="gothic">Gothic Black</button>
+      </div>
     </div>
 
     <div class="drawer-block">
@@ -2305,6 +2453,35 @@ var MP3_TRACKS = [
       var selectedCalendarYear = null;
       var likedCollapsed = false;
       var watchedCollapsed = false;
+      var THEME_STORAGE_KEY = 'mvc_theme_v1';
+      var currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+
+      var LIGHT_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css';
+      var DARK_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/flying-bat-5800d7f1-32.css';
+
+      function applyTheme(themeName) {
+        currentTheme = themeName === 'gothic' ? 'gothic' : 'light';
+        document.body.classList.toggle('theme-gothic', currentTheme === 'gothic');
+        var cursorLink = document.getElementById('theme-cursor-link');
+        if (cursorLink) {
+          cursorLink.setAttribute('href', currentTheme === 'gothic' ? DARK_CURSOR_CSS : LIGHT_CURSOR_CSS);
+        }
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+        } catch (e) {}
+        document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === currentTheme);
+        });
+      }
+
+      document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          applyTheme(btn.getAttribute('data-theme-choice'));
+        });
+      });
+
+      applyTheme(currentTheme);
+
       var currentPosterFrame = localStorage.getItem(FRAME_STORAGE_KEY) || 'none';
 
       var bgState = { images: [], activeId: null, useImage: false };
