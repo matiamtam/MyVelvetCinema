@@ -4455,13 +4455,11 @@
             return;
           }
           var choice = prompt(
-            'Type the number of the entry to add:
-
-' +
-            candidates.map(function(entry, index) {
-              return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-            }).join('
-')
+  'Type the number of the entry to add:\n' +
+  candidates.map(function(entry, index) {
+    return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
+  }).join('\n')
+);
           );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
