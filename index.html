@@ -34,7 +34,8 @@
     }
 
     body {
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       font-family: "Libre Baskerville", Georgia, serif;
       font-size: 13px;
       line-height: 1.55;
@@ -61,16 +62,41 @@
     /* Outer Castle Page Frame */
     .castle-page {
       max-width: 1120px;
-      margin: 18px auto 48px;
+      height: calc(100vh - 28px);
+      margin: 14px auto;
       background: var(--paper-card);
       border: 1.5px solid var(--ink-rule);
       box-shadow: 0 12px 32px rgba(38, 34, 30, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Main window view supporting custom background images */
+    .main-window-view {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--paper-card);
+    }
+
+    .main-window-view.has-main-bg {
+      background-image:
+        linear-gradient(rgba(250, 248, 244, 0.78), rgba(250, 248, 244, 0.86)),
+        var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
     }
 
     /* Top Stippled Castle Banner */
     .castle-banner {
       position: relative;
-      height: 225px;
+      height: 150px;
+      flex-shrink: 0;
       border-bottom: 1.5px solid var(--ink-rule);
       background-color: #dcd6ca;
       background-image:
@@ -94,19 +120,20 @@
       position: relative;
       z-index: 2;
       font-family: "Pinyon Script", "Alex Brush", cursive;
-      font-size: clamp(3.2rem, 7vw, 4.9rem);
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
       font-weight: 400;
       color: var(--ink-dark);
       background: rgba(250, 248, 244, 0.88);
-      padding: 4px 34px 8px;
+      padding: 2px 30px 6px;
       border-top: 1px solid var(--ink-rule);
       border-bottom: 1px solid var(--ink-rule);
       letter-spacing: 0.02em;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
-    /* Top Navigation Strip (Matches Reference Nav Bar) */
+    /* Top Navigation Strip */
     .top-nav-strip {
+      flex-shrink: 0;
       display: flex;
       align-items: stretch;
       justify-content: space-between;
@@ -192,21 +219,12 @@
       position: relative;
       display: flex;
       align-items: center;
-      width: 175px;
-    }
-
-    .search-magnifier-icon {
-      position: absolute;
-      left: 8px;
-      width: 13px;
-      height: 13px;
-      color: var(--ink-muted);
-      pointer-events: none;
+      width: 165px;
     }
 
     .top-search-input {
       width: 100%;
-      padding: 5px 8px 5px 25px;
+      padding: 5px 8px;
       border: 1px solid var(--ink-rule);
       background: var(--paper-input);
       color: var(--ink-dark);
@@ -264,19 +282,25 @@
       color: #fff;
     }
 
-    /* 3-Column Castle Layout (Left Panel | Center Panel | Right Panel) */
+    /* 3-Column Castle Layout: Fixed Side Panels + Scrollable Center View */
     .castle-grid {
       display: grid;
       grid-template-columns: 225px minmax(0, 1fr) 245px;
-      min-height: 760px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
     }
 
     .side-column {
+      position: sticky;
+      top: 0;
+      height: 100%;
+      overflow-y: auto;
       padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      background: var(--paper-bg);
+      gap: 14px;
+      background: rgba(244, 241, 234, 0.92);
     }
 
     .left-column {
@@ -288,8 +312,10 @@
     }
 
     .center-column {
+      height: 100%;
+      overflow-y: auto;
       padding: 20px 26px 42px;
-      background: var(--paper-card);
+      background: transparent;
       min-width: 0;
     }
 
@@ -374,7 +400,7 @@
 
     .side-panel-img {
       width: 100%;
-      max-height: 210px;
+      max-height: 190px;
       object-fit: cover;
       border: 1px solid var(--ink-rule);
       display: block;
@@ -383,8 +409,8 @@
     .side-panel-placeholder {
       border: 1px dashed var(--ink-rule);
       background: var(--paper-input);
-      padding: 24px 10px;
-      font-size: 0.72rem;
+      padding: 18px 8px;
+      font-size: 0.7rem;
       color: var(--ink-muted);
     }
 
@@ -415,35 +441,28 @@
       background: var(--paper-hover);
     }
 
-    /* Right Column Profile & Status Blocks */
-    .profile-box {
+    /* Right Column Dead Poets Society Quote & Status Blocks */
+    .quote-box {
       border: 1px solid var(--ink-rule);
       background: var(--paper-card);
-      padding: 8px;
-      text-align: center;
+      padding: 10px;
+      text-align: left;
     }
 
-    .profile-heading {
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 6px;
+    .quote-box-text {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--ink-dark);
     }
 
-    .profile-avatar {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 185px;
-      object-fit: cover;
-      border: 1px solid var(--ink-rule);
-      display: block;
-      margin: 0 auto 6px;
-    }
-
-    .profile-tags {
+    .quote-box-source {
+      margin-top: 6px;
       font-size: 0.68rem;
+      font-weight: 700;
       color: var(--ink-muted);
-      border-top: 1px solid var(--ink-rule);
-      padding-top: 5px;
+      text-align: right;
     }
 
     .status-note-box {
@@ -1405,6 +1424,7 @@
     }
 
     .page-footer-strip {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1416,8 +1436,29 @@
     }
 
     @media (max-width: 960px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .castle-page {
+        height: auto;
+        overflow: visible;
+      }
+      .main-window-view {
+        overflow: visible;
+      }
       .castle-grid {
         grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .side-column {
+        position: static;
+        height: auto;
+        overflow-y: visible;
+      }
+      .center-column {
+        height: auto;
+        overflow-y: visible;
       }
       .left-column,
       .right-column {
@@ -1464,10 +1505,6 @@
 
       <div class="nav-right-controls">
         <div class="top-search-wrap">
-          <svg class="search-magnifier-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
           <input
             id="top-browse-search"
             class="top-search-input"
@@ -1483,252 +1520,250 @@
       </div>
     </nav>
 
-    <!-- Main 3-Column Castle Body -->
-    <div class="castle-grid">
-      <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Stamps) -->
-      <aside class="side-column left-column" aria-label="Left panel">
-        <div class="mini-cal-box">
-          <div id="mini-cal-title" class="mini-cal-title">12 / 2026</div>
-          <div class="mini-cal-grid" id="mini-cal-grid"></div>
-          <div class="mini-cal-nav">
-            <button id="mini-cal-prev" type="button">&lt;--- prev</button>
-            <button id="mini-cal-next" type="button">next ---&gt;</button>
-          </div>
-        </div>
-
-        <div class="side-panel-card" id="side-panel-1-box">
-          <span class="side-panel-label">side panel 1</span>
-          <div id="side-panel-1-media">
-            <div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>
-          </div>
-        </div>
-
-        <div class="side-panel-card">
-          <span class="side-panel-label">neighbors</span>
-          <div class="neighbors-grid">
-            <button type="button" class="neighbor-stamp" data-jump-view="home">fav films</button>
-            <button type="button" class="neighbor-stamp" data-jump-view="shows">tv vault</button>
-            <button type="button" class="neighbor-stamp" data-jump-view="calendar">watch log</button>
-            <button type="button" class="neighbor-stamp" data-jump-view="lists">curated</button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- CENTER PANEL (Main View — Replaces Royal Decree) -->
-      <main class="center-column" id="center-panel" aria-live="polite">
-        <h1 id="center-main-heading" class="center-hero-title">My Velvet Cinema</h1>
-        <div id="status-banner" class="status-banner" role="status"></div>
-
-        <!-- Search Matches View -->
-        <section id="browse-view" class="view-panel is-hidden" aria-label="Search matches">
-          <div class="section-header">
-            <h2 id="browse-heading" class="fallback-title">SHOWING MATCHES FOR ""</h2>
-            <button id="browse-back-btn" class="retro-btn" type="button">Back</button>
-          </div>
-          <div id="browse-grid" class="poster-wall-grid"></div>
-        </section>
-
-        <!-- 1. Movie View (Default Main View: Hero Heading, Favorite Films, Liked Films, Watched Films) -->
-        <div id="home-view" class="view-panel">
-          <section id="favorites-section" class="center-section" aria-labelledby="favorites-heading">
-            <div class="section-header">
-              <h2 id="favorites-heading" class="section-heading">Favorite films</h2>
+    <!-- Main Window View (Target for Background Changes + Fixed Side Panels + Scrollable Center) -->
+    <div id="main-window-view" class="main-window-view">
+      <div class="castle-grid">
+        <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Stamps) -->
+        <aside class="side-column left-column" aria-label="Left panel">
+          <div class="mini-cal-box">
+            <div id="mini-cal-title" class="mini-cal-title">12 / 2026</div>
+            <div class="mini-cal-grid" id="mini-cal-grid"></div>
+            <div class="mini-cal-nav">
+              <button id="mini-cal-prev" type="button">&lt;--- prev</button>
+              <button id="mini-cal-next" type="button">next ---&gt;</button>
             </div>
-            <div id="favorites-grid" class="favorites-grid"></div>
+          </div>
+
+          <div class="side-panel-card" id="side-panel-1-box">
+            <span class="side-panel-label">side panel 1</span>
+            <div id="side-panel-1-media">
+              <div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>
+            </div>
+          </div>
+
+          <div class="side-panel-card">
+            <span class="side-panel-label">neighbors</span>
+            <div class="neighbors-grid">
+              <button type="button" class="neighbor-stamp" data-jump-view="home">fav films</button>
+              <button type="button" class="neighbor-stamp" data-jump-view="shows">tv vault</button>
+              <button type="button" class="neighbor-stamp" data-jump-view="calendar">watch log</button>
+              <button type="button" class="neighbor-stamp" data-jump-view="lists">curated</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER PANEL (Scrollable Main View) -->
+        <main class="center-column" id="center-panel" aria-live="polite">
+          <h1 id="center-main-heading" class="center-hero-title">Movies Archive</h1>
+          <div id="status-banner" class="status-banner" role="status"></div>
+
+          <!-- Search Matches View -->
+          <section id="browse-view" class="view-panel is-hidden" aria-label="Search matches">
+            <div class="section-header">
+              <h2 id="browse-heading" class="fallback-title">SHOWING MATCHES FOR ""</h2>
+              <button id="browse-back-btn" class="retro-btn" type="button">Back</button>
+            </div>
+            <div id="browse-grid" class="poster-wall-grid"></div>
           </section>
 
-          <section id="liked-section" class="center-section" aria-labelledby="liked-heading">
-            <div class="section-header">
-              <h2 id="liked-heading" class="section-heading">Liked films</h2>
-              <div class="section-controls">
-                <button id="toggle-liked-btn" class="retro-btn" type="button" aria-expanded="true">
-                  <span id="toggle-liked-arrow">▾</span>
-                  <span id="toggle-liked-label">Hide</span>
-                </button>
+          <!-- 1. Movie View (Default Main View: Favorite Films, Liked Films, Watched Films) -->
+          <div id="home-view" class="view-panel">
+            <section id="favorites-section" class="center-section" aria-labelledby="favorites-heading">
+              <div class="section-header">
+                <h2 id="favorites-heading" class="section-heading">Favorite films</h2>
               </div>
+              <div id="favorites-grid" class="favorites-grid"></div>
+            </section>
+
+            <section id="liked-section" class="center-section" aria-labelledby="liked-heading">
+              <div class="section-header">
+                <h2 id="liked-heading" class="section-heading">Liked films</h2>
+                <div class="section-controls">
+                  <button id="toggle-liked-btn" class="retro-btn" type="button" aria-expanded="true">
+                    <span id="toggle-liked-arrow">▾</span>
+                    <span id="toggle-liked-label">Hide</span>
+                  </button>
+                </div>
+              </div>
+              <div id="liked-collapsible" class="collapsible-content">
+                <div id="liked-grid" class="poster-wall-grid"></div>
+              </div>
+            </section>
+
+            <section id="watched-section" class="center-section" aria-labelledby="watched-heading">
+              <div class="section-header">
+                <h2 id="watched-heading" class="section-heading">Watched films</h2>
+                <div class="section-controls">
+                  <input
+                    id="watched-search-input"
+                    class="watched-search-input"
+                    type="search"
+                    placeholder="Search films..."
+                    aria-label="Search films"
+                    autocomplete="off"
+                  />
+                  <select id="sort-watched-select" class="sort-select" aria-label="Sort watched films">
+                    <option value="watchDate">Sort: Watch Date</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="releaseYear">Sort: Release Year</option>
+                  </select>
+                  <button id="toggle-watched-btn" class="retro-btn" type="button" aria-expanded="true">
+                    <span id="toggle-watched-arrow">▾</span>
+                    <span id="toggle-watched-label">Hide</span>
+                  </button>
+                </div>
+              </div>
+              <div id="watched-collapsible" class="collapsible-content">
+                <div id="watched-grid" class="poster-wall-grid"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 2. Show View -->
+          <section id="shows-view" class="view-panel is-hidden" aria-label="Shows archive">
+            <div class="center-section">
+              <div class="section-header">
+                <h2 class="section-heading">Favorite shows</h2>
+              </div>
+              <div id="fav-shows-grid" class="favorites-grid"></div>
             </div>
-            <div id="liked-collapsible" class="collapsible-content">
-              <div id="liked-grid" class="poster-wall-grid"></div>
+
+            <div class="center-section">
+              <div class="section-header">
+                <h2 class="section-heading">Watched shows</h2>
+                <div class="section-controls">
+                  <input
+                    id="shows-search-input"
+                    class="watched-search-input"
+                    type="search"
+                    placeholder="Search shows..."
+                    aria-label="Search shows"
+                    autocomplete="off"
+                  />
+                  <select id="sort-shows-select" class="sort-select" aria-label="Sort watched shows">
+                    <option value="watchDate">Sort: Watch Date</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="releaseYear">Sort: Release Year</option>
+                  </select>
+                </div>
+              </div>
+              <div id="watched-shows-grid" class="poster-wall-grid"></div>
             </div>
           </section>
 
-          <section id="watched-section" class="center-section" aria-labelledby="watched-heading">
-            <div class="section-header">
-              <h2 id="watched-heading" class="section-heading">Watched films</h2>
-              <div class="section-controls">
-                <input
-                  id="watched-search-input"
-                  class="watched-search-input"
-                  type="search"
-                  placeholder="Search films..."
-                  aria-label="Search films"
-                  autocomplete="off"
-                />
-                <select id="sort-watched-select" class="sort-select" aria-label="Sort watched films">
-                  <option value="watchDate">Sort: Watch Date</option>
-                  <option value="rating">Sort: Rating</option>
-                  <option value="releaseYear">Sort: Release Year</option>
-                </select>
-                <button id="toggle-watched-btn" class="retro-btn" type="button" aria-expanded="true">
-                  <span id="toggle-watched-arrow">▾</span>
-                  <span id="toggle-watched-label">Hide</span>
-                </button>
+          <!-- 3. Lists View -->
+          <section id="lists-view" class="view-panel is-hidden" aria-label="Lists">
+            <div id="lists-overview-container">
+              <div class="section-header">
+                <h2 class="section-heading">Lists</h2>
+                <button id="new-list-btn" class="retro-btn retro-btn-primary" type="button">+ New List</button>
               </div>
+              <div id="lists-grid" class="lists-grid"></div>
             </div>
-            <div id="watched-collapsible" class="collapsible-content">
-              <div id="watched-grid" class="poster-wall-grid"></div>
+
+            <div id="list-detail-container" style="display:none;">
+              <div class="section-header">
+                <button id="list-detail-back-btn" class="retro-btn" type="button">← Back to Lists</button>
+                <div class="section-controls">
+                  <button id="list-detail-edit-art-btn" class="retro-btn" type="button">Edit Cover &amp; Banner</button>
+                  <button id="list-detail-add-film-btn" class="retro-btn retro-btn-primary" type="button">+ Add Film</button>
+                </div>
+              </div>
+              <div id="list-detail-hero-box" class="list-detail-hero-box">
+                <div>
+                  <h2 id="list-detail-title" class="section-heading"></h2>
+                  <p id="list-detail-count" class="movie-meta"></p>
+                </div>
+              </div>
+              <div id="list-detail-grid" class="poster-wall-grid"></div>
             </div>
           </section>
-        </div>
 
-        <!-- 2. Show View -->
-        <section id="shows-view" class="view-panel is-hidden" aria-label="Shows archive">
-          <div class="center-section">
-            <div class="section-header">
-              <h2 class="section-heading">Favorite shows</h2>
+          <!-- 4. Calendar View -->
+          <section id="calendar-view" class="view-panel is-hidden" aria-label="Monthly watch calendar">
+            <div class="calendar-top-bar">
+              <span id="calendar-bar-label" style="font-size:0.78rem; font-weight:700;">2026 Watch Calendar</span>
+              <div id="calendar-year-buttons" class="calendar-year-buttons"></div>
             </div>
-            <div id="fav-shows-grid" class="favorites-grid"></div>
+            <div id="calendar-months-container"></div>
+          </section>
+
+          <!-- 5. Guide View -->
+          <section id="guide-view" class="view-panel is-hidden" aria-label="User Guide">
+            <div class="section-header">
+              <h2 class="section-heading">Archive Guide</h2>
+            </div>
+            <div class="center-section" style="font-size:0.82rem; line-height:1.65;">
+              <p style="margin-bottom:10px;">
+                <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Top 5 Favorite Films:</strong> Drag and drop cards inside <strong>Favorite films</strong> to reorder your top 5. Click any entry card to read or edit your notes.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Data Drawer:</strong> Click <strong>data</strong> to load missing Trakt posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Appearance Drawer:</strong> Click <strong>appearance</strong> to change the main window background or upload custom images for <strong>Side Panel 1</strong>, <strong>Side Panel 2</strong>, and the top <strong>Banner</strong>.
+              </p>
+              <p>
+                <strong>MP3 Player:</strong> Use the player in the right panel to play, pause, skip forward/back, or switch between your MP3 tracks.
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <!-- RIGHT PANEL (Side Panel 2 above Dead Poets Society Quote + Status + MP3 Player) -->
+        <aside class="side-column right-column" aria-label="Right panel">
+          <div class="side-panel-card" id="side-panel-2-box">
+            <span class="side-panel-label">side panel 2</span>
+            <div id="side-panel-2-media">
+              <div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>
+            </div>
           </div>
 
-          <div class="center-section">
-            <div class="section-header">
-              <h2 class="section-heading">Watched shows</h2>
-              <div class="section-controls">
-                <input
-                  id="shows-search-input"
-                  class="watched-search-input"
-                  type="search"
-                  placeholder="Search shows..."
-                  aria-label="Search shows"
-                  autocomplete="off"
-                />
-                <select id="sort-shows-select" class="sort-select" aria-label="Sort watched shows">
-                  <option value="watchDate">Sort: Watch Date</option>
-                  <option value="rating">Sort: Rating</option>
-                  <option value="releaseYear">Sort: Release Year</option>
-                </select>
+          <div class="quote-box" aria-label="Dead Poets Society quote">
+            <p class="quote-box-text">
+              "Medicine, law, business, engineering, these are all noble pursuits, and necessary to sustain life. But poetry, beauty, romance, love, these are what we stay alive for."
+            </p>
+            <div class="quote-box-source">― Dead Poets Society</div>
+          </div>
+
+          <div class="status-note-box">
+            <div class="status-note-head">
+              <span>current reel</span>
+              <span id="reel-count-badge">0 entries</span>
+            </div>
+            <div class="status-line"><span>🎞</span><span>Trakt auto-fill ready</span></div>
+            <div class="status-line"><span>♥</span><span>Liked &amp; favorite shelves</span></div>
+            <div class="status-line"><span>📅</span><span>Monthly watch calendar</span></div>
+          </div>
+
+          <!-- Working MP3 Player (Play/Pause, Prev, Next Only + Track List) -->
+          <div class="mp3-widget" aria-label="MP3 track player">
+            <div class="mp3-screen">
+              <div id="mp3-title" class="mp3-track-title">No MP3 tracks loaded</div>
+              <div id="mp3-artist" class="mp3-track-artist">Add .mp3 URLs in MP3_TRACKS</div>
+              <div id="mp3-progress-bar" class="mp3-progress-bar" title="Seek">
+                <div id="mp3-progress-fill" class="mp3-progress-fill"></div>
+              </div>
+              <div class="mp3-time-row">
+                <span id="mp3-current-time">0:00</span>
+                <span id="mp3-duration">0:00</span>
               </div>
             </div>
-            <div id="watched-shows-grid" class="poster-wall-grid"></div>
-          </div>
-        </section>
 
-        <!-- 3. Lists View -->
-        <section id="lists-view" class="view-panel is-hidden" aria-label="Lists">
-          <div id="lists-overview-container">
-            <div class="section-header">
-              <h2 class="section-heading">Lists</h2>
-              <button id="new-list-btn" class="retro-btn retro-btn-primary" type="button">+ New List</button>
+            <div class="mp3-controls-row">
+              <button id="mp3-prev-btn" class="mp3-btn" type="button" title="Previous track" aria-label="Previous track">|&lt;</button>
+              <button id="mp3-play-btn" class="mp3-btn is-play" type="button" title="Play or Pause" aria-label="Play or Pause">▶</button>
+              <button id="mp3-next-btn" class="mp3-btn" type="button" title="Next track" aria-label="Next track">&gt;|</button>
             </div>
-            <div id="lists-grid" class="lists-grid"></div>
-          </div>
 
-          <div id="list-detail-container" style="display:none;">
-            <div class="section-header">
-              <button id="list-detail-back-btn" class="retro-btn" type="button">← Back to Lists</button>
-              <div class="section-controls">
-                <button id="list-detail-edit-art-btn" class="retro-btn" type="button">Edit Cover &amp; Banner</button>
-                <button id="list-detail-add-film-btn" class="retro-btn retro-btn-primary" type="button">+ Add Film</button>
-              </div>
-            </div>
-            <div id="list-detail-hero-box" class="list-detail-hero-box">
-              <div>
-                <h2 id="list-detail-title" class="section-heading"></h2>
-                <p id="list-detail-count" class="movie-meta"></p>
-              </div>
-            </div>
-            <div id="list-detail-grid" class="poster-wall-grid"></div>
+            <select id="mp3-track-select" class="mp3-track-select" aria-label="Select MP3 track"></select>
+            <audio id="mp3-audio-el" preload="metadata"></audio>
           </div>
-        </section>
-
-        <!-- 4. Calendar View -->
-        <section id="calendar-view" class="view-panel is-hidden" aria-label="Monthly watch calendar">
-          <div class="calendar-top-bar">
-            <span id="calendar-bar-label" style="font-size:0.78rem; font-weight:700;">2026 Watch Calendar</span>
-            <div id="calendar-year-buttons" class="calendar-year-buttons"></div>
-          </div>
-          <div id="calendar-months-container"></div>
-        </section>
-
-        <!-- 5. Guide View -->
-        <section id="guide-view" class="view-panel is-hidden" aria-label="User Guide">
-          <div class="section-header">
-            <h2 class="section-heading">Archive Guide</h2>
-          </div>
-          <div class="center-section" style="font-size:0.82rem; line-height:1.65;">
-            <p style="margin-bottom:10px;">
-              <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
-            </p>
-            <p style="margin-bottom:10px;">
-              <strong>Top 5 Favorite Films:</strong> Drag and drop cards inside <strong>Favorite films</strong> to reorder your top 5. Click any entry card to read or edit your notes.
-            </p>
-            <p style="margin-bottom:10px;">
-              <strong>Data Drawer:</strong> Click <strong>data</strong> to load missing Trakt posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
-            </p>
-            <p style="margin-bottom:10px;">
-              <strong>Appearance Drawer:</strong> Click <strong>appearance</strong> to change the page background or upload custom images for <strong>Side Panel 1</strong>, <strong>Side Panel 2</strong>, and the top <strong>Banner</strong>.
-            </p>
-            <p>
-              <strong>MP3 Player:</strong> Use the player in the right panel to play, pause, skip forward/back, or switch between your MP3 tracks.
-            </p>
-          </div>
-        </section>
-      </main>
-
-      <!-- RIGHT PANEL (Profile + Status + MP3 Player + Side Panel 2) -->
-      <aside class="side-column right-column" aria-label="Right panel">
-        <div class="profile-box">
-          <div class="profile-heading">Cinema Keeper</div>
-          <img
-            class="profile-avatar"
-            src="velvetcake.jpg"
-            alt="Keeper portrait"
-            onerror="this.style.display='none'"
-          />
-          <div class="profile-tags">film &amp; tv archive · local storage</div>
-        </div>
-
-        <div class="status-note-box">
-          <div class="status-note-head">
-            <span>current reel</span>
-            <span id="reel-count-badge">0 entries</span>
-          </div>
-          <div class="status-line"><span>🎞</span><span>Trakt auto-fill ready</span></div>
-          <div class="status-line"><span>♥</span><span>Liked &amp; favorite shelves</span></div>
-          <div class="status-line"><span>📅</span><span>Monthly watch calendar</span></div>
-        </div>
-
-        <!-- Working MP3 Player (Play/Pause, Prev, Next Only + Track List) -->
-        <div class="mp3-widget" aria-label="MP3 track player">
-          <div class="mp3-screen">
-            <div id="mp3-title" class="mp3-track-title">No MP3 tracks loaded</div>
-            <div id="mp3-artist" class="mp3-track-artist">Add .mp3 URLs in MP3_TRACKS</div>
-            <div id="mp3-progress-bar" class="mp3-progress-bar" title="Seek">
-              <div id="mp3-progress-fill" class="mp3-progress-fill"></div>
-            </div>
-            <div class="mp3-time-row">
-              <span id="mp3-current-time">0:00</span>
-              <span id="mp3-duration">0:00</span>
-            </div>
-          </div>
-
-          <div class="mp3-controls-row">
-            <button id="mp3-prev-btn" class="mp3-btn" type="button" title="Previous track" aria-label="Previous track">|&lt;</button>
-            <button id="mp3-play-btn" class="mp3-btn is-play" type="button" title="Play or Pause" aria-label="Play or Pause">▶</button>
-            <button id="mp3-next-btn" class="mp3-btn" type="button" title="Next track" aria-label="Next track">&gt;|</button>
-          </div>
-
-          <select id="mp3-track-select" class="mp3-track-select" aria-label="Select MP3 track"></select>
-          <audio id="mp3-audio-el" preload="metadata"></audio>
-        </div>
-
-        <div class="side-panel-card" id="side-panel-2-box">
-          <span class="side-panel-label">side panel 2</span>
-          <div id="side-panel-2-media">
-            <div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>
-          </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
     </div>
 
     <footer class="page-footer-strip">
@@ -1763,7 +1798,7 @@
     </div>
   </aside>
 
-  <!-- APPEARANCE DRAWER (Change Background + Side Panel 1, Side Panel 2, Banner Uploads; No Theme Switcher) -->
+  <!-- APPEARANCE DRAWER -->
   <aside id="appearance-drawer" class="side-drawer" aria-label="Appearance settings">
     <div class="drawer-head">
       <h2 class="drawer-title">Appearance</h2>
@@ -1771,7 +1806,7 @@
     </div>
 
     <div class="drawer-block">
-      <span class="drawer-block-label">Change Background</span>
+      <span class="drawer-block-label">Change Main Window Background</span>
       <label for="bg-upload-input" class="retro-btn" style="cursor:pointer;">
         Upload Background Image (Max 3)
       </label>
@@ -2297,13 +2332,20 @@
           btn.classList.toggle('is-active', btn.getAttribute('data-frame-choice') === currentPosterFrame);
         });
 
+        // Apply custom background to the main window view rather than body/outer wrapper
+        var mainWindowEl = document.getElementById('main-window-view');
         var activeBg = bgState.images.find(function(item) { return item.id === bgState.activeId; });
-        if (bgState.useImage && activeBg && activeBg.dataUrl) {
-          document.body.classList.add('has-custom-bg');
-          document.body.style.setProperty('--custom-bg-image', 'url("' + activeBg.dataUrl + '")');
-        } else {
-          document.body.classList.remove('has-custom-bg');
-          document.body.style.setProperty('--custom-bg-image', 'none');
+        document.body.classList.remove('has-custom-bg');
+        document.body.style.setProperty('--custom-bg-image', 'none');
+
+        if (mainWindowEl) {
+          if (bgState.useImage && activeBg && activeBg.dataUrl) {
+            mainWindowEl.classList.add('has-main-bg');
+            mainWindowEl.style.setProperty('--custom-bg-image', 'url("' + activeBg.dataUrl + '")');
+          } else {
+            mainWindowEl.classList.remove('has-main-bg');
+            mainWindowEl.style.setProperty('--custom-bg-image', 'none');
+          }
         }
 
         var bannerEl = document.getElementById('castle-banner');
@@ -2356,7 +2398,7 @@
       };
 
       var viewTitles = {
-        home: 'My Velvet Cinema',
+        home: 'Movies Archive',
         shows: 'Shows Archive',
         lists: 'Curated Lists',
         calendar: 'Watch Calendar',
