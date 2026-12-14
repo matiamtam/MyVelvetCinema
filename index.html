@@ -414,31 +414,26 @@
       color: var(--ink-muted);
     }
 
-    /* Neighbors / Stamps Grid (Left Column) */
-    .neighbors-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .neighbor-stamp {
-      border: 1px solid var(--ink-rule);
-      background: var(--paper-card);
-      padding: 6px 4px;
-      font-size: 0.66rem;
-      text-align: center;
-      line-height: 1.25;
-      color: var(--ink-dark);
-      text-decoration: none;
+    /* Random Film Picker Box (Left Column) */
+    .picker-controls {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 36px;
-      cursor: pointer;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
     }
 
-    .neighbor-stamp:hover {
-      background: var(--paper-hover);
+    .picker-select {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.7rem;
+    }
+
+    .picker-go-btn {
+      width: 100%;
     }
 
     /* Right Column Dead Poets Society Quote & Status Blocks */
@@ -476,23 +471,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--ink-rule);
-      padding-bottom: 4px;
-      margin-bottom: 6px;
       font-weight: 700;
-    }
-
-    .status-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 0;
-      border-bottom: 1px dotted var(--ink-faint);
-      font-size: 0.71rem;
-    }
-
-    .status-line:last-child {
-      border-bottom: none;
     }
 
     /* MP3 Track Player in Right Column */
@@ -907,6 +886,19 @@
 
     .list-item-tile {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px;
+    }
+
+    .list-item-tile.is-dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+
+    .list-item-tile.is-drag-over {
+      outline: 2px dashed var(--ink-dark);
+      outline-offset: 2px;
     }
 
     .list-tile-remove-btn {
@@ -1523,7 +1515,7 @@
     <!-- Main Window View (Target for Background Changes + Fixed Side Panels + Scrollable Center) -->
     <div id="main-window-view" class="main-window-view">
       <div class="castle-grid">
-        <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Stamps) -->
+        <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Random Film Picker) -->
         <aside class="side-column left-column" aria-label="Left panel">
           <div class="mini-cal-box">
             <div id="mini-cal-title" class="mini-cal-title">12 / 2026</div>
@@ -1541,13 +1533,11 @@
             </div>
           </div>
 
-          <div class="side-panel-card">
-            <span class="side-panel-label">neighbors</span>
-            <div class="neighbors-grid">
-              <button type="button" class="neighbor-stamp" data-jump-view="home">fav films</button>
-              <button type="button" class="neighbor-stamp" data-jump-view="shows">tv vault</button>
-              <button type="button" class="neighbor-stamp" data-jump-view="calendar">watch log</button>
-              <button type="button" class="neighbor-stamp" data-jump-view="lists">curated</button>
+          <div class="side-panel-card" aria-label="Random film picker">
+            <span class="side-panel-label">random film picker</span>
+            <div class="picker-controls">
+              <select id="random-picker-list-select" class="picker-select" aria-label="Choose a list for random film picker"></select>
+              <button id="random-picker-go-btn" class="retro-btn retro-btn-primary picker-go-btn" type="button">Go</button>
             </div>
           </div>
         </aside>
@@ -1628,6 +1618,13 @@
               <div id="fav-shows-grid" class="favorites-grid"></div>
             </div>
 
+            <div class="center-section" aria-labelledby="shows-watchlist-heading">
+              <div class="section-header">
+                <h2 id="shows-watchlist-heading" class="section-heading">Watchlist</h2>
+              </div>
+              <div id="shows-watchlist-grid" class="poster-wall-grid"></div>
+            </div>
+
             <div class="center-section">
               <div class="section-header">
                 <h2 class="section-heading">Watched shows</h2>
@@ -1695,25 +1692,25 @@
             </div>
             <div class="center-section" style="font-size:0.82rem; line-height:1.65;">
               <p style="margin-bottom:10px;">
-                <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
+                <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>lists</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
               </p>
               <p style="margin-bottom:10px;">
-                <strong>Top 5 Favorite Films:</strong> Drag and drop cards inside <strong>Favorite films</strong> to reorder your top 5. Click any entry card to read or edit your notes.
+                <strong>Top 5 Favorite Films &amp; Lists Reordering:</strong> Drag and drop cards inside <strong>Favorite films</strong> or inside any list to reorder items. Click any entry card to read or edit your notes.
               </p>
               <p style="margin-bottom:10px;">
-                <strong>Data Drawer:</strong> Click <strong>data</strong> to load missing Trakt posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
+                <strong>Data Drawer:</strong> Click <strong>data</strong> to load posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
               </p>
               <p style="margin-bottom:10px;">
                 <strong>Appearance Drawer:</strong> Click <strong>appearance</strong> to change the main window background or upload custom images for <strong>Side Panel 1</strong>, <strong>Side Panel 2</strong>, and the top <strong>Banner</strong>.
               </p>
               <p>
-                <strong>MP3 Player:</strong> Use the player in the right panel to play, pause, skip forward/back, or switch between your MP3 tracks.
+                <strong>Random Film Picker &amp; MP3 Player:</strong> Choose a list and click <strong>Go</strong> in the left sidebar to open a random movie window, or use the MP3 player in the right panel to play soundtrack tracks.
               </p>
             </div>
           </section>
         </main>
 
-        <!-- RIGHT PANEL (Side Panel 2 above Dead Poets Society Quote + Status + MP3 Player) -->
+        <!-- RIGHT PANEL (Side Panel 2 above Dead Poets Society Quote + Current Reel Entries + MP3 Player) -->
         <aside class="side-column right-column" aria-label="Right panel">
           <div class="side-panel-card" id="side-panel-2-box">
             <span class="side-panel-label">side panel 2</span>
@@ -1734,9 +1731,6 @@
               <span>current reel</span>
               <span id="reel-count-badge">0 entries</span>
             </div>
-            <div class="status-line"><span>🎞</span><span>Trakt auto-fill ready</span></div>
-            <div class="status-line"><span>♥</span><span>Liked &amp; favorite shelves</span></div>
-            <div class="status-line"><span>📅</span><span>Monthly watch calendar</span></div>
           </div>
 
           <!-- Working MP3 Player (Play/Pause, Prev, Next Only + Track List) -->
@@ -1784,11 +1778,11 @@
 
     <div class="drawer-block">
       <span class="drawer-block-label">Metadata &amp; Imports</span>
-      <button id="load-missing-posters-btn" class="retro-btn" type="button">Load Missing Posters</button>
       <button id="open-csv-import-btn" class="retro-btn" type="button">Import Letterboxd CSV</button>
       <input id="letterboxd-csv-file" type="file" accept=".csv,text/csv" hidden />
       <button id="open-json-import-btn" class="retro-btn" type="button">Import Backup (JSON)</button>
       <input id="import-file" type="file" accept="application/json" hidden />
+      <button id="load-missing-posters-btn" class="retro-btn" type="button">Load Poster</button>
       <button id="export-btn" class="retro-btn" type="button">Export Backup (JSON)</button>
     </div>
 
@@ -2141,6 +2135,7 @@
       var MOVIES_STORAGE_KEY = 'mvc_movies_v1';
       var LISTS_STORAGE_KEY = 'mvc_lists_v1';
       var FAV_ORDER_STORAGE_KEY = 'mvc_fav_order_v1';
+      var SHOW_WATCHLIST_STORAGE_KEY = 'mvc_show_watchlist_v1';
 
       // ===== HELPERS =====
       function escapeHtml(str) {
@@ -2258,6 +2253,22 @@
         } catch (e) {}
       }
 
+      function loadShowWatchlist() {
+        try {
+          var raw = localStorage.getItem(SHOW_WATCHLIST_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveShowWatchlist(items) {
+        try {
+          localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
       function loadFavOrder() {
         try {
           var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
@@ -2277,6 +2288,7 @@
       // ===== STATE =====
       var movies = loadMovies();
       var lists = loadLists();
+      var showWatchlist = loadShowWatchlist();
       var favOrder = loadFavOrder();
       var activeMovieId = null;
       var editingMovieId = null;
@@ -2332,7 +2344,6 @@
           btn.classList.toggle('is-active', btn.getAttribute('data-frame-choice') === currentPosterFrame);
         });
 
-        // Apply custom background to the main window view rather than body/outer wrapper
         var mainWindowEl = document.getElementById('main-window-view');
         var activeBg = bgState.images.find(function(item) { return item.id === bgState.activeId; });
         document.body.classList.remove('has-custom-bg');
@@ -2351,7 +2362,7 @@
         var bannerEl = document.getElementById('castle-banner');
         if (bannerEl) {
           if (panelMedia.banner) {
-            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '\\"') + '")';
+            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '\"') + '")';
             bannerEl.classList.add('has-banner-img');
           } else {
             bannerEl.style.backgroundImage = '';
@@ -2433,14 +2444,6 @@
       if (navTabButtons.lists) navTabButtons.lists.addEventListener('click', function() { activeListId = null; switchView('lists'); });
       if (navTabButtons.calendar) navTabButtons.calendar.addEventListener('click', function() { switchView('calendar'); });
       if (navTabButtons.guide) navTabButtons.guide.addEventListener('click', function() { switchView('guide'); });
-
-      document.querySelectorAll('[data-jump-view]').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var target = btn.getAttribute('data-jump-view');
-          if (target === 'lists') activeListId = null;
-          switchView(target);
-        });
-      });
 
       // ===== DRAWERS (DATA & APPEARANCE) =====
       var drawerBackdrop = document.getElementById('drawer-backdrop');
@@ -2684,6 +2687,77 @@
         });
       }
       renderMiniCalendar();
+
+      // ===== RANDOM FILM PICKER =====
+      var randomPickerSelect = document.getElementById('random-picker-list-select');
+      var randomPickerGoBtn = document.getElementById('random-picker-go-btn');
+
+      function refreshRandomPickerOptions() {
+        if (!randomPickerSelect) return;
+        var prevVal = randomPickerSelect.value;
+        randomPickerSelect.innerHTML = '';
+
+        var optAll = document.createElement('option');
+        optAll.value = '__all_films__';
+        optAll.textContent = 'All Watched Films';
+        randomPickerSelect.appendChild(optAll);
+
+        lists.forEach(function(lst) {
+          var opt = document.createElement('option');
+          opt.value = 'list:' + lst.id;
+          opt.textContent = lst.name + ' (' + lst.items.length + ')';
+          randomPickerSelect.appendChild(opt);
+        });
+
+        if (prevVal && Array.from(randomPickerSelect.options).some(function(o) { return o.value === prevVal; })) {
+          randomPickerSelect.value = prevVal;
+        }
+      }
+
+      if (randomPickerGoBtn) {
+        randomPickerGoBtn.addEventListener('click', function() {
+          var val = randomPickerSelect ? randomPickerSelect.value : '__all_films__';
+          if (val === '__all_films__') {
+            var filmPool = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
+            if (filmPool.length === 0) {
+              alert('No watched films available to pick from.');
+              return;
+            }
+            var chosenMovie = filmPool[Math.floor(Math.random() * filmPool.length)];
+            openReviewModal(chosenMovie);
+            return;
+          }
+
+          var listId = val.replace(/^list:/, '');
+          var targetList = lists.find(function(l) { return l.id === listId; });
+          if (!targetList || !Array.isArray(targetList.items) || targetList.items.length === 0) {
+            alert('This list has no films to pick from.');
+            return;
+          }
+
+          var randIdx = Math.floor(Math.random() * targetList.items.length);
+          var pickedItem = targetList.items[randIdx];
+          var matchedEntry = movies.find(function(m) {
+            return normalizeTitleKey(m.title) === normalizeTitleKey(pickedItem.title);
+          });
+
+          if (matchedEntry) {
+            openReviewModal(matchedEntry, { listRef: targetList, listItemIndex: randIdx });
+          } else {
+            openBrowseDetail({
+              type: pickedItem.type === 'show' ? 'show' : 'movie',
+              title: pickedItem.title,
+              year: pickedItem.year || '',
+              director: pickedItem.director || '',
+              description: pickedItem.description || '',
+              posterUrl: pickedItem.posterSrc || '',
+              bannerUrl: pickedItem.bannerSrc || '',
+              listRef: targetList,
+              listItemIndex: randIdx
+            });
+          }
+        });
+      }
 
       // ===== WORKING MP3 PLAYER (PLAY/PAUSE, PREV, NEXT ONLY) =====
       var audioEl = document.getElementById('mp3-audio-el');
@@ -2951,6 +3025,7 @@
               saveLists(lists);
               closeBrowseDetail();
               renderListsView();
+              refreshRandomPickerOptions();
             }
           );
         });
@@ -2982,6 +3057,31 @@
         document.getElementById('bd-watchlist-btn').addEventListener('click', function() {
           if (!activeBrowseCandidate) return;
           var cand = activeBrowseCandidate;
+
+          if (cand.type === 'show') {
+            var existsShow = showWatchlist.some(function(x) {
+              return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title);
+            });
+            if (!existsShow) {
+              showWatchlist.push({
+                id: 'show-wl-' + Date.now(),
+                type: 'show',
+                title: cand.title,
+                year: cand.year || '',
+                posterSrc: cand.posterUrl || '',
+                bannerSrc: cand.bannerUrl || '',
+                description: cand.description || '',
+                director: cand.director || ''
+              });
+              saveShowWatchlist(showWatchlist);
+              renderShowsView();
+              alert('Added "' + cand.title + '" to Shows Watchlist.');
+            } else {
+              alert('"' + cand.title + '" is already in your Shows Watchlist.');
+            }
+            return;
+          }
+
           var watchlist = lists.find(function(l) { return l.name.toLowerCase() === 'watchlist'; });
           if (!watchlist) {
             watchlist = { id: 'list-' + Date.now(), name: 'Watchlist', coverSrc: '', bannerSrc: '', items: [] };
@@ -2989,8 +3089,17 @@
           }
           var exists = watchlist.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
           if (!exists) {
-            watchlist.items.push({ title: cand.title, year: cand.year || '' });
+            watchlist.items.push({
+              title: cand.title,
+              year: cand.year || '',
+              type: 'movie',
+              posterSrc: cand.posterUrl || '',
+              bannerSrc: cand.bannerUrl || '',
+              description: cand.description || ''
+            });
             saveLists(lists);
+            renderListsView();
+            refreshRandomPickerOptions();
             alert('Added "' + cand.title + '" to Watchlist.');
           } else {
             alert('"' + cand.title + '" is already in your Watchlist.');
@@ -3053,6 +3162,7 @@
         }
         saveLists(lists);
         renderListsView();
+        refreshRandomPickerOptions();
       }
 
       if (document.getElementById('bd-add-list-btn')) {
@@ -3362,6 +3472,7 @@
               activeReviewListContext = null;
               closeReviewModal();
               renderListsView();
+              refreshRandomPickerOptions();
             }
           );
         });
@@ -3684,7 +3795,7 @@
 
         var groups = [
           { id: 'films', label: 'Films (Watched, Liked & Favorites)', status: filmCount + ' film(s)' },
-          { id: 'shows', label: 'Shows Archive', status: showCount + ' show(s)' },
+          { id: 'shows', label: 'Shows Archive', status: showCount + ' show(s), ' + showWatchlist.length + ' watchlist' },
           { id: 'lists', label: 'Custom Lists, Covers & Banners', status: listCount + ' list(s)' }
         ];
 
@@ -3703,7 +3814,9 @@
               saveMovies(movies);
             } else if (g.id === 'shows') {
               movies = movies.filter(function(m) { return (m.type || 'movie') !== 'show'; });
+              showWatchlist = [];
               saveMovies(movies);
+              saveShowWatchlist(showWatchlist);
             } else if (g.id === 'lists') {
               lists = [];
               saveLists(lists);
@@ -3726,8 +3839,12 @@
             else { field += ch; }
           } else if (ch === '"') { inQuotes = true; }
           else if (ch === ',') { row.push(field); field = ''; }
-          else if (ch === '\r' && next === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
-          else if (ch === '\n' || ch === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
+          else if (ch === '
+' && next === '
+') { row.push(field); rows.push(row); row = []; field = ''; i++; }
+          else if (ch === '
+' || ch === '
+') { row.push(field); rows.push(row); row = []; field = ''; }
           else { field += ch; }
         }
         if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
@@ -3735,7 +3852,7 @@
       }
 
       async function processLetterboxdCsv(csvText, fileName, explicitMode) {
-        var cleanText = csvText.replace(/^\uFEFF/, '');
+        var cleanText = csvText.replace(/^﻿/, '');
         var rows = parseCsvRows(cleanText);
         var headerRowIdx = findHeaderRowIndex(rows);
         if (headerRowIdx === -1) {
@@ -3874,6 +3991,10 @@
                   favOrder = parsed.favOrder;
                   saveFavOrder(favOrder);
                 }
+                if (Array.isArray(parsed.showWatchlist)) {
+                  showWatchlist = parsed.showWatchlist;
+                  saveShowWatchlist(showWatchlist);
+                }
               } else {
                 throw new Error('Unsupported format');
               }
@@ -3892,7 +4013,12 @@
 
       if (document.getElementById('export-btn')) {
         document.getElementById('export-btn').addEventListener('click', function() {
-          var payload = JSON.stringify({ movies: movies, lists: lists, favOrder: favOrder }, null, 2);
+          var payload = JSON.stringify({
+            movies: movies,
+            lists: lists,
+            favOrder: favOrder,
+            showWatchlist: showWatchlist
+          }, null, 2);
           var blob = new Blob([payload], { type: 'application/json' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
@@ -4012,9 +4138,12 @@
 
       function renderShowsView() {
         var favShowsGrid = document.getElementById('fav-shows-grid');
+        var watchlistShowsGrid = document.getElementById('shows-watchlist-grid');
         var watchedShowsGrid = document.getElementById('watched-shows-grid');
         if (favShowsGrid) favShowsGrid.innerHTML = '';
+        if (watchlistShowsGrid) watchlistShowsGrid.innerHTML = '';
         if (watchedShowsGrid) watchedShowsGrid.innerHTML = '';
+
         var onlyShows = movies.filter(function(m) { return m.type === 'show'; });
         var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 5);
         if (favShows.length === 0) {
@@ -4022,6 +4151,57 @@
         } else {
           favShows.forEach(function(s) { if (favShowsGrid) favShowsGrid.appendChild(buildCard(s)); });
         }
+
+        if (watchlistShowsGrid) {
+          if (showWatchlist.length === 0) {
+            watchlistShowsGrid.innerHTML = '<p class="empty-note">No shows in your watchlist yet.</p>';
+          } else {
+            showWatchlist.forEach(function(item, idx) {
+              var wrapper = document.createElement('div');
+              wrapper.className = 'list-item-tile';
+
+              var removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'list-tile-remove-btn';
+              removeBtn.title = 'Remove from watchlist';
+              removeBtn.innerHTML = '&times;';
+              removeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                askConfirm('Remove from Watchlist?', 'Remove "' + item.title + '" from Shows Watchlist?', function() {
+                  showWatchlist.splice(idx, 1);
+                  saveShowWatchlist(showWatchlist);
+                  renderShowsView();
+                });
+              });
+
+              var cardBtn = document.createElement('button');
+              cardBtn.type = 'button';
+              cardBtn.className = 'movie-card';
+              cardBtn.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterSrc }));
+              var body = document.createElement('div');
+              body.className = 'card-body';
+              body.innerHTML =
+                '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
+                '<div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              cardBtn.addEventListener('click', function() {
+                openBrowseDetail({
+                  type: 'show',
+                  title: item.title,
+                  year: item.year || '',
+                  director: item.director || '',
+                  description: item.description || '',
+                  posterUrl: item.posterSrc || '',
+                  bannerUrl: item.bannerSrc || ''
+                });
+              });
+              cardBtn.appendChild(body);
+              wrapper.appendChild(removeBtn);
+              wrapper.appendChild(cardBtn);
+              watchlistShowsGrid.appendChild(wrapper);
+            });
+          }
+        }
+
         var q = showsSearchQuery.trim().toLowerCase();
         var filteredShows = q ? onlyShows.filter(function(s) { return (s.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyShows;
         var sortedShows = sortEntries(filteredShows, showsSortMode);
@@ -4045,7 +4225,7 @@
           var heroBox = document.getElementById('list-detail-hero-box');
           if (heroBox) {
             if (currentList.bannerSrc) {
-              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '\\"') + '")';
+              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '\"') + '")';
               heroBox.classList.add('has-banner');
             } else {
               heroBox.style.backgroundImage = '';
@@ -4060,6 +4240,7 @@
             if (currentList.items.length === 0) {
               detailGrid.innerHTML = '<p class="empty-note">This list has no films yet.</p>';
             } else {
+              var draggedListItemIndex = null;
               currentList.items.forEach(function(it, itemIdx) {
                 var matchedMovie = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(it.title); });
                 var resolvedPoster = it.posterSrc || (matchedMovie ? (matchedMovie.posterSrc || matchedMovie.fileName || '') : '');
@@ -4069,6 +4250,52 @@
 
                 var wrapper = document.createElement('div');
                 wrapper.className = 'list-item-tile';
+                wrapper.draggable = true;
+                wrapper.dataset.itemIndex = String(itemIdx);
+
+                wrapper.addEventListener('dragstart', function(e) {
+                  draggedListItemIndex = itemIdx;
+                  wrapper.classList.add('is-dragging');
+                  if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(itemIdx));
+                  }
+                });
+
+                wrapper.addEventListener('dragend', function() {
+                  draggedListItemIndex = null;
+                  wrapper.classList.remove('is-dragging');
+                  detailGrid.querySelectorAll('.list-item-tile').forEach(function(el) {
+                    el.classList.remove('is-drag-over');
+                  });
+                });
+
+                wrapper.addEventListener('dragover', function(e) {
+                  e.preventDefault();
+                  if (draggedListItemIndex !== null && draggedListItemIndex !== itemIdx) {
+                    wrapper.classList.add('is-drag-over');
+                  }
+                });
+
+                wrapper.addEventListener('dragleave', function() {
+                  wrapper.classList.remove('is-drag-over');
+                });
+
+                wrapper.addEventListener('drop', function(e) {
+                  e.preventDefault();
+                  wrapper.classList.remove('is-drag-over');
+                  var fromIdx = draggedListItemIndex;
+                  if (fromIdx === null && e.dataTransfer) {
+                    var parsedIdx = Number(e.dataTransfer.getData('text/plain'));
+                    if (!isNaN(parsedIdx)) fromIdx = parsedIdx;
+                  }
+                  if (fromIdx === null || isNaN(fromIdx) || fromIdx === itemIdx) return;
+                  if (fromIdx < 0 || fromIdx >= currentList.items.length) return;
+                  var movedItem = currentList.items.splice(fromIdx, 1)[0];
+                  currentList.items.splice(itemIdx, 0, movedItem);
+                  saveLists(lists);
+                  renderListsView();
+                });
 
                 var removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
@@ -4081,6 +4308,7 @@
                     currentList.items.splice(itemIdx, 1);
                     saveLists(lists);
                     renderListsView();
+                    refreshRandomPickerOptions();
                   });
                 });
 
@@ -4209,6 +4437,7 @@
             saveLists(lists);
             closeListEditor();
             renderListsView();
+            refreshRandomPickerOptions();
           });
         });
       }
@@ -4224,10 +4453,13 @@
             return;
           }
           var choice = prompt(
-            'Type the number of the entry to add:\n\n' +
+            'Type the number of the entry to add:
+
+' +
             candidates.map(function(entry, index) {
               return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-            }).join('\n')
+            }).join('
+')
           );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
@@ -4243,6 +4475,7 @@
           });
           saveLists(lists);
           renderListsView();
+          refreshRandomPickerOptions();
         });
       }
       if (document.getElementById('le-close')) document.getElementById('le-close').addEventListener('click', closeListEditor);
@@ -4308,6 +4541,7 @@
           saveLists(lists);
           closeListEditor();
           renderListsView();
+          refreshRandomPickerOptions();
         });
       }
 
@@ -4394,6 +4628,8 @@
       function renderAll() {
         var reelBadge = document.getElementById('reel-count-badge');
         if (reelBadge) reelBadge.textContent = movies.length + ' entries';
+
+        refreshRandomPickerOptions();
 
         var favGrid = document.getElementById('favorites-grid');
         var likedGrid = document.getElementById('liked-grid');
