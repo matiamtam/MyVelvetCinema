@@ -4460,7 +4460,6 @@
     return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
   }).join('\n')
 );
-          );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
           if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= candidates.length) return;
