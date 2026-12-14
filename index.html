@@ -1,0 +1,5126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121014" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VelvetCinema" />
+  <title>MyVelvetCinema — The Archive</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="myicon.png" />
+  <link rel="apple-touch-icon" href="myicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&display=swap"
+    rel="stylesheet"
+  />
+  <link id="theme-cursor-link" rel="stylesheet" href="https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css" />
+
+  <style>
+    :root {
+      --paper-bg: #f4f1ea;
+      --paper-card: #faf8f4;
+      --paper-input: #efebe2;
+      --paper-hover: #e7e1d5;
+      --ink-dark: #26221e;
+      --ink-muted: #6c645c;
+      --ink-faint: #9e958b;
+      --ink-rule: #3a342e;
+      --accent-rose: #b9385a;
+      --custom-bg-image: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-dark);
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(38, 34, 30, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(38, 34, 30, 0.04) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.has-custom-bg {
+      background-image:
+        linear-gradient(rgba(244, 241, 234, 0.72), rgba(244, 241, 234, 0.78)),
+        var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+
+    body.theme-gothic {
+      --paper-bg: #0b0a0c;
+      --paper-card: #121014;
+      --paper-input: #1a171e;
+      --paper-hover: #241f29;
+      --ink-dark: #ebe4d8;
+      --ink-muted: #a69b9d;
+      --ink-faint: #6c6266;
+      --ink-rule: #463c44;
+      --accent-rose: #c93b5b;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(235, 228, 216, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(160, 40, 65, 0.05) 1px, transparent 0);
+    }
+
+    body.theme-gothic.has-custom-bg {
+      background-image:
+        linear-gradient(rgba(11, 10, 12, 0.78), rgba(11, 10, 12, 0.84)),
+        var(--custom-bg-image);
+    }
+
+    body.theme-gothic .castle-page {
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
+    }
+
+    body.theme-gothic .main-window-view.has-main-bg {
+      background-image:
+        linear-gradient(rgba(18, 16, 20, 0.82), rgba(18, 16, 20, 0.9)),
+        var(--custom-bg-image);
+    }
+
+    body.theme-gothic .castle-banner {
+      background-color: #16131a;
+      background-image:
+        radial-gradient(rgba(235, 228, 216, 0.22) 1.1px, transparent 1.15px),
+        radial-gradient(rgba(140, 32, 54, 0.25) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(18, 16, 20, 0.35) 0%, rgba(7, 6, 9, 0.75) 100%);
+    }
+
+    body.theme-gothic .castle-banner-title {
+      background: rgba(18, 16, 20, 0.9);
+      color: var(--ink-dark);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    body.theme-gothic .side-column {
+      background: rgba(14, 12, 16, 0.94);
+    }
+
+    body.theme-gothic .mp3-widget {
+      background: #17141b;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    body.theme-gothic .mp3-screen {
+      background: #1e242b;
+      border-color: var(--ink-rule);
+    }
+
+    body.theme-gothic .mp3-track-title {
+      color: #eef2f6;
+    }
+
+    body.theme-gothic .mp3-track-artist,
+    body.theme-gothic .mp3-time-row {
+      color: #a8b4c0;
+    }
+
+    body.theme-gothic .mp3-progress-bar {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    body.theme-gothic .mp3-progress-fill {
+      background: #d8c7b8;
+    }
+
+    body.theme-gothic .retro-btn-primary {
+      background: #d8cfc2;
+      color: #121014;
+    }
+
+    body.theme-gothic .retro-btn-primary:hover {
+      background: #ebe4d8;
+    }
+
+    body.theme-gothic .nav-tab-btn.is-active,
+    body.theme-gothic .retro-btn.is-active,
+    body.theme-gothic .mp3-btn.is-play,
+    body.theme-gothic .mini-cal-day.is-today,
+    body.theme-gothic .slot-row.is-active {
+      background: #d8cfc2;
+      color: #121014;
+    }
+
+    body.theme-gothic .retro-btn-danger {
+      border-color: #b9385a;
+      color: #ff9cb3;
+      background: rgba(185, 56, 90, 0.14);
+    }
+
+    body.theme-gothic .retro-btn-danger:hover {
+      background: #b9385a;
+      color: #fff;
+    }
+
+    body.theme-gothic .toggle-icon-btn.is-liked {
+      background: rgba(185, 56, 90, 0.22);
+      border-color: #d94b6d;
+      color: #ff9eb5;
+    }
+
+    body.theme-gothic .toggle-icon-btn.is-favorite {
+      background: rgba(212, 168, 67, 0.18);
+      border-color: #d4a843;
+      color: #f3d284;
+    }
+
+    body.theme-gothic .list-detail-hero-box.has-banner::before {
+      background: rgba(18, 16, 20, 0.84);
+    }
+
+    .gothic-divider {
+      text-align: center;
+      font-family: "Georgia", serif;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      color: var(--ink-muted);
+      margin: 4px 0 18px;
+      user-select: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Outer Castle Page Frame */
+    .castle-page {
+      max-width: 1120px;
+      height: calc(100vh - 28px);
+      margin: 14px auto;
+      background: var(--paper-card);
+      border: 1.5px solid var(--ink-rule);
+      box-shadow: 0 12px 32px rgba(38, 34, 30, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Main window view supporting custom background images */
+    .main-window-view {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--paper-card);
+    }
+
+    .main-window-view.has-main-bg {
+      background-image:
+        linear-gradient(rgba(250, 248, 244, 0.78), rgba(250, 248, 244, 0.86)),
+        var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Top Stippled Castle Banner */
+    .castle-banner {
+      position: relative;
+      height: 150px;
+      flex-shrink: 0;
+      border-bottom: 1.5px solid var(--ink-rule);
+      background-color: #dcd6ca;
+      background-image:
+        radial-gradient(rgba(34, 28, 24, 0.52) 1.1px, transparent 1.15px),
+        radial-gradient(rgba(34, 28, 24, 0.28) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(244, 241, 234, 0.25) 0%, rgba(44, 36, 30, 0.45) 100%);
+      background-size: 5px 5px, 11px 11px, 100% 100%;
+      background-position: 0 0, 3px 2px, 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .castle-banner.has-banner-img {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .castle-banner-title {
+      position: relative;
+      z-index: 2;
+      font-family: "Pinyon Script", "Alex Brush", cursive;
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
+      font-weight: 400;
+      color: var(--ink-dark);
+      background: rgba(250, 248, 244, 0.88);
+      padding: 2px 30px 6px;
+      border-top: 1px solid var(--ink-rule);
+      border-bottom: 1px solid var(--ink-rule);
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* Top Navigation Strip */
+    .top-nav-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--ink-rule);
+      background: var(--paper-bg);
+      flex-wrap: wrap;
+    }
+
+    .nav-brand-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-right: 1px solid var(--ink-rule);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: transparent;
+      border-top: none;
+      border-bottom: none;
+      border-left: none;
+      color: var(--ink-dark);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-brand-cell:hover {
+      background: var(--paper-hover);
+    }
+
+    .nav-brand-cell img {
+      width: 22px;
+      height: 22px;
+      object-fit: cover;
+      border: 1px solid var(--ink-rule);
+      border-radius: 2px;
+    }
+
+    .nav-links-group {
+      display: flex;
+      align-items: stretch;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab-btn {
+      flex: 1 1 auto;
+      padding: 8px 12px;
+      border: none;
+      border-right: 1px solid var(--ink-rule);
+      background: transparent;
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.79rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .nav-tab-btn:last-child {
+      border-right: none;
+    }
+
+    .nav-tab-btn:hover {
+      background: var(--paper-hover);
+    }
+
+    .nav-tab-btn.is-active {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+      font-weight: 700;
+    }
+
+    .nav-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-left: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+    }
+
+    .top-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 165px;
+    }
+
+    .top-search-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.74rem;
+    }
+
+    .top-search-input:focus {
+      outline: none;
+      background: var(--paper-card);
+    }
+
+    .retro-btn {
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .retro-btn:hover {
+      background: var(--paper-hover);
+    }
+
+    .retro-btn.is-active {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+    }
+
+    .retro-btn-primary {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+      font-weight: 700;
+    }
+
+    .retro-btn-primary:hover {
+      background: #3d3630;
+    }
+
+    .retro-btn-danger {
+      border-color: #7c2336;
+      color: #7c2336;
+      background: #fdf2f4;
+    }
+
+    .retro-btn-danger:hover {
+      background: #7c2336;
+      color: #fff;
+    }
+
+    /* 3-Column Castle Layout: Fixed Side Panels + Scrollable Center View */
+    .castle-grid {
+      display: grid;
+      grid-template-columns: 225px minmax(0, 1fr) 245px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .left-column {
+      order: 1;
+      border-right: 1.5px solid var(--ink-rule);
+    }
+
+    .center-column {
+      order: 2;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px 26px 42px;
+      background: transparent;
+      min-width: 0;
+    }
+
+    .right-column {
+      order: 3;
+      border-left: 1.5px solid var(--ink-rule);
+    }
+
+    .side-column {
+      position: sticky;
+      top: 0;
+      height: 100%;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(244, 241, 234, 0.92);
+    }
+
+    /* Stippled Mini Calendar in Left Column */
+    .mini-cal-box {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .mini-cal-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      font-size: 0.68rem;
+    }
+
+    .mini-cal-wd {
+      font-weight: 700;
+      padding: 2px 0;
+      border-bottom: 1px solid var(--ink-rule);
+      margin-bottom: 2px;
+    }
+
+    .mini-cal-day {
+      padding: 3px 1px;
+      border: 1px solid transparent;
+    }
+
+    .mini-cal-day.is-other {
+      color: var(--ink-faint);
+    }
+
+    .mini-cal-day.is-today {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+      font-weight: 700;
+    }
+
+    .mini-cal-nav {
+      margin-top: 6px;
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-cal-nav button {
+      background: none;
+      border: none;
+      font: inherit;
+      color: var(--ink-dark);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Side Panel 1 & Side Panel 2 Image Slots */
+    .side-panel-card {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .side-panel-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: lowercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .side-panel-img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border: 1px solid var(--ink-rule);
+      display: block;
+    }
+
+    .side-panel-placeholder {
+      border: 1px dashed var(--ink-rule);
+      background: var(--paper-input);
+      padding: 18px 8px;
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    /* Random Film Picker Box (Left Column) */
+    .picker-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .picker-select {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.7rem;
+    }
+
+    .picker-go-btn {
+      width: 100%;
+    }
+
+    /* Right Column Dead Poets Society Quote & Status Blocks */
+    .quote-box {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      padding: 10px;
+      text-align: left;
+    }
+
+    .quote-box-text {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--ink-dark);
+    }
+
+    .quote-box-source {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+
+    .status-note-box {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      padding: 8px;
+      font-size: 0.72rem;
+    }
+
+    .status-note-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    /* MP3 Track Player in Right Column */
+    .mp3-widget {
+      border: 1.5px solid var(--ink-rule);
+      background: #e9e4da;
+      padding: 9px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .mp3-screen {
+      background: #c5d6e2;
+      border: 1px solid var(--ink-rule);
+      padding: 7px 8px;
+      margin-bottom: 8px;
+    }
+
+    .mp3-track-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink-dark);
+    }
+
+    .mp3-track-artist {
+      font-size: 0.67rem;
+      color: #3b464f;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mp3-progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(38, 34, 30, 0.22);
+      margin-top: 6px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .mp3-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink-dark);
+    }
+
+    .mp3-time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      margin-top: 3px;
+      color: #3b464f;
+    }
+
+    .mp3-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mp3-btn {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mp3-btn:hover {
+      background: var(--paper-hover);
+    }
+
+    .mp3-btn.is-play {
+      width: 44px;
+      background: var(--ink-dark);
+      color: var(--paper-card);
+    }
+
+    .mp3-track-select {
+      width: 100%;
+      margin-top: 7px;
+      padding: 4px 6px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.68rem;
+    }
+
+    /* Center Column Typography & Sections */
+    .center-hero-title {
+      font-family: "Alex Brush", "Pinyon Script", cursive;
+      font-size: clamp(2.3rem, 4.5vw, 3.1rem);
+      font-weight: 400;
+      text-align: center;
+      line-height: 1.1;
+      color: var(--ink-dark);
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+    }
+
+    .status-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      font-size: 0.76rem;
+      text-align: center;
+    }
+
+    .status-banner.is-visible {
+      display: block;
+    }
+
+    .view-panel.is-hidden {
+      display: none;
+    }
+
+    .center-section {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--ink-rule);
+    }
+
+    .section-heading {
+      font-family: "Alex Brush", "Cormorant Garamond", cursive;
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--ink-dark);
+    }
+
+    .section-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .watched-search-input,
+    .sort-select {
+      padding: 4px 8px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.72rem;
+    }
+
+    .collapsible-content.is-collapsed {
+      display: none;
+    }
+
+    .empty-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-style: italic;
+      padding: 6px 0;
+    }
+
+    /* Grids & Cards */
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fav-slot-wrapper {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fav-slot-wrapper.is-dragging {
+      opacity: 0.5;
+    }
+
+    .fav-slot-wrapper.is-drag-over {
+      outline: 2px dashed var(--ink-dark);
+      outline-offset: 2px;
+    }
+
+    .poster-wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 12px;
+    }
+
+    .movie-card {
+      background: var(--paper-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      width: 100%;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-2px);
+      background: var(--paper-hover);
+    }
+
+    .poster-frame {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      background: var(--paper-input);
+      border: 1px solid var(--ink-rule);
+      overflow: hidden;
+    }
+
+    .poster-frame img.poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-overlay-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .poster-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: var(--paper-input);
+    }
+
+    .fallback-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .fallback-meta {
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .title-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .movie-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .media-badge {
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      padding: 1px 4px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      flex-shrink: 0;
+    }
+
+    .movie-meta {
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+    }
+
+    .rating-row {
+      margin-top: auto;
+      padding-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+    }
+
+    .stars {
+      color: var(--ink-dark);
+    }
+
+    .pink-heart {
+      color: var(--accent-rose);
+    }
+
+    /* Lists Grid */
+    .lists-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .list-cover-card {
+      background: var(--paper-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-card-open-btn {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--ink-dark);
+      font: inherit;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .list-cover-art {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      background: var(--paper-input);
+      border: 1px solid var(--ink-rule);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .list-cover-art img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .list-card-footer {
+      padding-top: 6px;
+    }
+
+    .list-box-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .list-detail-hero-box {
+      position: relative;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      padding: 16px;
+      margin-bottom: 14px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .list-detail-hero-box.has-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 248, 244, 0.84);
+    }
+
+    .list-detail-hero-box > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .list-item-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px;
+    }
+
+    .list-item-tile.is-dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+
+    .list-item-tile.is-drag-over {
+      outline: 2px dashed var(--ink-dark);
+      outline-offset: 2px;
+    }
+
+    .list-tile-remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      font-size: 0.78rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* Calendar View in Center */
+    .calendar-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-year-buttons {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .calendar-month-block {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-month-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--ink-rule);
+      padding-bottom: 3px;
+    }
+
+    .calendar-empty-month {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekdays {
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cal-day {
+      min-height: 58px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cal-day.is-empty {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .cal-day-num {
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .cal-movie-chip {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.62rem;
+      padding: 1px 3px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Slide-Out Drawers (Data & Appearance) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 34, 30, 0.45);
+      z-index: 150;
+      display: none;
+    }
+
+    .drawer-backdrop.is-open {
+      display: block;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      max-width: 92vw;
+      background: var(--paper-card);
+      border-left: 2px solid var(--ink-rule);
+      z-index: 160;
+      padding: 18px 16px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: -8px 0 28px rgba(38, 34, 30, 0.22);
+    }
+
+    .side-drawer.is-open {
+      display: flex;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--ink-rule);
+    }
+
+    .drawer-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .drawer-block {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drawer-block-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      font-size: 0.72rem;
+    }
+
+    .slot-row.is-active {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 34, 30, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 220;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--paper-card);
+      border: 2px solid var(--ink-rule);
+      padding: 24px;
+      box-shadow: 0 18px 44px rgba(38, 34, 30, 0.35);
+    }
+
+    .view-popup-panel {
+      max-width: 840px;
+    }
+
+    .confirm-panel {
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+    }
+
+    .review-panel {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+    }
+
+    .modal-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      overflow: hidden;
+    }
+
+    .modal-poster img.poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .view-banner-img {
+      width: 100%;
+      aspect-ratio: 16 / 5;
+      object-fit: cover;
+      border: 1px solid var(--ink-rule);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .modal-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .modal-rating-line {
+      margin: 6px 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .modal-review {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ink-rule);
+      font-size: 0.84rem;
+      white-space: pre-line;
+    }
+
+    .modal-actions,
+    .form-submit-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-submit-row {
+      justify-content: flex-end;
+    }
+
+    .form-title {
+      font-family: "Alex Brush", "Cormorant Garamond", cursive;
+      font-size: 2.1rem;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .trakt-search-box {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .trakt-search-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .trakt-results {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .trakt-results.is-open {
+      display: flex;
+    }
+
+    .trakt-result-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      font: inherit;
+      font-size: 0.76rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .trakt-result-btn:hover {
+      background: var(--paper-hover);
+    }
+
+    .trakt-thumb {
+      width: 24px;
+      height: 36px;
+      object-fit: cover;
+      border: 1px solid var(--ink-rule);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .icon-toggles-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font: inherit;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .toggle-icon-btn.is-liked {
+      background: #fde8ee;
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+      font-weight: 700;
+    }
+
+    .toggle-icon-btn.is-favorite {
+      background: #fff4d6;
+      border-color: #8c5c00;
+      color: #6b4600;
+      font-weight: 700;
+    }
+
+    .ih-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ink-rule);
+    }
+
+    .ih-pane {
+      display: none;
+    }
+
+    .ih-pane.is-active {
+      display: block;
+    }
+
+    .ls-rows,
+    .list-picker-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .ls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+    }
+
+    .ls-row-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ls-row-sub {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .entry-banner-preview-wrap {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .entry-banner-preview-wrap.is-visible {
+      display: block;
+    }
+
+    .entry-banner-preview {
+      width: 100%;
+      max-height: 110px;
+      object-fit: cover;
+      border: 1px solid var(--ink-rule);
+    }
+
+    .page-footer-strip {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-top: 1.5px solid var(--ink-rule);
+      background: var(--paper-bg);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .castle-page {
+        height: auto;
+        overflow: visible;
+      }
+      .main-window-view {
+        overflow: visible;
+      }
+      .castle-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .center-column {
+        order: 1;
+        height: auto;
+        overflow-y: visible;
+        border-bottom: 1.5px solid var(--ink-rule);
+      }
+      .left-column {
+        order: 2;
+        border-right: none;
+        border-bottom: 1.5px solid var(--ink-rule);
+      }
+      .right-column {
+        order: 3;
+        border-left: none;
+      }
+      .side-column {
+        position: static;
+        height: auto;
+        overflow-y: visible;
+      }
+      .favorites-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .castle-page {
+        margin: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        min-height: 100dvh;
+      }
+
+      .castle-banner {
+        height: 76px;
+      }
+
+      .castle-banner-title {
+        font-size: 2.15rem;
+        padding: 2px 16px 4px;
+      }
+
+      .top-nav-strip {
+        flex-direction: column;
+      }
+
+      .nav-brand-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--ink-rule);
+        justify-content: center;
+        padding: 8px 12px;
+      }
+
+      .nav-links-group {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        flex-wrap: nowrap;
+        border-bottom: 1px solid var(--ink-rule);
+      }
+
+      .nav-tab-btn {
+        padding: 9px 4px;
+        font-size: 0.76rem;
+        min-height: 38px;
+        text-align: center;
+      }
+
+      .nav-right-controls {
+        border-left: none;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .top-search-wrap {
+        width: 100%;
+        order: 10;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="date"],
+      input[type="search"],
+      select,
+      textarea,
+      .top-search-input,
+      .watched-search-input,
+      .sort-select,
+      .picker-select,
+      .mp3-track-select {
+        font-size: 16px !important;
+        min-height: 38px;
+      }
+
+      .retro-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 0.76rem;
+      }
+
+      .mp3-btn {
+        width: 42px;
+        height: 36px;
+      }
+
+      .mp3-btn.is-play {
+        width: 54px;
+      }
+
+      .center-column {
+        padding: 14px 12px 24px;
+      }
+
+      .center-hero-title {
+        font-size: 2.15rem;
+      }
+
+      .gothic-divider {
+        margin: 4px 0 12px;
+        font-size: 0.78rem;
+      }
+
+      .center-section {
+        margin-bottom: 18px;
+      }
+
+      .side-column {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      /* Compact mobile mini-calendar & side cards so films come first and widgets stay tidy */
+      .mini-cal-box {
+        padding: 7px 8px;
+      }
+
+      .mini-cal-title {
+        font-size: 0.72rem;
+        margin-bottom: 4px;
+      }
+
+      .mini-cal-day {
+        padding: 2px 1px;
+        font-size: 0.65rem;
+      }
+
+      .side-panel-card {
+        padding: 7px 8px;
+      }
+
+      .side-panel-placeholder {
+        padding: 10px 8px;
+      }
+
+      .side-panel-img {
+        max-height: 130px;
+      }
+
+      .poster-wall-grid,
+      .lists-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 8px;
+      }
+
+      .modal-backdrop {
+        padding: 10px;
+        align-items: flex-end;
+      }
+
+      .modal-panel {
+        padding: 18px 14px;
+        max-height: 88dvh;
+      }
+
+      .modal-poster {
+        max-width: 170px;
+        margin: 0 auto;
+      }
+
+      .calendar-days {
+        gap: 2px;
+      }
+
+      .cal-day {
+        min-height: 46px;
+        padding: 2px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .favorites-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .review-panel,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="castle-page">
+    <!-- Top Stippled Banner -->
+    <div id="castle-banner" class="castle-banner">
+      <div class="castle-banner-title">MyVelvetCinema</div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav-strip" aria-label="Primary navigation">
+      <button id="home-nav-btn" class="nav-brand-cell is-active" type="button" data-view="home" title="Home">
+        <img src="velvetcake.jpg" alt="Velvet" onerror="this.style.display='none'" />
+        <span>the archive</span>
+      </button>
+
+      <div class="nav-links-group">
+        <button id="movies-nav-btn" class="nav-tab-btn is-active" type="button" data-view="home">movie</button>
+        <button id="shows-nav-btn" class="nav-tab-btn" type="button" data-view="shows">show</button>
+        <button id="lists-nav-btn" class="nav-tab-btn" type="button" data-view="lists">lists</button>
+        <button id="calendar-nav-btn" class="nav-tab-btn" type="button" data-view="calendar">calendar</button>
+        <button id="guide-nav-btn" class="nav-tab-btn" type="button" data-view="guide">guide</button>
+      </div>
+
+      <div class="nav-right-controls">
+        <div class="top-search-wrap">
+          <input
+            id="top-browse-search"
+            class="top-search-input"
+            type="text"
+            placeholder="Search Trakt..."
+            aria-label="Search Trakt"
+            autocomplete="off"
+          />
+        </div>
+        <button id="data-drawer-btn" class="retro-btn" type="button" aria-expanded="false">data</button>
+        <button id="appearance-drawer-btn" class="retro-btn" type="button" aria-expanded="false">appearance</button>
+        <button id="open-log-btn" class="retro-btn retro-btn-primary" type="button">+ log</button>
+      </div>
+    </nav>
+
+    <!-- Main Window View (Target for Background Changes + Fixed Side Panels + Scrollable Center) -->
+    <div id="main-window-view" class="main-window-view">
+      <div class="castle-grid">
+        <!-- CENTER PANEL (Scrollable Main View) -->
+        <main class="center-column" id="center-panel" aria-live="polite">
+          <h1 id="center-main-heading" class="center-hero-title">Movies Archive</h1>
+          <div id="center-hero-divider" class="gothic-divider" aria-hidden="true">♰───────────────────────*༺♱༻*─────────────────────────♰</div>
+          <div id="status-banner" class="status-banner" role="status"></div>
+
+          <!-- Search Matches View -->
+          <section id="browse-view" class="view-panel is-hidden" aria-label="Search matches">
+            <div class="section-header">
+              <h2 id="browse-heading" class="fallback-title">SHOWING MATCHES FOR ""</h2>
+              <button id="browse-back-btn" class="retro-btn" type="button">Back</button>
+            </div>
+            <div id="browse-grid" class="poster-wall-grid"></div>
+          </section>
+
+          <!-- 1. Movie View (Default Main View: Favorite Films, Liked Films, Watched Films) -->
+          <div id="home-view" class="view-panel">
+            <section id="favorites-section" class="center-section" aria-labelledby="favorites-heading">
+              <div class="section-header">
+                <h2 id="favorites-heading" class="section-heading">Favorite films</h2>
+              </div>
+              <div id="favorites-grid" class="favorites-grid"></div>
+            </section>
+          <div class="gothic-divider" aria-hidden="true">♰───────────────────────*༺♱༻*─────────────────────────♰</div>
+            <section id="liked-section" class="center-section" aria-labelledby="liked-heading">
+              <div class="section-header">
+                <h2 id="liked-heading" class="section-heading">Liked films</h2>
+                <div class="section-controls">
+                  <button id="toggle-liked-btn" class="retro-btn" type="button" aria-expanded="true">
+                    <span id="toggle-liked-arrow">▾</span>
+                    <span id="toggle-liked-label">Hide</span>
+                  </button>
+                </div>
+              </div>
+              <div id="liked-collapsible" class="collapsible-content">
+                <div id="liked-grid" class="poster-wall-grid"></div>
+              </div>
+            </section>
+          <div class="gothic-divider" aria-hidden="true">♰───────────────────────*༺♱༻*─────────────────────────♰</div>
+            <section id="watched-section" class="center-section" aria-labelledby="watched-heading">
+              <div class="section-header">
+                <h2 id="watched-heading" class="section-heading">Watched films</h2>
+                <div class="section-controls">
+                  <input
+                    id="watched-search-input"
+                    class="watched-search-input"
+                    type="search"
+                    placeholder="Search films..."
+                    aria-label="Search films"
+                    autocomplete="off"
+                  />
+                  <select id="sort-watched-select" class="sort-select" aria-label="Sort watched films">
+                    <option value="watchDate">Sort: Watch Date</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="releaseYear">Sort: Release Year</option>
+                  </select>
+                  <button id="toggle-watched-btn" class="retro-btn" type="button" aria-expanded="true">
+                    <span id="toggle-watched-arrow">▾</span>
+                    <span id="toggle-watched-label">Hide</span>
+                  </button>
+                </div>
+              </div>
+              <div id="watched-collapsible" class="collapsible-content">
+                <div id="watched-grid" class="poster-wall-grid"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 2. Show View -->
+          <section id="shows-view" class="view-panel is-hidden" aria-label="Shows archive">
+            <div class="center-section">
+              <div class="section-header">
+                <h2 class="section-heading">Favorite shows</h2>
+              </div>
+              <div id="fav-shows-grid" class="favorites-grid"></div>
+            </div>
+
+
+          <div class="gothic-divider" aria-hidden="true">♰───────────────────────*༺♱༻*─────────────────────────♰</div>
+            <div class="center-section" aria-labelledby="shows-watchlist-heading">
+              <div class="section-header">
+                <h2 id="shows-watchlist-heading" class="section-heading">Watchlist</h2>
+              </div>
+              <div id="shows-watchlist-grid" class="poster-wall-grid"></div>
+            </div>
+
+
+          <div class="gothic-divider" aria-hidden="true">♰───────────────────────*༺♱༻*─────────────────────────♰</div>
+            <div class="center-section">
+              <div class="section-header">
+                <h2 class="section-heading">Watched shows</h2>
+                <div class="section-controls">
+                  <input
+                    id="shows-search-input"
+                    class="watched-search-input"
+                    type="search"
+                    placeholder="Search shows..."
+                    aria-label="Search shows"
+                    autocomplete="off"
+                  />
+                  <select id="sort-shows-select" class="sort-select" aria-label="Sort watched shows">
+                    <option value="watchDate">Sort: Watch Date</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="releaseYear">Sort: Release Year</option>
+                  </select>
+                </div>
+              </div>
+              <div id="watched-shows-grid" class="poster-wall-grid"></div>
+            </div>
+          </section>
+
+          <!-- 3. Lists View -->
+          <section id="lists-view" class="view-panel is-hidden" aria-label="Lists">
+            <div id="lists-overview-container">
+              <div class="section-header">
+                <h2 class="section-heading">Lists</h2>
+                <button id="new-list-btn" class="retro-btn retro-btn-primary" type="button">+ New List</button>
+              </div>
+              <div id="lists-grid" class="lists-grid"></div>
+            </div>
+
+            <div id="list-detail-container" style="display:none;">
+              <div class="section-header">
+                <button id="list-detail-back-btn" class="retro-btn" type="button">← Back to Lists</button>
+                <div class="section-controls">
+                  <button id="list-detail-edit-art-btn" class="retro-btn" type="button">Edit Cover &amp; Banner</button>
+                  <button id="list-detail-add-film-btn" class="retro-btn retro-btn-primary" type="button">+ Add Film</button>
+                </div>
+              </div>
+              <div id="list-detail-hero-box" class="list-detail-hero-box">
+                <div>
+                  <h2 id="list-detail-title" class="section-heading"></h2>
+                  <p id="list-detail-count" class="movie-meta"></p>
+                </div>
+              </div>
+              <div id="list-detail-grid" class="poster-wall-grid"></div>
+            </div>
+          </section>
+
+          <!-- 4. Calendar View -->
+          <section id="calendar-view" class="view-panel is-hidden" aria-label="Monthly watch calendar">
+            <div class="calendar-top-bar">
+              <span id="calendar-bar-label" style="font-size:0.78rem; font-weight:700;">2026 Watch Calendar</span>
+              <div id="calendar-year-buttons" class="calendar-year-buttons"></div>
+            </div>
+            <div id="calendar-months-container"></div>
+          </section>
+
+          <!-- 5. Guide View -->
+          <section id="guide-view" class="view-panel is-hidden" aria-label="User Guide">
+            <div class="section-header">
+              <h2 class="section-heading">Archive Guide</h2>
+            </div>
+            <div class="center-section" style="font-size:0.82rem; line-height:1.65;">
+              <p style="margin-bottom:10px;">
+                <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>lists</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Top 5 Favorite Films &amp; Lists Reordering:</strong> Drag and drop cards inside <strong>Favorite films</strong> or inside any list to reorder items. Click any entry card to read or edit your notes.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Data Drawer:</strong> Click <strong>data</strong> to load posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
+              </p>
+              <p style="margin-bottom:10px;">
+                <strong>Appearance Drawer:</strong> Click <strong>appearance</strong> to change the main window background or upload custom images for <strong>Side Panel 1</strong>, <strong>Side Panel 2</strong>, and the top <strong>Banner</strong>.
+              </p>
+              <p>
+                <strong>Random Film Picker &amp; MP3 Player:</strong> Choose a list and click <strong>Go</strong> in the left sidebar to open a random movie window, or use the MP3 player in the right panel to play soundtrack tracks.
+              </p>
+            </div>
+          </section>
+        </main>
+
+        <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Random Film Picker) -->
+        <aside class="side-column left-column" aria-label="Left panel">
+          <div class="mini-cal-box">
+            <div id="mini-cal-title" class="mini-cal-title">12 / 2026</div>
+            <div class="mini-cal-grid" id="mini-cal-grid"></div>
+            <div class="mini-cal-nav">
+              <button id="mini-cal-prev" type="button">&lt;--- prev</button>
+              <button id="mini-cal-next" type="button">next ---&gt;</button>
+            </div>
+          </div>
+
+          <div class="side-panel-card" id="side-panel-1-box">
+            <span class="side-panel-label">featured image</span>
+            <div id="side-panel-1-media">
+              <div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>
+            </div>
+          </div>
+
+          <div class="side-panel-card" aria-label="Random film picker">
+            <span class="side-panel-label">random film picker</span>
+            <div class="picker-controls">
+              <select id="random-picker-list-select" class="picker-select" aria-label="Choose a list for random film picker"></select>
+              <button id="random-picker-go-btn" class="retro-btn retro-btn-primary picker-go-btn" type="button">Go</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANEL (Side Panel 2 above Dead Poets Society Quote + Current Reel Entries + MP3 Player) -->
+        <aside class="side-column right-column" aria-label="Right panel">
+          <div class="side-panel-card" id="side-panel-2-box">
+            <span class="side-panel-label">featured image</span>
+            <div id="side-panel-2-media">
+              <div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>
+            </div>
+          </div>
+
+          <div class="quote-box" aria-label="Dead Poets Society quote">
+            <p class="quote-box-text">
+              "Medicine, law, business, engineering, these are all noble pursuits, and necessary to sustain life. But poetry, beauty, romance, love, these are what we stay alive for."
+            </p>
+            <div class="quote-box-source">― Dead Poets Society</div>
+          </div>
+
+          <div class="status-note-box">
+            <div class="status-note-head">
+              <span>current films&amp;shows</span>
+              <span id="reel-count-badge">0 entries</span>
+            </div>
+          </div>
+
+          <!-- Working MP3 Player (Play/Pause, Prev, Next Only + Track List) -->
+          <div class="mp3-widget" aria-label="MP3 track player">
+            <div class="mp3-screen">
+              <div id="mp3-title" class="mp3-track-title">No MP3 tracks loaded</div>
+              <div id="mp3-artist" class="mp3-track-artist">Add .mp3 URLs in MP3_TRACKS</div>
+              <div id="mp3-progress-bar" class="mp3-progress-bar" title="Seek">
+                <div id="mp3-progress-fill" class="mp3-progress-fill"></div>
+              </div>
+              <div class="mp3-time-row">
+                <span id="mp3-current-time">0:00</span>
+                <span id="mp3-duration">0:00</span>
+              </div>
+            </div>
+
+            <div class="mp3-controls-row">
+              <button id="mp3-prev-btn" class="mp3-btn" type="button" title="Previous track" aria-label="Previous track">|&lt;</button>
+              <button id="mp3-play-btn" class="mp3-btn is-play" type="button" title="Play or Pause" aria-label="Play or Pause">▶</button>
+              <button id="mp3-next-btn" class="mp3-btn" type="button" title="Next track" aria-label="Next track">&gt;|</button>
+            </div>
+
+            <select id="mp3-track-select" class="mp3-track-select" aria-label="Select MP3 track"></select>
+            <audio id="mp3-audio-el" preload="metadata"></audio>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="page-footer-strip">
+      <span>MyVelvetCinema</span>
+      <span>c. velvet archive</span>
+    </footer>
+  </div>
+
+  <!-- Drawer Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- DATA DRAWER -->
+  <aside id="data-drawer" class="side-drawer" aria-label="Data tools">
+    <div class="drawer-head">
+      <h2 class="drawer-title">Data Drawer</h2>
+      <button id="data-drawer-close" class="modal-close" style="position:static;" type="button" aria-label="Close Data Drawer">&times;</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Metadata &amp; Imports</span>
+      <button id="open-csv-import-btn" class="retro-btn" type="button">Import Letterboxd CSV</button>
+      <input id="letterboxd-csv-file" type="file" accept=".csv,text/csv" hidden />
+      <button id="open-json-import-btn" class="retro-btn" type="button">Import Backup (JSON)</button>
+      <input id="import-file" type="file" accept="application/json" hidden />
+      <button id="load-missing-posters-btn" class="retro-btn" type="button">Load Poster</button>
+      <button id="export-btn" class="retro-btn" type="button">Export Backup (JSON)</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Danger Zone</span>
+      <button id="delete-all-films-btn" class="retro-btn retro-btn-danger" type="button">Delete All Films</button>
+    </div>
+  </aside>
+
+  <!-- APPEARANCE DRAWER -->
+  <aside id="appearance-drawer" class="side-drawer" aria-label="Appearance settings">
+    <div class="drawer-head">
+      <h2 class="drawer-title">Appearance</h2>
+      <button id="appearance-drawer-close" class="modal-close" style="position:static;" type="button" aria-label="Close Appearance Drawer">&times;</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Change Theme</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="theme-light-btn" class="retro-btn is-active" type="button" data-theme-choice="light">Velvet Parchment</button>
+        <button id="theme-gothic-btn" class="retro-btn" type="button" data-theme-choice="gothic">Gothic Black</button>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Change Main Window Background</span>
+      <label for="bg-upload-input" class="retro-btn" style="cursor:pointer;">
+        Upload Background Image (Max 3)
+      </label>
+      <input id="bg-upload-input" type="file" accept="image/*" hidden />
+      <div id="bg-slots-list" class="slot-list"></div>
+      <button id="use-default-bg-btn" class="retro-btn" type="button">Use Stippled Paper</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Side Panel 1 Image</span>
+      <label for="side1-upload-input" class="retro-btn" style="cursor:pointer;">Upload Side Panel 1 Image</label>
+      <input id="side1-upload-input" type="file" accept="image/*" hidden />
+      <button id="clear-side1-btn" class="retro-btn" type="button">Clear Side Panel 1</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Side Panel 2 Image</span>
+      <label for="side2-upload-input" class="retro-btn" style="cursor:pointer;">Upload Side Panel 2 Image</label>
+      <input id="side2-upload-input" type="file" accept="image/*" hidden />
+      <button id="clear-side2-btn" class="retro-btn" type="button">Clear Side Panel 2</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Top Banner Image</span>
+      <label for="banner-upload-input" class="retro-btn" style="cursor:pointer;">Upload Banner Image</label>
+      <input id="banner-upload-input" type="file" accept="image/*" hidden />
+      <button id="clear-banner-img-btn" class="retro-btn" type="button">Reset Stippled Banner</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Poster Frame Overlay</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="retro-btn frame-choice-btn is-active" type="button" data-frame-choice="none">None</button>
+        <button class="retro-btn frame-choice-btn" type="button" data-frame-choice="frame1.png">Frame 1</button>
+        <button class="retro-btn frame-choice-btn" type="button" data-frame-choice="frame2.png">Frame 2</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Create / Edit List Modal -->
+  <div id="list-editor-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="le-title">
+    <div class="modal-panel">
+      <button id="le-close" class="modal-close" type="button" aria-label="Close list editor">&times;</button>
+      <h3 id="le-title" class="form-title">New List</h3>
+      <p class="form-hint">Customize your list name, cover image, and banner.</p>
+      <form id="list-editor-form">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="le-name-input">List Name *</label>
+            <input id="le-name-input" type="text" required placeholder="e.g., Late Night Comforts" />
+          </div>
+          <div class="field">
+            <label for="le-cover-file">Upload List Cover</label>
+            <input id="le-cover-file" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="le-cover-url">List Cover URL</label>
+            <div style="display:flex; gap:6px;">
+              <input id="le-cover-url" type="text" placeholder="Cover URL (optional)" />
+              <button id="le-clear-cover-btn" class="retro-btn" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="le-banner-file">Upload List Banner</label>
+            <input id="le-banner-file" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="le-banner-url">List Banner URL</label>
+            <div style="display:flex; gap:6px;">
+              <input id="le-banner-url" type="text" placeholder="Banner URL (optional)" />
+              <button id="le-clear-banner-btn" class="retro-btn" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-submit-row">
+          <button id="le-delete-btn" class="retro-btn retro-btn-danger" type="button" style="margin-right:auto; display:none;">Delete List</button>
+          <button id="le-cancel-btn" class="retro-btn" type="button">Cancel</button>
+          <button id="le-save-btn" class="retro-btn retro-btn-primary" type="submit">Save List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Entry Review Modal -->
+  <div id="review-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel view-popup-panel">
+      <button id="review-close" class="modal-close" type="button" aria-label="Close popup">&times;</button>
+      <img id="modal-banner-img" class="view-banner-img" alt="" style="display:none;" />
+      <div class="review-panel">
+        <div id="modal-poster" class="modal-poster"></div>
+        <div class="modal-details">
+          <h3 id="modal-title" class="modal-title"></h3>
+          <p id="modal-sub" class="modal-sub"></p>
+          <div class="modal-rating-line">
+            <span id="modal-rating"></span>
+            <span id="modal-liked-badge" class="pink-heart"></span>
+          </div>
+          <p id="modal-synopsis" class="modal-sub"></p>
+          <div id="modal-review" class="modal-review"></div>
+          <div id="modal-actions" class="modal-actions">
+            <button id="edit-movie-btn" class="retro-btn retro-btn-primary" type="button">Edit Entry</button>
+            <button id="remove-from-list-modal-btn" class="retro-btn" type="button" style="display:none;">Remove from List</button>
+            <button id="delete-movie-btn" class="retro-btn retro-btn-danger" type="button">Remove Entry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse Item Detail Modal -->
+  <div id="browse-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bd-title">
+    <div class="modal-panel view-popup-panel">
+      <button id="bd-close" class="modal-close" type="button" aria-label="Close details">&times;</button>
+      <img id="bd-banner" class="view-banner-img" alt="" style="display:none;" />
+      <div class="review-panel">
+        <div id="bd-poster" class="modal-poster"></div>
+        <div class="modal-details">
+          <div class="title-line">
+            <h3 id="bd-title" class="modal-title"></h3>
+            <span id="bd-badge" class="media-badge"></span>
+          </div>
+          <p id="bd-meta" class="modal-sub"></p>
+          <p id="bd-director" class="modal-sub"></p>
+          <div id="bd-desc" class="modal-review" style="border-top:none; padding-top:4px; margin-top:0;"></div>
+          <div class="modal-actions">
+            <button id="bd-log-btn" class="retro-btn retro-btn-primary" type="button">Log</button>
+            <button id="bd-watchlist-btn" class="retro-btn" type="button">Add to Watchlist</button>
+            <button id="bd-add-list-btn" class="retro-btn" type="button">Add to Lists</button>
+            <button id="bd-remove-list-btn" class="retro-btn retro-btn-danger" type="button" style="display:none;">Remove from List</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to List Picker Modal -->
+  <div id="add-to-list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="atl-title">
+    <div class="modal-panel" style="max-width:450px;">
+      <button id="atl-close" class="modal-close" type="button" aria-label="Close list picker">&times;</button>
+      <h3 id="atl-title" class="form-title">Add to List</h3>
+      <p id="atl-subtitle" class="form-hint"></p>
+      <div id="atl-list-options" class="list-picker-options"></div>
+      <div style="display:flex; gap:6px; margin-top:10px;">
+        <input id="atl-new-list-input" type="text" placeholder="Or create a new list..." />
+        <button id="atl-create-add-btn" class="retro-btn retro-btn-primary" type="button">Create &amp; Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import & Local Storage Modal -->
+  <div id="import-history-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ih-title">
+    <div class="modal-panel" style="max-width:580px;">
+      <button id="ih-close" class="modal-close" type="button" aria-label="Close import window">&times;</button>
+      <h3 id="ih-title" class="form-title">Import Files</h3>
+      <div class="ih-tabs" role="tablist">
+        <button id="ih-tab-import" class="retro-btn is-active" type="button" role="tab">Import CSV</button>
+        <button id="ih-tab-storage" class="retro-btn" type="button" role="tab">Local Storage</button>
+      </div>
+      <div id="ih-pane-import" class="ih-pane is-active">
+        <p class="form-hint">Choose which Letterboxd CSV file you want to import.</p>
+        <div class="modal-actions">
+          <button id="import-watched-csv-btn" class="retro-btn" type="button">Import Watched Films</button>
+          <button id="import-diary-csv-btn" class="retro-btn" type="button">Import Diary</button>
+          <button id="import-likes-csv-btn" class="retro-btn" type="button">Import Liked Films</button>
+          <button id="import-watchlist-csv-btn" class="retro-btn" type="button">Import Watchlist</button>
+          <button id="import-list-csv-btn" class="retro-btn retro-btn-primary" type="button">Import Lists</button>
+        </div>
+        <div class="form-submit-row">
+          <button id="ih-cancel-btn" class="retro-btn" type="button">Close</button>
+        </div>
+      </div>
+      <div id="ih-pane-storage" class="ih-pane">
+        <p class="form-hint">Inspect stored browser data groups and delete any group if needed.</p>
+        <div id="local-storage-rows" class="ls-rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-panel confirm-panel">
+      <h3 id="confirm-title" class="form-title">Confirm</h3>
+      <p id="confirm-text" class="form-hint"></p>
+      <div class="form-submit-row" style="justify-content:center;">
+        <button id="confirm-cancel-btn" class="retro-btn" type="button">Cancel</button>
+        <button id="confirm-yes-btn" class="retro-btn retro-btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log / Edit Modal -->
+  <div id="log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-title">
+    <div class="modal-panel">
+      <button id="log-close" class="modal-close" type="button" aria-label="Close form">&times;</button>
+      <h3 id="log-title" class="form-title">Log Entry</h3>
+      <p class="form-hint">Search Trakt to auto-fill title, year, poster, banner &amp; description, or enter manually.</p>
+
+      <div class="trakt-search-box">
+        <div class="trakt-search-label">
+          <span>Auto-Fill via Trakt</span>
+          <span id="trakt-status" class="movie-meta"></span>
+        </div>
+        <input
+          id="trakt-search-input"
+          type="search"
+          placeholder="Search movie or show on Trakt..."
+          autocomplete="off"
+        />
+        <div id="trakt-results" class="trakt-results"></div>
+      </div>
+
+      <form id="movie-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="media-type-input">Type</label>
+            <select id="media-type-input">
+              <option value="movie">Movie</option>
+              <option value="show">Show</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="movie-title-input">Title *</label>
+            <input id="movie-title-input" type="text" required placeholder="Title" />
+          </div>
+          <div class="field">
+            <label for="poster-file-input">Upload Poster</label>
+            <input id="poster-file-input" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="poster-name-input">Poster URL / File Name</label>
+            <input id="poster-name-input" type="text" placeholder="Poster URL or filename" />
+          </div>
+          <div class="field">
+            <label for="banner-file-input">Upload Banner</label>
+            <input id="banner-file-input" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="banner-url-input">Banner URL</label>
+            <div style="display:flex; gap:6px;">
+              <input id="banner-url-input" type="text" placeholder="Banner URL (optional)" />
+              <button id="remove-banner-btn" class="retro-btn" type="button">Remove</button>
+            </div>
+          </div>
+          <div class="field full">
+            <div id="entry-banner-preview-wrap" class="entry-banner-preview-wrap">
+              <img id="entry-banner-preview" class="entry-banner-preview" alt="Banner preview" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="year-input">Release Year</label>
+            <input id="year-input" type="number" min="1880" max="2099" value="2026" />
+          </div>
+          <div class="field">
+            <label for="watch-date-input">Watch Date</label>
+            <input id="watch-date-input" type="date" />
+          </div>
+          <div class="field">
+            <label for="director-input">Director / Creator</label>
+            <input id="director-input" type="text" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="rating-input">Rating</label>
+            <select id="rating-input">
+              <option value="5">★★★★★ (5 / 5)</option>
+              <option value="4.5">★★★★½ (4.5 / 5)</option>
+              <option value="4">★★★★ (4 / 5)</option>
+              <option value="3.5">★★★½ (3.5 / 5)</option>
+              <option value="3">★★★ (3 / 5)</option>
+              <option value="2.5">★★½ (2.5 / 5)</option>
+              <option value="2">★★ (2 / 5)</option>
+              <option value="1.5">★½ (1.5 / 5)</option>
+              <option value="1">★ (1 / 5)</option>
+              <option value="0.5">½ (0.5 / 5)</option>
+              <option value="0">No Rating</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="description-input">Description</label>
+            <textarea id="description-input" style="min-height:68px;" placeholder="Synopsis or description..."></textarea>
+          </div>
+          <div class="field full">
+            <label for="thoughts-input">Your Thoughts</label>
+            <textarea id="thoughts-input" placeholder="Your review or notes..."></textarea>
+          </div>
+          <div class="field full">
+            <div class="icon-toggles-row">
+              <button id="heart-toggle-btn" class="toggle-icon-btn" type="button" aria-pressed="false">
+                <span>♥</span>
+                <span>Like</span>
+              </button>
+              <button id="crown-toggle-btn" class="toggle-icon-btn" type="button" aria-pressed="false">
+                <span>♛</span>
+                <span>Favorite</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="form-submit-row">
+          <button id="cancel-log-btn" class="retro-btn" type="button">Cancel</button>
+          <button id="submit-movie-btn" class="retro-btn retro-btn-primary" type="submit">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // ===== MP3 TRACK LIST (Add your .mp3 URLs / files here) =====
+var MP3_TRACKS = [
+  {
+    title: 'Françoise Hardy - Voilá',
+    artist: 'Françoise Hardy',
+    src: './Voilá.mp3'
+  },
+  {
+    title: 'Addio Alexandra - M6',
+    artist: 'Piero Piccioni · Nora Orlandi',
+    src: './Addio Alexandra - M6.mp3'
+  },
+  {
+    title: 'Scorn - Exodus',
+    artist: 'Scorn',
+    src: './Scorn - Exodus.mp3'
+  }
+];
+
+      // ===== CONSTANTS =====
+      var TRAKT_CLIENT_ID = '4KJUv1JP-DSDKjuI1bBjER6yl8wrukzj_j3wSP67vbk';
+      var FRAME_STORAGE_KEY = 'mvc_poster_frame_v1';
+      var BG_STORAGE_KEY = 'mvc_backgrounds_v1';
+      var PANEL_MEDIA_STORAGE_KEY = 'mvc_castle_panels_v1';
+      var MOVIES_STORAGE_KEY = 'mvc_movies_v1';
+      var LISTS_STORAGE_KEY = 'mvc_lists_v1';
+      var FAV_ORDER_STORAGE_KEY = 'mvc_fav_order_v1';
+      var SHOW_WATCHLIST_STORAGE_KEY = 'mvc_show_watchlist_v1';
+
+      // ===== HELPERS =====
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeTitleKey(raw) {
+        return String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      }
+
+      function normalizeTraktUrl(rawUrl) {
+        if (!rawUrl) return '';
+        return rawUrl.startsWith('http') ? rawUrl : 'https://' + rawUrl;
+      }
+
+      function formatStars(rating) {
+        var num = Number(rating) || 0;
+        if (num <= 0) return '';
+        var full = Math.floor(num);
+        var half = num % 1 >= 0.5 ? '½' : '';
+        return '★'.repeat(full) + half;
+      }
+
+      function formatSeconds(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function findHeaderRowIndex(rows) {
+        for (var i = 0; i < rows.length; i++) {
+          var lower = rows[i].map(function(c) { return c.trim().toLowerCase(); });
+          var hasNameOrTitle = lower.indexOf('name') !== -1 || lower.indexOf('title') !== -1;
+          var hasFilmColumns =
+            lower.indexOf('year') !== -1 ||
+            lower.indexOf('rating') !== -1 ||
+            lower.indexOf('watched date') !== -1 ||
+            lower.indexOf('directors') !== -1 ||
+            lower.indexOf('position') !== -1 ||
+            lower.indexOf('url') !== -1;
+          if (hasNameOrTitle && hasFilmColumns) return i;
+        }
+        return -1;
+      }
+
+      var statusBanner = document.getElementById('status-banner');
+      function setStatus(msg) {
+        if (!statusBanner) return;
+        if (!msg) {
+          statusBanner.textContent = '';
+          statusBanner.classList.remove('is-visible');
+        } else {
+          statusBanner.textContent = msg;
+          statusBanner.classList.add('is-visible');
+        }
+      }
+
+      // ===== PERSISTENT STORAGE =====
+      function loadMovies() {
+        try {
+          var raw = localStorage.getItem(MOVIES_STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(function(m) {
+            return {
+              type: 'movie',
+              bannerSrc: '',
+              description: '',
+              liked: Boolean(m.liked),
+              favorite: Boolean(m.favorite),
+              ...m
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveMovies(list) {
+        try {
+          localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          alert('Browser storage limit reached.');
+        }
+      }
+
+      function loadLists() {
+        try {
+          var raw = localStorage.getItem(LISTS_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(function(l) {
+            return {
+              id: l.id || 'list-' + Math.random().toString(36).slice(2, 7),
+              name: l.name || 'Untitled List',
+              coverSrc: l.coverSrc || '',
+              bannerSrc: l.bannerSrc || '',
+              items: Array.isArray(l.items) ? l.items : []
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLists(list) {
+        try {
+          localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadShowWatchlist() {
+        try {
+          var raw = localStorage.getItem(SHOW_WATCHLIST_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveShowWatchlist(items) {
+        try {
+          localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
+      function loadFavOrder() {
+        try {
+          var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFavOrder(orderIds) {
+        try {
+          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(orderIds.slice(0, 5)));
+        } catch (e) {}
+      }
+
+      // ===== STATE =====
+      var movies = loadMovies();
+      var lists = loadLists();
+      var showWatchlist = loadShowWatchlist();
+      var favOrder = loadFavOrder();
+      var activeMovieId = null;
+      var editingMovieId = null;
+      var activeListId = null;
+      var editingListId = null;
+      var uploadedPosterDataUrl = '';
+      var uploadedBannerDataUrl = '';
+      var listCoverDataUrl = '';
+      var listBannerDataUrl = '';
+      var currentSortMode = 'watchDate';
+      var watchedSearchQuery = '';
+      var showsSortMode = 'watchDate';
+      var showsSearchQuery = '';
+      var selectedCalendarYear = null;
+      var likedCollapsed = false;
+      var watchedCollapsed = false;
+      var THEME_STORAGE_KEY = 'mvc_theme_v1';
+      var currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+
+      var LIGHT_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css';
+      var DARK_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/flying-bat-5800d7f1-32.css';
+
+      function applyTheme(themeName) {
+        currentTheme = themeName === 'gothic' ? 'gothic' : 'light';
+        document.body.classList.toggle('theme-gothic', currentTheme === 'gothic');
+        var cursorLink = document.getElementById('theme-cursor-link');
+        if (cursorLink) {
+          cursorLink.setAttribute('href', currentTheme === 'gothic' ? DARK_CURSOR_CSS : LIGHT_CURSOR_CSS);
+        }
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+        } catch (e) {}
+        document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === currentTheme);
+        });
+      }
+
+      document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          applyTheme(btn.getAttribute('data-theme-choice'));
+        });
+      });
+
+      applyTheme(currentTheme);
+
+      var currentPosterFrame = localStorage.getItem(FRAME_STORAGE_KEY) || 'none';
+
+      var bgState = { images: [], activeId: null, useImage: false };
+      try {
+        var savedBg = JSON.parse(localStorage.getItem(BG_STORAGE_KEY) || 'null');
+        if (savedBg && Array.isArray(savedBg.images)) {
+          bgState = {
+            images: savedBg.images.slice(0, 3),
+            activeId: savedBg.activeId || null,
+            useImage: Boolean(savedBg.useImage)
+          };
+        }
+      } catch (e) {}
+
+      var panelMedia = { side1: '', side2: '', banner: '' };
+      try {
+        var savedPanels = JSON.parse(localStorage.getItem(PANEL_MEDIA_STORAGE_KEY) || 'null');
+        if (savedPanels && typeof savedPanels === 'object') {
+          panelMedia = {
+            side1: savedPanels.side1 || '',
+            side2: savedPanels.side2 || '',
+            banner: savedPanels.banner || ''
+          };
+        }
+      } catch (e) {}
+
+      function savePanelMedia() {
+        try {
+          localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
+        } catch (e) {
+          alert('Image is too large for browser storage.');
+        }
+      }
+
+      function applyAppearance() {
+        document.querySelectorAll('.frame-choice-btn').forEach(function(btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-frame-choice') === currentPosterFrame);
+        });
+
+        var mainWindowEl = document.getElementById('main-window-view');
+        var activeBg = bgState.images.find(function(item) { return item.id === bgState.activeId; });
+        document.body.classList.remove('has-custom-bg');
+        document.body.style.setProperty('--custom-bg-image', 'none');
+
+        if (mainWindowEl) {
+          if (bgState.useImage && activeBg && activeBg.dataUrl) {
+            mainWindowEl.classList.add('has-main-bg');
+            mainWindowEl.style.setProperty('--custom-bg-image', 'url("' + activeBg.dataUrl + '")');
+          } else {
+            mainWindowEl.classList.remove('has-main-bg');
+            mainWindowEl.style.setProperty('--custom-bg-image', 'none');
+          }
+        }
+
+        var bannerEl = document.getElementById('castle-banner');
+        if (bannerEl) {
+          if (panelMedia.banner) {
+            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '\"') + '")';
+            bannerEl.classList.add('has-banner-img');
+          } else {
+            bannerEl.style.backgroundImage = '';
+            bannerEl.classList.remove('has-banner-img');
+          }
+        }
+
+        var side1El = document.getElementById('side-panel-1-media');
+        if (side1El) {
+          if (panelMedia.side1) {
+            side1El.innerHTML = '<img class="side-panel-img" src="' + escapeHtml(panelMedia.side1) + '" alt="Side panel 1" />';
+          } else {
+            side1El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>';
+          }
+        }
+
+        var side2El = document.getElementById('side-panel-2-media');
+        if (side2El) {
+          if (panelMedia.side2) {
+            side2El.innerHTML = '<img class="side-panel-img" src="' + escapeHtml(panelMedia.side2) + '" alt="Side panel 2" />';
+          } else {
+            side2El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>';
+          }
+        }
+      }
+
+      // ===== CENTER PANEL VIEW SWITCHING =====
+      var centerHeading = document.getElementById('center-main-heading');
+      var viewSections = {
+        home: document.getElementById('home-view'),
+        shows: document.getElementById('shows-view'),
+        lists: document.getElementById('lists-view'),
+        calendar: document.getElementById('calendar-view'),
+        guide: document.getElementById('guide-view'),
+        browse: document.getElementById('browse-view')
+      };
+
+      var navTabButtons = {
+        home: document.getElementById('movies-nav-btn'),
+        shows: document.getElementById('shows-nav-btn'),
+        lists: document.getElementById('lists-nav-btn'),
+        calendar: document.getElementById('calendar-nav-btn'),
+        guide: document.getElementById('guide-nav-btn')
+      };
+
+      var viewTitles = {
+        home: 'Movies Archive',
+        shows: 'Shows Archive',
+        lists: 'Curated Lists',
+        calendar: 'Watch Calendar',
+        guide: 'Archive Guide',
+        browse: 'Search Results'
+      };
+
+      function switchView(viewName) {
+        Object.keys(viewSections).forEach(function(key) {
+          var el = viewSections[key];
+          if (el) el.classList.toggle('is-hidden', key !== viewName);
+        });
+
+        Object.keys(navTabButtons).forEach(function(key) {
+          var btn = navTabButtons[key];
+          if (btn) btn.classList.toggle('is-active', key === viewName);
+        });
+
+        if (centerHeading && viewTitles[viewName]) {
+          centerHeading.textContent = viewTitles[viewName];
+        }
+
+        if (viewName === 'calendar') renderCalendarView();
+        if (viewName === 'lists') renderListsView();
+        if (viewName === 'shows') renderShowsView();
+      }
+
+      var homeBrandBtn = document.getElementById('home-nav-btn');
+      if (homeBrandBtn) homeBrandBtn.addEventListener('click', function() { switchView('home'); });
+      if (navTabButtons.home) navTabButtons.home.addEventListener('click', function() { switchView('home'); });
+      if (navTabButtons.shows) navTabButtons.shows.addEventListener('click', function() { switchView('shows'); });
+      if (navTabButtons.lists) navTabButtons.lists.addEventListener('click', function() { activeListId = null; switchView('lists'); });
+      if (navTabButtons.calendar) navTabButtons.calendar.addEventListener('click', function() { switchView('calendar'); });
+      if (navTabButtons.guide) navTabButtons.guide.addEventListener('click', function() { switchView('guide'); });
+
+      // ===== DRAWERS (DATA & APPEARANCE) =====
+      var drawerBackdrop = document.getElementById('drawer-backdrop');
+      var dataDrawer = document.getElementById('data-drawer');
+      var appearanceDrawer = document.getElementById('appearance-drawer');
+      var dataDrawerBtn = document.getElementById('data-drawer-btn');
+      var appearanceDrawerBtn = document.getElementById('appearance-drawer-btn');
+
+      function closeAllDrawers() {
+        if (drawerBackdrop) drawerBackdrop.classList.remove('is-open');
+        if (dataDrawer) dataDrawer.classList.remove('is-open');
+        if (appearanceDrawer) appearanceDrawer.classList.remove('is-open');
+        if (dataDrawerBtn) dataDrawerBtn.setAttribute('aria-expanded', 'false');
+        if (appearanceDrawerBtn) appearanceDrawerBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function openDrawer(drawerEl, triggerBtn) {
+        closeAllDrawers();
+        if (drawerEl) drawerEl.classList.add('is-open');
+        if (drawerBackdrop) drawerBackdrop.classList.add('is-open');
+        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      if (dataDrawerBtn) {
+        dataDrawerBtn.addEventListener('click', function() {
+          if (dataDrawer && dataDrawer.classList.contains('is-open')) closeAllDrawers();
+          else openDrawer(dataDrawer, dataDrawerBtn);
+        });
+      }
+
+      if (appearanceDrawerBtn) {
+        appearanceDrawerBtn.addEventListener('click', function() {
+          if (appearanceDrawer && appearanceDrawer.classList.contains('is-open')) closeAllDrawers();
+          else {
+            renderBgSlots();
+            openDrawer(appearanceDrawer, appearanceDrawerBtn);
+          }
+        });
+      }
+
+      if (document.getElementById('data-drawer-close')) {
+        document.getElementById('data-drawer-close').addEventListener('click', closeAllDrawers);
+      }
+      if (document.getElementById('appearance-drawer-close')) {
+        document.getElementById('appearance-drawer-close').addEventListener('click', closeAllDrawers);
+      }
+      if (drawerBackdrop) {
+        drawerBackdrop.addEventListener('click', closeAllDrawers);
+      }
+
+      // ===== BACKGROUND SLOTS & PANEL IMAGE UPLOADS =====
+      var bgUploadInput = document.getElementById('bg-upload-input');
+      var bgSlotsList = document.getElementById('bg-slots-list');
+      var useDefaultBgBtn = document.getElementById('use-default-bg-btn');
+
+      function saveBgState() {
+        try {
+          localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState));
+        } catch (e) {
+          alert('Background image is too large for browser storage.');
+        }
+      }
+
+      function renderBgSlots() {
+        if (!bgSlotsList) return;
+        bgSlotsList.innerHTML = '';
+        if (bgState.images.length === 0) {
+          bgSlotsList.innerHTML = '<div class="empty-note">No uploaded backgrounds (0/3).</div>';
+          return;
+        }
+        bgState.images.forEach(function(item, idx) {
+          var row = document.createElement('div');
+          var isSelected = bgState.useImage && bgState.activeId === item.id;
+          row.className = 'slot-row' + (isSelected ? ' is-active' : '');
+
+          var selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.style.cssText = 'flex:1; background:none; border:none; color:inherit; font:inherit; text-align:left; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+          selectBtn.textContent = (idx + 1) + '. ' + (item.name || 'Background') + (isSelected ? ' [Active]' : '');
+          selectBtn.addEventListener('click', function() {
+            bgState.activeId = item.id;
+            bgState.useImage = true;
+            saveBgState();
+            applyAppearance();
+            renderBgSlots();
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'retro-btn';
+          delBtn.style.padding = '2px 6px';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', function() {
+            bgState.images = bgState.images.filter(function(img) { return img.id !== item.id; });
+            if (bgState.activeId === item.id) {
+              bgState.activeId = bgState.images[0] ? bgState.images[0].id : null;
+              if (!bgState.activeId) bgState.useImage = false;
+            }
+            saveBgState();
+            applyAppearance();
+            renderBgSlots();
+          });
+
+          row.appendChild(selectBtn);
+          row.appendChild(delBtn);
+          bgSlotsList.appendChild(row);
+        });
+      }
+
+      if (bgUploadInput) {
+        bgUploadInput.addEventListener('change', function(e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (bgState.images.length >= 3) {
+            alert('Maximum 3 background images allowed.');
+            e.target.value = '';
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function() {
+            var id = 'bg-' + Date.now();
+            bgState.images.push({ id: id, name: file.name, dataUrl: String(reader.result || '') });
+            bgState.activeId = id;
+            bgState.useImage = true;
+            saveBgState();
+            applyAppearance();
+            renderBgSlots();
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+      }
+
+      if (useDefaultBgBtn) {
+        useDefaultBgBtn.addEventListener('click', function() {
+          bgState.useImage = false;
+          saveBgState();
+          applyAppearance();
+          renderBgSlots();
+        });
+      }
+
+      function bindSingleImageUpload(inputId, clearBtnId, key) {
+        var inp = document.getElementById(inputId);
+        var clr = document.getElementById(clearBtnId);
+        if (inp) {
+          inp.addEventListener('change', function(e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function() {
+              panelMedia[key] = String(reader.result || '');
+              savePanelMedia();
+              applyAppearance();
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+          });
+        }
+        if (clr) {
+          clr.addEventListener('click', function() {
+            panelMedia[key] = '';
+            savePanelMedia();
+            applyAppearance();
+          });
+        }
+      }
+
+      bindSingleImageUpload('side1-upload-input', 'clear-side1-btn', 'side1');
+      bindSingleImageUpload('side2-upload-input', 'clear-side2-btn', 'side2');
+      bindSingleImageUpload('banner-upload-input', 'clear-banner-img-btn', 'banner');
+
+      document.querySelectorAll('.frame-choice-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          currentPosterFrame = btn.getAttribute('data-frame-choice') || 'none';
+          localStorage.setItem(FRAME_STORAGE_KEY, currentPosterFrame);
+          applyAppearance();
+          renderAll();
+        });
+      });
+
+      applyAppearance();
+      renderBgSlots();
+
+      // ===== LEFT SIDEBAR MINI CALENDAR =====
+      var miniCalDate = new Date(2026, 11, 1);
+      function renderMiniCalendar() {
+        var titleEl = document.getElementById('mini-cal-title');
+        var gridEl = document.getElementById('mini-cal-grid');
+        if (!titleEl || !gridEl) return;
+        var year = miniCalDate.getFullYear();
+        var month = miniCalDate.getMonth();
+        titleEl.textContent = (month + 1) + ' / ' + year;
+        gridEl.innerHTML = '';
+        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function(w) {
+          var wd = document.createElement('div');
+          wd.className = 'mini-cal-wd';
+          wd.textContent = w;
+          gridEl.appendChild(wd);
+        });
+        var firstWeekday = new Date(year, month, 1).getDay();
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var prevMonthDays = new Date(year, month, 0).getDate();
+        var now = new Date();
+
+        for (var i = firstWeekday - 1; i >= 0; i--) {
+          var prevCell = document.createElement('div');
+          prevCell.className = 'mini-cal-day is-other';
+          prevCell.textContent = String(prevMonthDays - i);
+          gridEl.appendChild(prevCell);
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          var cell = document.createElement('div');
+          var isToday = now.getFullYear() === year && now.getMonth() === month && now.getDate() === d;
+          cell.className = 'mini-cal-day' + (isToday ? ' is-today' : '');
+          cell.textContent = String(d);
+          gridEl.appendChild(cell);
+        }
+
+        var totalCells = gridEl.children.length - 7;
+        var trailing = (7 - (totalCells % 7)) % 7;
+        for (var t = 1; t <= trailing; t++) {
+          var nextCell = document.createElement('div');
+          nextCell.className = 'mini-cal-day is-other';
+          nextCell.textContent = String(t);
+          gridEl.appendChild(nextCell);
+        }
+      }
+
+      if (document.getElementById('mini-cal-prev')) {
+        document.getElementById('mini-cal-prev').addEventListener('click', function() {
+          miniCalDate.setMonth(miniCalDate.getMonth() - 1);
+          renderMiniCalendar();
+        });
+      }
+      if (document.getElementById('mini-cal-next')) {
+        document.getElementById('mini-cal-next').addEventListener('click', function() {
+          miniCalDate.setMonth(miniCalDate.getMonth() + 1);
+          renderMiniCalendar();
+        });
+      }
+      renderMiniCalendar();
+
+      // ===== RANDOM FILM PICKER =====
+      var randomPickerSelect = document.getElementById('random-picker-list-select');
+      var randomPickerGoBtn = document.getElementById('random-picker-go-btn');
+
+      function refreshRandomPickerOptions() {
+        if (!randomPickerSelect) return;
+        var prevVal = randomPickerSelect.value;
+        randomPickerSelect.innerHTML = '';
+
+        var optAll = document.createElement('option');
+        optAll.value = '__all_films__';
+        optAll.textContent = 'All Watched Films';
+        randomPickerSelect.appendChild(optAll);
+
+        lists.forEach(function(lst) {
+          var opt = document.createElement('option');
+          opt.value = 'list:' + lst.id;
+          opt.textContent = lst.name + ' (' + lst.items.length + ')';
+          randomPickerSelect.appendChild(opt);
+        });
+
+        if (prevVal && Array.from(randomPickerSelect.options).some(function(o) { return o.value === prevVal; })) {
+          randomPickerSelect.value = prevVal;
+        }
+      }
+
+      if (randomPickerGoBtn) {
+        randomPickerGoBtn.addEventListener('click', function() {
+          var val = randomPickerSelect ? randomPickerSelect.value : '__all_films__';
+          if (val === '__all_films__') {
+            var filmPool = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
+            if (filmPool.length === 0) {
+              alert('No watched films available to pick from.');
+              return;
+            }
+            var chosenMovie = filmPool[Math.floor(Math.random() * filmPool.length)];
+            openReviewModal(chosenMovie);
+            return;
+          }
+
+          var listId = val.replace(/^list:/, '');
+          var targetList = lists.find(function(l) { return l.id === listId; });
+          if (!targetList || !Array.isArray(targetList.items) || targetList.items.length === 0) {
+            alert('This list has no films to pick from.');
+            return;
+          }
+
+          var randIdx = Math.floor(Math.random() * targetList.items.length);
+          var pickedItem = targetList.items[randIdx];
+          var matchedEntry = movies.find(function(m) {
+            return normalizeTitleKey(m.title) === normalizeTitleKey(pickedItem.title);
+          });
+
+          if (matchedEntry) {
+            openReviewModal(matchedEntry, { listRef: targetList, listItemIndex: randIdx });
+          } else {
+            openBrowseDetail({
+              type: pickedItem.type === 'show' ? 'show' : 'movie',
+              title: pickedItem.title,
+              year: pickedItem.year || '',
+              director: pickedItem.director || '',
+              description: pickedItem.description || '',
+              posterUrl: pickedItem.posterSrc || '',
+              bannerUrl: pickedItem.bannerSrc || '',
+              listRef: targetList,
+              listItemIndex: randIdx
+            });
+          }
+        });
+      }
+
+      // ===== WORKING MP3 PLAYER (PLAY/PAUSE, PREV, NEXT ONLY) =====
+      var audioEl = document.getElementById('mp3-audio-el');
+      var mp3TitleEl = document.getElementById('mp3-title');
+      var mp3ArtistEl = document.getElementById('mp3-artist');
+      var mp3PlayBtn = document.getElementById('mp3-play-btn');
+      var mp3PrevBtn = document.getElementById('mp3-prev-btn');
+      var mp3NextBtn = document.getElementById('mp3-next-btn');
+      var mp3SelectEl = document.getElementById('mp3-track-select');
+      var mp3ProgressBar = document.getElementById('mp3-progress-bar');
+      var mp3ProgressFill = document.getElementById('mp3-progress-fill');
+      var mp3CurrentTimeEl = document.getElementById('mp3-current-time');
+      var mp3DurationEl = document.getElementById('mp3-duration');
+      var currentTrackIndex = 0;
+
+      function populateTrackSelect() {
+        if (!mp3SelectEl) return;
+        mp3SelectEl.innerHTML = '';
+        if (MP3_TRACKS.length === 0) {
+          var opt = document.createElement('option');
+          opt.textContent = 'No tracks configured';
+          mp3SelectEl.appendChild(opt);
+          return;
+        }
+        MP3_TRACKS.forEach(function(trk, idx) {
+          var option = document.createElement('option');
+          option.value = String(idx);
+          option.textContent = trk.title;
+          mp3SelectEl.appendChild(option);
+        });
+      }
+
+      function loadMp3Track(idx, autoPlay) {
+        if (!audioEl || MP3_TRACKS.length === 0) return;
+        currentTrackIndex = ((idx % MP3_TRACKS.length) + MP3_TRACKS.length) % MP3_TRACKS.length;
+        var track = MP3_TRACKS[currentTrackIndex];
+        audioEl.src = track.src;
+        if (mp3TitleEl) mp3TitleEl.textContent = track.title;
+        if (mp3ArtistEl) mp3ArtistEl.textContent = track.artist || '';
+        if (mp3SelectEl) mp3SelectEl.value = String(currentTrackIndex);
+        if (mp3ProgressFill) mp3ProgressFill.style.width = '0%';
+        if (mp3CurrentTimeEl) mp3CurrentTimeEl.textContent = '0:00';
+        if (mp3DurationEl) mp3DurationEl.textContent = '0:00';
+        if (autoPlay) {
+          audioEl.play().catch(function() {});
+        }
+      }
+
+      function syncPlayButtonLabel() {
+        if (!mp3PlayBtn || !audioEl) return;
+        var playing = !audioEl.paused;
+        mp3PlayBtn.textContent = playing ? '❚❚' : '▶';
+        mp3PlayBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      }
+
+      if (mp3PlayBtn && audioEl) {
+        mp3PlayBtn.addEventListener('click', function() {
+          if (!audioEl.src && MP3_TRACKS.length > 0) loadMp3Track(currentTrackIndex, false);
+          if (audioEl.paused) {
+            audioEl.play().catch(function() {});
+          } else {
+            audioEl.pause();
+          }
+        });
+      }
+
+      if (mp3PrevBtn) {
+        mp3PrevBtn.addEventListener('click', function() {
+          if (MP3_TRACKS.length === 0) return;
+          loadMp3Track(currentTrackIndex - 1, audioEl && !audioEl.paused);
+        });
+      }
+
+      if (mp3NextBtn) {
+        mp3NextBtn.addEventListener('click', function() {
+          if (MP3_TRACKS.length === 0) return;
+          loadMp3Track(currentTrackIndex + 1, audioEl && !audioEl.paused);
+        });
+      }
+
+      if (mp3SelectEl) {
+        mp3SelectEl.addEventListener('change', function() {
+          var idx = Number(mp3SelectEl.value);
+          if (!isNaN(idx)) loadMp3Track(idx, audioEl && !audioEl.paused);
+        });
+      }
+
+      if (audioEl) {
+        audioEl.addEventListener('play', syncPlayButtonLabel);
+        audioEl.addEventListener('pause', syncPlayButtonLabel);
+        audioEl.addEventListener('loadedmetadata', function() {
+          if (mp3DurationEl) mp3DurationEl.textContent = formatSeconds(audioEl.duration);
+        });
+        audioEl.addEventListener('timeupdate', function() {
+          if (mp3CurrentTimeEl) mp3CurrentTimeEl.textContent = formatSeconds(audioEl.currentTime);
+          if (mp3DurationEl && isFinite(audioEl.duration)) {
+            mp3DurationEl.textContent = formatSeconds(audioEl.duration);
+          }
+          if (mp3ProgressFill && audioEl.duration > 0) {
+            mp3ProgressFill.style.width = ((audioEl.currentTime / audioEl.duration) * 100).toFixed(1) + '%';
+          }
+        });
+        audioEl.addEventListener('ended', function() {
+          if (MP3_TRACKS.length > 0) loadMp3Track(currentTrackIndex + 1, true);
+        });
+      }
+
+      if (mp3ProgressBar && audioEl) {
+        mp3ProgressBar.addEventListener('click', function(e) {
+          if (!audioEl.duration || !isFinite(audioEl.duration)) return;
+          var rect = mp3ProgressBar.getBoundingClientRect();
+          var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          audioEl.currentTime = ratio * audioEl.duration;
+        });
+      }
+
+      populateTrackSelect();
+      if (MP3_TRACKS.length > 0) loadMp3Track(0, false);
+
+      // ===== CONFIRM MODAL =====
+      var confirmModal = document.getElementById('confirm-modal');
+      var confirmTitle = document.getElementById('confirm-title');
+      var confirmText = document.getElementById('confirm-text');
+      var confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+      var confirmYesBtn = document.getElementById('confirm-yes-btn');
+      var pendingConfirmAction = null;
+
+      function askConfirm(title, message, onYes) {
+        if (confirmTitle) confirmTitle.textContent = title;
+        if (confirmText) confirmText.textContent = message;
+        pendingConfirmAction = onYes;
+        if (confirmModal) confirmModal.classList.add('is-open');
+      }
+
+      if (confirmCancelBtn && confirmModal) {
+        confirmCancelBtn.addEventListener('click', function() {
+          pendingConfirmAction = null;
+          confirmModal.classList.remove('is-open');
+        });
+      }
+
+      if (confirmYesBtn && confirmModal) {
+        confirmYesBtn.addEventListener('click', function() {
+          var action = pendingConfirmAction;
+          pendingConfirmAction = null;
+          confirmModal.classList.remove('is-open');
+          if (typeof action === 'function') action();
+        });
+      }
+
+      // ===== TRAKT SEARCH =====
+      async function fetchTraktSearch(query, mediaType) {
+        if (!TRAKT_CLIENT_ID || !query.trim()) return [];
+        var endpoint = mediaType === 'show' ? 'show' : 'movie';
+        var url = 'https://api.trakt.tv/search/' + endpoint + '?query=' + encodeURIComponent(query.trim()) + '&extended=full';
+        try {
+          var response = await fetch(url, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'trakt-api-version': '2',
+              'trakt-api-key': TRAKT_CLIENT_ID
+            }
+          });
+          if (!response.ok) return [];
+          var data = await response.json();
+          if (!Array.isArray(data)) return [];
+          return data.map(function(entry) {
+            var item = entry[endpoint] || entry.movie || entry.show || {};
+            var posterList = item.images && item.images.poster ? item.images.poster : [];
+            var fanartList = item.images && item.images.fanart ? item.images.fanart : [];
+            return {
+              type: endpoint,
+              title: item.title || '',
+              year: Number(item.year) || '',
+              description: item.overview || '',
+              director: '',
+              posterUrl: normalizeTraktUrl(posterList[0] || ''),
+              bannerUrl: normalizeTraktUrl(fanartList[0] || '')
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // ===== BROWSE DETAIL MODAL =====
+      var browseDetailModal = document.getElementById('browse-detail-modal');
+      var activeBrowseCandidate = null;
+
+      function openBrowseDetail(item) {
+        if (!browseDetailModal) return;
+        activeBrowseCandidate = item;
+
+        var titleEl = document.getElementById('bd-title');
+        if (titleEl) titleEl.textContent = item.title;
+
+        var badge = document.getElementById('bd-badge');
+        if (badge) {
+          badge.textContent = item.type === 'show' ? 'Show' : 'Movie';
+          badge.className = 'media-badge';
+        }
+
+        var metaEl = document.getElementById('bd-meta');
+        if (metaEl) metaEl.textContent = item.year ? 'Year: ' + item.year : '';
+
+        var directorEl = document.getElementById('bd-director');
+        if (directorEl) directorEl.textContent = item.director ? 'Director / Creator: ' + item.director : '';
+
+        var descEl = document.getElementById('bd-desc');
+        if (descEl) descEl.textContent = item.description || 'No description available.';
+
+        var bannerEl = document.getElementById('bd-banner');
+        if (bannerEl) {
+          if (item.bannerUrl) {
+            bannerEl.src = item.bannerUrl;
+            bannerEl.alt = item.title + ' banner';
+            bannerEl.style.display = 'block';
+            bannerEl.onerror = function() { bannerEl.style.display = 'none'; };
+          } else {
+            bannerEl.removeAttribute('src');
+            bannerEl.style.display = 'none';
+          }
+        }
+
+        var posterEl = document.getElementById('bd-poster');
+        if (posterEl) {
+          posterEl.innerHTML = '';
+          if (item.posterUrl) {
+            var img = document.createElement('img');
+            img.className = 'poster-img';
+            img.src = item.posterUrl;
+            img.alt = item.title + ' poster';
+            img.onerror = function() {
+              posterEl.innerHTML = '';
+              posterEl.appendChild(createFallbackPoster(item));
+            };
+            posterEl.appendChild(img);
+          } else {
+            posterEl.appendChild(createFallbackPoster(item));
+          }
+        }
+
+        var bdRemoveListBtn = document.getElementById('bd-remove-list-btn');
+        if (bdRemoveListBtn) {
+          bdRemoveListBtn.style.display = (item.listRef && typeof item.listItemIndex === 'number') ? 'inline-flex' : 'none';
+        }
+
+        browseDetailModal.classList.add('is-open');
+      }
+
+      function closeBrowseDetail() {
+        if (browseDetailModal) browseDetailModal.classList.remove('is-open');
+      }
+
+      if (document.getElementById('bd-remove-list-btn')) {
+        document.getElementById('bd-remove-list-btn').addEventListener('click', function() {
+          if (!activeBrowseCandidate || !activeBrowseCandidate.listRef) return;
+          var cand = activeBrowseCandidate;
+          askConfirm(
+            'Remove from List?',
+            'Remove "' + cand.title + '" from "' + cand.listRef.name + '"?',
+            function() {
+              cand.listRef.items.splice(cand.listItemIndex, 1);
+              saveLists(lists);
+              closeBrowseDetail();
+              renderListsView();
+              refreshRandomPickerOptions();
+            }
+          );
+        });
+      }
+
+      if (document.getElementById('bd-close')) document.getElementById('bd-close').addEventListener('click', closeBrowseDetail);
+      if (browseDetailModal) {
+        browseDetailModal.addEventListener('click', function(e) {
+          if (e.target === browseDetailModal) closeBrowseDetail();
+        });
+      }
+
+      if (document.getElementById('bd-log-btn')) {
+        document.getElementById('bd-log-btn').addEventListener('click', function() {
+          if (!activeBrowseCandidate) return;
+          var cand = activeBrowseCandidate;
+          closeBrowseDetail();
+          openLogModal(null);
+          if (document.getElementById('media-type-input')) document.getElementById('media-type-input').value = cand.type === 'show' ? 'show' : 'movie';
+          if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = cand.title;
+          if (document.getElementById('year-input') && cand.year) document.getElementById('year-input').value = cand.year;
+          if (document.getElementById('poster-name-input') && cand.posterUrl) document.getElementById('poster-name-input').value = cand.posterUrl;
+          if (document.getElementById('banner-url-input') && cand.bannerUrl) document.getElementById('banner-url-input').value = cand.bannerUrl;
+          if (document.getElementById('description-input') && cand.description) document.getElementById('description-input').value = cand.description;
+        });
+      }
+
+      if (document.getElementById('bd-watchlist-btn')) {
+        document.getElementById('bd-watchlist-btn').addEventListener('click', function() {
+          if (!activeBrowseCandidate) return;
+          var cand = activeBrowseCandidate;
+
+          if (cand.type === 'show') {
+            var existsShow = showWatchlist.some(function(x) {
+              return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title);
+            });
+            if (!existsShow) {
+              showWatchlist.push({
+                id: 'show-wl-' + Date.now(),
+                type: 'show',
+                title: cand.title,
+                year: cand.year || '',
+                posterSrc: cand.posterUrl || '',
+                bannerSrc: cand.bannerUrl || '',
+                description: cand.description || '',
+                director: cand.director || ''
+              });
+              saveShowWatchlist(showWatchlist);
+              renderShowsView();
+              alert('Added "' + cand.title + '" to Shows Watchlist.');
+            } else {
+              alert('"' + cand.title + '" is already in your Shows Watchlist.');
+            }
+            return;
+          }
+
+          var watchlist = lists.find(function(l) { return l.name.toLowerCase() === 'watchlist'; });
+          if (!watchlist) {
+            watchlist = { id: 'list-' + Date.now(), name: 'Watchlist', coverSrc: '', bannerSrc: '', items: [] };
+            lists.unshift(watchlist);
+          }
+          var exists = watchlist.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
+          if (!exists) {
+            watchlist.items.push({
+              title: cand.title,
+              year: cand.year || '',
+              type: 'movie',
+              posterSrc: cand.posterUrl || '',
+              bannerSrc: cand.bannerUrl || '',
+              description: cand.description || ''
+            });
+            saveLists(lists);
+            renderListsView();
+            refreshRandomPickerOptions();
+            alert('Added "' + cand.title + '" to Watchlist.');
+          } else {
+            alert('"' + cand.title + '" is already in your Watchlist.');
+          }
+        });
+      }
+
+      // ===== ADD TO LIST PICKER =====
+      var addToListModal = document.getElementById('add-to-list-modal');
+      var atlListOptions = document.getElementById('atl-list-options');
+      var atlNewListInput = document.getElementById('atl-new-list-input');
+
+      function openAddToListPicker(cand) {
+        if (!addToListModal) return;
+        activeBrowseCandidate = cand;
+        var subtitle = document.getElementById('atl-subtitle');
+        if (subtitle) subtitle.textContent = 'Select a list for "' + cand.title + '":';
+        if (atlNewListInput) atlNewListInput.value = '';
+        if (atlListOptions) atlListOptions.innerHTML = '';
+
+        var allLists = lists.slice();
+        if (!allLists.some(function(l) { return l.name.toLowerCase() === 'watchlist'; })) {
+          allLists.unshift({ id: 'virtual-watchlist', name: 'Watchlist', items: [] });
+        }
+
+        allLists.forEach(function(lst) {
+          var alreadyIn = lst.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'retro-btn' + (alreadyIn ? ' is-active' : '');
+          btn.style.justifyContent = 'space-between';
+          btn.innerHTML = '<span>' + escapeHtml(lst.name) + '</span><span>' + (alreadyIn ? '✓ Added' : lst.items.length + ' item(s)') + '</span>';
+          btn.addEventListener('click', function() {
+            addCandidateToListNamed(cand, lst.name);
+            addToListModal.classList.remove('is-open');
+            alert('Added "' + cand.title + '" to "' + lst.name + '".');
+          });
+          if (atlListOptions) atlListOptions.appendChild(btn);
+        });
+
+        addToListModal.classList.add('is-open');
+      }
+
+      function addCandidateToListNamed(cand, listName) {
+        var targetList = lists.find(function(l) { return l.name.toLowerCase() === listName.toLowerCase(); });
+        if (!targetList) {
+          targetList = { id: 'list-' + Date.now(), name: listName, coverSrc: '', bannerSrc: '', items: [] };
+          lists.unshift(targetList);
+        }
+        var exists = targetList.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
+        if (!exists) {
+          targetList.items.push({
+            title: cand.title,
+            year: cand.year || '',
+            type: cand.type === 'show' ? 'show' : 'movie',
+            posterSrc: cand.posterUrl || '',
+            bannerSrc: cand.bannerUrl || '',
+            description: cand.description || ''
+          });
+        }
+        saveLists(lists);
+        renderListsView();
+        refreshRandomPickerOptions();
+      }
+
+      if (document.getElementById('bd-add-list-btn')) {
+        document.getElementById('bd-add-list-btn').addEventListener('click', function() {
+          if (activeBrowseCandidate) openAddToListPicker(activeBrowseCandidate);
+        });
+      }
+      if (document.getElementById('atl-close')) {
+        document.getElementById('atl-close').addEventListener('click', function() { addToListModal.classList.remove('is-open'); });
+      }
+      if (addToListModal) {
+        addToListModal.addEventListener('click', function(e) {
+          if (e.target === addToListModal) addToListModal.classList.remove('is-open');
+        });
+      }
+      if (document.getElementById('atl-create-add-btn')) {
+        document.getElementById('atl-create-add-btn').addEventListener('click', function() {
+          if (!activeBrowseCandidate) return;
+          var name = atlNewListInput ? atlNewListInput.value.trim() : '';
+          if (!name) return;
+          addCandidateToListNamed(activeBrowseCandidate, name);
+          addToListModal.classList.remove('is-open');
+          alert('Added "' + activeBrowseCandidate.title + '" to "' + name + '".');
+        });
+      }
+
+      // ===== TOP BAR SEARCH =====
+      var topBrowseSearch = document.getElementById('top-browse-search');
+      var browseGrid = document.getElementById('browse-grid');
+      var browseHeading = document.getElementById('browse-heading');
+      var browseTimer = null;
+      var browseRequestToken = 0;
+
+      async function runTopBrowseSearch(query) {
+        var q = query.trim();
+        var requestToken = ++browseRequestToken;
+        if (!q) {
+          switchView('home');
+          return;
+        }
+        if (browseHeading) browseHeading.textContent = 'SHOWING MATCHES FOR "' + q + '"';
+        switchView('browse');
+        if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Searching...</p>';
+
+        try {
+          var movieMatches = await fetchTraktSearch(q, 'movie');
+          var showMatches = await fetchTraktSearch(q, 'show');
+          if (requestToken !== browseRequestToken) return;
+          var combined = movieMatches.slice(0, 8).concat(showMatches.slice(0, 8));
+          if (!browseGrid) return;
+          browseGrid.innerHTML = '';
+          if (combined.length === 0) {
+            browseGrid.innerHTML = '<p class="empty-note">No matches found.</p>';
+            return;
+          }
+          combined.forEach(function(item) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'movie-card';
+            card.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterUrl }));
+            var body = document.createElement('div');
+            body.className = 'card-body';
+            var badgeText = item.type === 'show' ? 'Show' : 'Movie';
+            body.innerHTML = '<div class="title-line"><div class="movie-title">' + escapeHtml(item.title) + '</div><span class="media-badge">' + badgeText + '</span></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+            card.addEventListener('click', function() { openBrowseDetail(item); });
+            card.appendChild(body);
+            browseGrid.appendChild(card);
+          });
+        } catch (e) {
+          if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Could not load search results.</p>';
+        }
+      }
+
+      if (topBrowseSearch) {
+        topBrowseSearch.addEventListener('input', function() {
+          clearTimeout(browseTimer);
+          browseTimer = setTimeout(function() { runTopBrowseSearch(topBrowseSearch.value); }, 350);
+        });
+      }
+      if (document.getElementById('browse-back-btn')) {
+        document.getElementById('browse-back-btn').addEventListener('click', function() {
+          if (topBrowseSearch) topBrowseSearch.value = '';
+          switchView('home');
+        });
+      }
+
+      // ===== LOG / EDIT MODAL =====
+      var formLikedState = false;
+      var formFavoriteState = false;
+      var heartToggleBtn = document.getElementById('heart-toggle-btn');
+      var crownToggleBtn = document.getElementById('crown-toggle-btn');
+
+      function syncFormIconToggles() {
+        if (heartToggleBtn) {
+          heartToggleBtn.classList.toggle('is-liked', formLikedState);
+          heartToggleBtn.setAttribute('aria-pressed', String(formLikedState));
+        }
+        if (crownToggleBtn) {
+          crownToggleBtn.classList.toggle('is-favorite', formFavoriteState);
+          crownToggleBtn.setAttribute('aria-pressed', String(formFavoriteState));
+        }
+      }
+
+      if (heartToggleBtn) {
+        heartToggleBtn.addEventListener('click', function() {
+          formLikedState = !formLikedState;
+          syncFormIconToggles();
+        });
+      }
+      if (crownToggleBtn) {
+        crownToggleBtn.addEventListener('click', function() {
+          formFavoriteState = !formFavoriteState;
+          syncFormIconToggles();
+        });
+      }
+
+      var logModal = document.getElementById('log-modal');
+      var logTitle = document.getElementById('log-title');
+      var movieForm = document.getElementById('movie-form');
+      var traktSearchInput = document.getElementById('trakt-search-input');
+      var traktResultsBox = document.getElementById('trakt-results');
+      var traktStatus = document.getElementById('trakt-status');
+      var mediaTypeInput = document.getElementById('media-type-input');
+      var traktDebounceTimer = null;
+      var posterFileInput = document.getElementById('poster-file-input');
+      var bannerFileInput = document.getElementById('banner-file-input');
+      var bannerUrlInput = document.getElementById('banner-url-input');
+      var entryBannerPreviewWrap = document.getElementById('entry-banner-preview-wrap');
+      var entryBannerPreview = document.getElementById('entry-banner-preview');
+
+      function syncEntryBannerPreview(src) {
+        if (!entryBannerPreviewWrap || !entryBannerPreview) return;
+        if (src) {
+          entryBannerPreview.src = src;
+          entryBannerPreviewWrap.classList.add('is-visible');
+        } else {
+          entryBannerPreview.removeAttribute('src');
+          entryBannerPreviewWrap.classList.remove('is-visible');
+        }
+      }
+
+      if (posterFileInput) {
+        posterFileInput.addEventListener('change', function() {
+          var file = posterFileInput.files && posterFileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            uploadedPosterDataUrl = String(reader.result || '');
+            if (document.getElementById('poster-name-input')) document.getElementById('poster-name-input').value = '';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (bannerFileInput) {
+        bannerFileInput.addEventListener('change', function() {
+          var file = bannerFileInput.files && bannerFileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            uploadedBannerDataUrl = String(reader.result || '');
+            if (bannerUrlInput) bannerUrlInput.value = '';
+            syncEntryBannerPreview(uploadedBannerDataUrl);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (bannerUrlInput) {
+        bannerUrlInput.addEventListener('input', function() {
+          uploadedBannerDataUrl = '';
+          syncEntryBannerPreview(bannerUrlInput.value.trim());
+        });
+      }
+
+      if (document.getElementById('remove-banner-btn')) {
+        document.getElementById('remove-banner-btn').addEventListener('click', function() {
+          uploadedBannerDataUrl = '';
+          if (bannerUrlInput) bannerUrlInput.value = '';
+          if (bannerFileInput) bannerFileInput.value = '';
+          syncEntryBannerPreview('');
+        });
+      }
+
+      function openLogModal(entryToEdit) {
+        if (!logModal) return;
+        uploadedPosterDataUrl = '';
+        uploadedBannerDataUrl = '';
+        if (posterFileInput) posterFileInput.value = '';
+        if (bannerFileInput) bannerFileInput.value = '';
+
+        if (entryToEdit) {
+          editingMovieId = entryToEdit.id;
+          if (logTitle) logTitle.textContent = 'Edit Entry';
+          if (mediaTypeInput) mediaTypeInput.value = entryToEdit.type === 'show' ? 'show' : 'movie';
+          if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = entryToEdit.title || '';
+          if (document.getElementById('year-input')) document.getElementById('year-input').value = entryToEdit.year || '';
+          if (document.getElementById('director-input')) document.getElementById('director-input').value = entryToEdit.director || '';
+          if (document.getElementById('rating-input')) document.getElementById('rating-input').value = String(entryToEdit.rating || 0);
+          if (document.getElementById('description-input')) document.getElementById('description-input').value = entryToEdit.description || '';
+          if (document.getElementById('thoughts-input')) document.getElementById('thoughts-input').value = entryToEdit.review || '';
+          if (document.getElementById('watch-date-input')) document.getElementById('watch-date-input').value = entryToEdit.watchedDate || '';
+          if (document.getElementById('poster-name-input')) document.getElementById('poster-name-input').value = entryToEdit.fileName || entryToEdit.posterSrc || '';
+          if (bannerUrlInput) bannerUrlInput.value = entryToEdit.bannerSrc || '';
+          syncEntryBannerPreview(entryToEdit.bannerSrc || '');
+          formLikedState = Boolean(entryToEdit.liked);
+          formFavoriteState = Boolean(entryToEdit.favorite);
+        } else {
+          editingMovieId = null;
+          if (logTitle) logTitle.textContent = 'Log Entry';
+          if (movieForm) movieForm.reset();
+          if (document.getElementById('watch-date-input')) document.getElementById('watch-date-input').valueAsDate = new Date();
+          syncEntryBannerPreview('');
+          formLikedState = false;
+          formFavoriteState = false;
+        }
+        syncFormIconToggles();
+        logModal.classList.add('is-open');
+      }
+
+      function closeLogModal() {
+        editingMovieId = null;
+        if (logModal) logModal.classList.remove('is-open');
+      }
+
+      if (document.getElementById('open-log-btn')) {
+        document.getElementById('open-log-btn').addEventListener('click', function() { openLogModal(null); });
+      }
+      if (document.getElementById('log-close')) document.getElementById('log-close').addEventListener('click', closeLogModal);
+      if (document.getElementById('cancel-log-btn')) document.getElementById('cancel-log-btn').addEventListener('click', closeLogModal);
+      if (logModal) {
+        logModal.addEventListener('click', function(e) {
+          if (e.target === logModal) closeLogModal();
+        });
+      }
+
+      if (traktSearchInput) {
+        traktSearchInput.addEventListener('input', function() {
+          clearTimeout(traktDebounceTimer);
+          traktDebounceTimer = setTimeout(async function() {
+            var clean = traktSearchInput.value.trim();
+            if (!clean) {
+              if (traktResultsBox) {
+                traktResultsBox.classList.remove('is-open');
+                traktResultsBox.innerHTML = '';
+              }
+              if (traktStatus) traktStatus.textContent = '';
+              return;
+            }
+            if (traktStatus) traktStatus.textContent = 'Searching...';
+            var mediaType = mediaTypeInput ? mediaTypeInput.value : 'movie';
+            var items = (await fetchTraktSearch(clean, mediaType)).slice(0, 6);
+            if (!traktResultsBox) return;
+            traktResultsBox.innerHTML = '';
+            if (items.length === 0) {
+              if (traktStatus) traktStatus.textContent = 'No matches';
+              traktResultsBox.classList.remove('is-open');
+              return;
+            }
+            if (traktStatus) traktStatus.textContent = items.length + ' found';
+            items.forEach(function(item) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'trakt-result-btn';
+              if (item.posterUrl) {
+                var img = document.createElement('img');
+                img.src = item.posterUrl;
+                img.alt = '';
+                img.className = 'trakt-thumb';
+                btn.appendChild(img);
+              }
+              var info = document.createElement('div');
+              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              btn.appendChild(info);
+              btn.addEventListener('click', function() {
+                if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = item.title;
+                if (document.getElementById('year-input') && item.year) document.getElementById('year-input').value = item.year;
+                if (document.getElementById('poster-name-input') && item.posterUrl) document.getElementById('poster-name-input').value = item.posterUrl;
+                if (document.getElementById('banner-url-input') && item.bannerUrl) document.getElementById('banner-url-input').value = item.bannerUrl;
+                if (document.getElementById('description-input') && item.description) document.getElementById('description-input').value = item.description;
+                traktResultsBox.classList.remove('is-open');
+                if (traktStatus) traktStatus.textContent = 'Filled';
+              });
+              traktResultsBox.appendChild(btn);
+            });
+            traktResultsBox.classList.add('is-open');
+          }, 320);
+        });
+      }
+
+      // ===== ENTRY REVIEW MODAL =====
+      var reviewModal = document.getElementById('review-modal');
+      var activeReviewListContext = null;
+      var removeFromListModalBtn = document.getElementById('remove-from-list-modal-btn');
+
+      if (removeFromListModalBtn) {
+        removeFromListModalBtn.addEventListener('click', function() {
+          if (!activeReviewListContext || !activeReviewListContext.listRef) return;
+          var ctx = activeReviewListContext;
+          var removedTitle = (ctx.listRef.items[ctx.listItemIndex] && ctx.listRef.items[ctx.listItemIndex].title) || 'this item';
+          askConfirm(
+            'Remove from List?',
+            'Remove "' + removedTitle + '" from "' + ctx.listRef.name + '"?',
+            function() {
+              ctx.listRef.items.splice(ctx.listItemIndex, 1);
+              saveLists(lists);
+              activeReviewListContext = null;
+              closeReviewModal();
+              renderListsView();
+              refreshRandomPickerOptions();
+            }
+          );
+        });
+      }
+
+      function openReviewModal(movie, listContext) {
+        if (!reviewModal) return;
+        activeMovieId = movie.id;
+        activeReviewListContext = listContext || null;
+        if (removeFromListModalBtn) {
+          removeFromListModalBtn.style.display = (listContext && listContext.listRef) ? 'inline-flex' : 'none';
+        }
+        if (document.getElementById('modal-title')) document.getElementById('modal-title').textContent = movie.title;
+        if (document.getElementById('modal-sub')) {
+          var metaParts = [];
+          if (movie.year) metaParts.push(movie.year);
+          if (movie.director) metaParts.push(movie.director);
+          if (movie.watchedDate) metaParts.push('Watched ' + movie.watchedDate);
+          document.getElementById('modal-sub').textContent = metaParts.join(' · ');
+        }
+        if (document.getElementById('modal-rating')) {
+          var ratingNum = Number(movie.rating) || 0;
+          document.getElementById('modal-rating').textContent = ratingNum > 0 ? formatStars(ratingNum) + ' (' + ratingNum + ' / 5)' : '';
+        }
+        if (document.getElementById('modal-liked-badge')) document.getElementById('modal-liked-badge').textContent = movie.liked ? '♥' : '';
+        if (document.getElementById('modal-synopsis')) document.getElementById('modal-synopsis').textContent = movie.description || '';
+        if (document.getElementById('modal-review')) document.getElementById('modal-review').textContent = movie.review || 'No written thoughts yet.';
+
+        var bannerImg = document.getElementById('modal-banner-img');
+        if (bannerImg) {
+          if (movie.bannerSrc) {
+            bannerImg.src = movie.bannerSrc;
+            bannerImg.alt = movie.title + ' banner';
+            bannerImg.style.display = 'block';
+          } else {
+            bannerImg.removeAttribute('src');
+            bannerImg.style.display = 'none';
+          }
+        }
+
+        var posterBox = document.getElementById('modal-poster');
+        if (posterBox) {
+          posterBox.innerHTML = '';
+          var src = movie.posterSrc || movie.fileName || '';
+          if (src) {
+            var img = document.createElement('img');
+            img.className = 'poster-img';
+            img.src = src;
+            img.alt = movie.title + ' poster';
+            img.onerror = function() {
+              posterBox.innerHTML = '';
+              posterBox.appendChild(createFallbackPoster(movie));
+            };
+            posterBox.appendChild(img);
+          } else {
+            posterBox.appendChild(createFallbackPoster(movie));
+          }
+        }
+
+        reviewModal.classList.add('is-open');
+      }
+
+      function closeReviewModal() {
+        if (reviewModal) reviewModal.classList.remove('is-open');
+      }
+
+      if (document.getElementById('review-close')) {
+        document.getElementById('review-close').addEventListener('click', function() {
+          activeMovieId = null;
+          closeReviewModal();
+        });
+      }
+      if (reviewModal) {
+        reviewModal.addEventListener('click', function(e) {
+          if (e.target === reviewModal) {
+            activeMovieId = null;
+            closeReviewModal();
+          }
+        });
+      }
+      if (document.getElementById('edit-movie-btn')) {
+        document.getElementById('edit-movie-btn').addEventListener('click', function() {
+          if (!activeMovieId) return;
+          var target = movies.find(function(m) { return m.id === activeMovieId; });
+          if (!target) return;
+          closeReviewModal();
+          openLogModal(target);
+        });
+      }
+      if (document.getElementById('delete-movie-btn')) {
+        document.getElementById('delete-movie-btn').addEventListener('click', function() {
+          if (!activeMovieId) return;
+          var target = movies.find(function(m) { return m.id === activeMovieId; });
+          askConfirm('Delete Entry?', target ? 'Delete "' + target.title + '"?' : 'Delete this entry?', function() {
+            movies = movies.filter(function(m) { return m.id !== activeMovieId; });
+            favOrder = favOrder.filter(function(id) { return id !== activeMovieId; });
+            saveFavOrder(favOrder);
+            saveMovies(movies);
+            activeMovieId = null;
+            closeReviewModal();
+            renderAll();
+          });
+        });
+      }
+
+      // ===== FORM SUBMIT =====
+      if (movieForm) {
+        movieForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var titleInput = document.getElementById('movie-title-input');
+          var title = titleInput ? titleInput.value.trim() : '';
+          if (!title) return;
+          var typeVal = mediaTypeInput && mediaTypeInput.value === 'show' ? 'show' : 'movie';
+          var yearVal = document.getElementById('year-input') ? Number(document.getElementById('year-input').value) || '' : '';
+          var directorVal = document.getElementById('director-input') ? document.getElementById('director-input').value.trim() : '';
+          var dateVal = document.getElementById('watch-date-input') ? document.getElementById('watch-date-input').value : '';
+          var ratingVal = document.getElementById('rating-input') ? Number(document.getElementById('rating-input').value) : 0;
+          var descVal = document.getElementById('description-input') ? document.getElementById('description-input').value.trim() : '';
+          var reviewVal = document.getElementById('thoughts-input') ? document.getElementById('thoughts-input').value.trim() : '';
+          var posterVal = document.getElementById('poster-name-input') ? document.getElementById('poster-name-input').value.trim() : '';
+          var bannerVal = bannerUrlInput ? bannerUrlInput.value.trim() : '';
+
+          var finalPoster = uploadedPosterDataUrl || posterVal;
+          var finalBanner = uploadedBannerDataUrl || bannerVal;
+
+          if (editingMovieId) {
+            var idx = movies.findIndex(function(m) { return m.id === editingMovieId; });
+            if (idx !== -1) {
+              var existing = movies[idx];
+              movies[idx] = {
+                ...existing,
+                type: typeVal,
+                title: title,
+                year: yearVal,
+                director: directorVal,
+                watchedDate: dateVal,
+                rating: ratingVal,
+                posterSrc: finalPoster || existing.posterSrc,
+                fileName: posterVal,
+                bannerSrc: finalBanner,
+                description: descVal,
+                liked: formLikedState,
+                favorite: formFavoriteState,
+                review: reviewVal
+              };
+            }
+          } else {
+            movies.unshift({
+              id: typeVal + '-' + Date.now(),
+              type: typeVal,
+              title: title,
+              year: yearVal,
+              director: directorVal,
+              watchedDate: dateVal,
+              rating: ratingVal,
+              posterSrc: finalPoster,
+              fileName: posterVal,
+              bannerSrc: finalBanner,
+              description: descVal,
+              liked: formLikedState,
+              favorite: formFavoriteState,
+              review: reviewVal
+            });
+          }
+
+          saveMovies(movies);
+          closeLogModal();
+          renderAll();
+        });
+      }
+
+      // ===== DATA DRAWER ACTIONS (POSTERS, CSV, JSON, DELETE ALL) =====
+      var loadMissingPostersBtn = document.getElementById('load-missing-posters-btn');
+      if (loadMissingPostersBtn) {
+        loadMissingPostersBtn.addEventListener('click', async function() {
+          closeAllDrawers();
+          var missingMovies = movies.filter(function(m) { return !m.posterSrc && !m.fileName; });
+          var missingListItems = [];
+          lists.forEach(function(lst) {
+            lst.items.forEach(function(it) {
+              var matchedMovie = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(it.title); });
+              var hasPoster = Boolean(it.posterSrc || (matchedMovie && (matchedMovie.posterSrc || matchedMovie.fileName)));
+              if (!hasPoster) missingListItems.push({ item: it, matchedMovie: matchedMovie });
+            });
+          });
+          var totalMissing = missingMovies.length + missingListItems.length;
+          if (totalMissing === 0) {
+            alert('All entries and list items already have posters.');
+            return;
+          }
+          setStatus('Loading posters for ' + totalMissing + ' item(s)...');
+          var loaded = 0;
+
+          for (var i = 0; i < missingMovies.length; i++) {
+            var entry = missingMovies[i];
+            try {
+              var results = await fetchTraktSearch(entry.title, entry.type === 'show' ? 'show' : 'movie');
+              var match = results.find(function(r) {
+                return r.title.toLowerCase() === entry.title.toLowerCase() && (!entry.year || String(r.year) === String(entry.year));
+              }) || results[0];
+              if (match && match.posterUrl) {
+                entry.posterSrc = match.posterUrl;
+                if (!entry.bannerSrc && match.bannerUrl) entry.bannerSrc = match.bannerUrl;
+                if (!entry.description && match.description) entry.description = match.description;
+                loaded++;
+              }
+            } catch (e) {}
+          }
+
+          for (var j = 0; j < missingListItems.length; j++) {
+            var ref = missingListItems[j];
+            var it = ref.item;
+            var existingMovie = movies.find(function(m) {
+              return normalizeTitleKey(m.title) === normalizeTitleKey(it.title) && (m.posterSrc || m.fileName);
+            });
+            if (existingMovie) {
+              it.posterSrc = existingMovie.posterSrc || existingMovie.fileName;
+              if (!it.bannerSrc && existingMovie.bannerSrc) it.bannerSrc = existingMovie.bannerSrc;
+              if (!it.description && existingMovie.description) it.description = existingMovie.description;
+              loaded++;
+              continue;
+            }
+            try {
+              var listResults = await fetchTraktSearch(it.title, it.type === 'show' ? 'show' : 'movie');
+              var listMatch = listResults.find(function(r) {
+                return r.title.toLowerCase() === it.title.toLowerCase() && (!it.year || String(r.year) === String(it.year));
+              }) || listResults[0];
+              if (listMatch && listMatch.posterUrl) {
+                it.posterSrc = listMatch.posterUrl;
+                if (!it.bannerSrc && listMatch.bannerUrl) it.bannerSrc = listMatch.bannerUrl;
+                if (!it.description && listMatch.description) it.description = listMatch.description;
+                if (ref.matchedMovie && !ref.matchedMovie.posterSrc) ref.matchedMovie.posterSrc = listMatch.posterUrl;
+                loaded++;
+              }
+            } catch (e) {}
+          }
+
+          saveMovies(movies);
+          saveLists(lists);
+          renderAll();
+          setStatus('Loaded posters for ' + loaded + ' of ' + totalMissing + ' item(s).');
+          setTimeout(function() { setStatus(''); }, 4000);
+        });
+      }
+
+      var importHistoryModal = document.getElementById('import-history-modal');
+      var letterboxdCsvFile = document.getElementById('letterboxd-csv-file');
+      var importFile = document.getElementById('import-file');
+      var activeCsvImportMode = 'auto';
+
+      function openImportHistoryModal() {
+        if (!importHistoryModal) return;
+        importHistoryModal.classList.add('is-open');
+        if (document.getElementById('ih-tab-import')) document.getElementById('ih-tab-import').classList.add('is-active');
+        if (document.getElementById('ih-tab-storage')) document.getElementById('ih-tab-storage').classList.remove('is-active');
+        if (document.getElementById('ih-pane-import')) document.getElementById('ih-pane-import').classList.add('is-active');
+        if (document.getElementById('ih-pane-storage')) document.getElementById('ih-pane-storage').classList.remove('is-active');
+      }
+
+      if (document.getElementById('open-csv-import-btn')) {
+        document.getElementById('open-csv-import-btn').addEventListener('click', function() {
+          closeAllDrawers();
+          openImportHistoryModal();
+        });
+      }
+      if (document.getElementById('open-json-import-btn')) {
+        document.getElementById('open-json-import-btn').addEventListener('click', function() {
+          closeAllDrawers();
+          if (importFile) importFile.click();
+        });
+      }
+      if (document.getElementById('ih-close')) {
+        document.getElementById('ih-close').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+      }
+      if (document.getElementById('ih-cancel-btn')) {
+        document.getElementById('ih-cancel-btn').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+      }
+      if (importHistoryModal) {
+        importHistoryModal.addEventListener('click', function(e) {
+          if (e.target === importHistoryModal) importHistoryModal.classList.remove('is-open');
+        });
+      }
+
+      function triggerCsvImportWithMode(mode) {
+        activeCsvImportMode = mode || 'auto';
+        if (letterboxdCsvFile) letterboxdCsvFile.click();
+      }
+
+      if (document.getElementById('import-watched-csv-btn')) document.getElementById('import-watched-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('watched'); });
+      if (document.getElementById('import-diary-csv-btn')) document.getElementById('import-diary-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('diary'); });
+      if (document.getElementById('import-likes-csv-btn')) document.getElementById('import-likes-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('likes'); });
+      if (document.getElementById('import-watchlist-csv-btn')) document.getElementById('import-watchlist-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('watchlist'); });
+      if (document.getElementById('import-list-csv-btn')) document.getElementById('import-list-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('list'); });
+
+      if (document.getElementById('ih-tab-import')) {
+        document.getElementById('ih-tab-import').addEventListener('click', function() {
+          document.getElementById('ih-tab-import').classList.add('is-active');
+          document.getElementById('ih-tab-storage').classList.remove('is-active');
+          document.getElementById('ih-pane-import').classList.add('is-active');
+          document.getElementById('ih-pane-storage').classList.remove('is-active');
+        });
+      }
+
+      if (document.getElementById('ih-tab-storage')) {
+        document.getElementById('ih-tab-storage').addEventListener('click', function() {
+          document.getElementById('ih-tab-storage').classList.add('is-active');
+          document.getElementById('ih-tab-import').classList.remove('is-active');
+          document.getElementById('ih-pane-storage').classList.add('is-active');
+          document.getElementById('ih-pane-import').classList.remove('is-active');
+          renderLocalStorageManager();
+        });
+      }
+
+      function renderLocalStorageManager() {
+        var rowsEl = document.getElementById('local-storage-rows');
+        if (!rowsEl) return;
+        var filmCount = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; }).length;
+        var showCount = movies.filter(function(m) { return m.type === 'show'; }).length;
+        var listCount = lists.length;
+
+        var groups = [
+          { id: 'films', label: 'Films (Watched, Liked & Favorites)', status: filmCount + ' film(s)' },
+          { id: 'shows', label: 'Shows Archive', status: showCount + ' show(s), ' + showWatchlist.length + ' watchlist' },
+          { id: 'lists', label: 'Custom Lists, Covers & Banners', status: listCount + ' list(s)' }
+        ];
+
+        rowsEl.innerHTML = '';
+        groups.forEach(function(g) {
+          var row = document.createElement('div');
+          row.className = 'ls-row';
+          row.innerHTML = '<div><div class="ls-row-title">' + escapeHtml(g.label) + '</div><div class="ls-row-sub">' + escapeHtml(g.status) + '</div></div>';
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'retro-btn retro-btn-danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', function() {
+            if (g.id === 'films') {
+              movies = movies.filter(function(m) { return m.type === 'show'; });
+              saveMovies(movies);
+            } else if (g.id === 'shows') {
+              movies = movies.filter(function(m) { return (m.type || 'movie') !== 'show'; });
+              showWatchlist = [];
+              saveMovies(movies);
+              saveShowWatchlist(showWatchlist);
+            } else if (g.id === 'lists') {
+              lists = [];
+              saveLists(lists);
+            }
+            renderAll();
+            renderLocalStorageManager();
+          });
+          row.appendChild(delBtn);
+          rowsEl.appendChild(row);
+        });
+      }
+
+      function parseCsvRows(text) {
+  var rows = [], row = [], field = '', inQuotes = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { field += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { field += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === '\r' && next === '\n') {
+      row.push(field); rows.push(row); row = []; field = ''; i++;
+    } else if (ch === '\n' || ch === '\r') {
+      row.push(field); rows.push(row); row = []; field = '';
+    } else if (ch === ',') {
+      row.push(field); field = '';
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+      async function processLetterboxdCsv(csvText, fileName, explicitMode) {
+        var cleanText = csvText.replace(/^﻿/, '');
+        var rows = parseCsvRows(cleanText);
+        var headerRowIdx = findHeaderRowIndex(rows);
+        if (headerRowIdx === -1) {
+          alert('Could not find a "Name" or "Title" column in this CSV.');
+          return;
+        }
+        var headers = rows[headerRowIdx].map(function(h) { return h.trim().toLowerCase(); });
+        var nameIdx = headers.indexOf('name') >= 0 ? headers.indexOf('name') : headers.indexOf('title');
+        var yearIdx = headers.indexOf('year');
+        var ratingIdx = headers.indexOf('rating');
+        var watchedDateIdx = headers.indexOf('watched date');
+        var reviewIdx = headers.indexOf('review');
+        var dateIdx = headers.indexOf('date');
+
+        var mode = explicitMode || 'auto';
+        if (mode === 'auto') {
+          if (/list/i.test(fileName) || headers.indexOf('position') >= 0) mode = 'list';
+          else if (/watchlist/i.test(fileName)) mode = 'watchlist';
+          else if (/like/i.test(fileName) || (nameIdx >= 0 && dateIdx >= 0 && watchedDateIdx < 0 && ratingIdx < 0)) mode = 'likes';
+          else if (watchedDateIdx >= 0 || /diary/i.test(fileName)) mode = 'diary';
+          else mode = 'watched';
+        }
+
+        if (mode === 'list' || mode === 'watchlist') {
+          var defaultTitle = mode === 'watchlist' ? 'Watchlist' : 'Imported List';
+          var cleanListName = mode === 'watchlist'
+            ? 'Watchlist'
+            : (String(fileName || defaultTitle).replace(/\.csv$/i, '').replace(/[-_]+/g, ' ').trim() || defaultTitle);
+          var targetList = lists.find(function(l) { return l.name.toLowerCase() === cleanListName.toLowerCase(); });
+          if (!targetList) {
+            targetList = { id: 'list-' + Date.now(), name: cleanListName, coverSrc: '', bannerSrc: '', items: [] };
+            lists.unshift(targetList);
+          }
+          var addedCount = 0;
+          for (var lr = headerRowIdx + 1; lr < rows.length; lr++) {
+            var listTitle = (rows[lr][nameIdx] || '').trim();
+            if (!listTitle || /^(name|title|position)$/i.test(listTitle)) continue;
+            var listYear = yearIdx >= 0 ? Number(rows[lr][yearIdx]) || '' : '';
+            var alreadyInList = targetList.items.some(function(item) { return normalizeTitleKey(item.title) === normalizeTitleKey(listTitle); });
+            if (!alreadyInList) {
+              var matchedForList = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(listTitle); });
+              targetList.items.push({
+                title: listTitle,
+                year: listYear,
+                type: 'movie',
+                posterSrc: matchedForList ? (matchedForList.posterSrc || matchedForList.fileName || '') : '',
+                bannerSrc: matchedForList ? (matchedForList.bannerSrc || '') : '',
+                description: matchedForList ? (matchedForList.description || '') : ''
+              });
+              addedCount++;
+            }
+          }
+          saveLists(lists);
+          renderAll();
+          alert('Imported "' + addedCount + '" film(s) into list "' + targetList.name + '".');
+          return;
+        }
+
+        var isLikeImport = mode === 'likes';
+        var newEntries = [];
+        var updatedExistingCount = 0;
+
+        for (var r = headerRowIdx + 1; r < rows.length; r++) {
+          var title = (rows[r][nameIdx] || '').trim();
+          if (!title || /^(name|title)$/i.test(title)) continue;
+          var year = yearIdx >= 0 ? Number(rows[r][yearIdx]) || '' : '';
+          var rating = ratingIdx >= 0 ? Number(rows[r][ratingIdx]) || 0 : 0;
+          var watchedDate = watchedDateIdx >= 0
+            ? (rows[r][watchedDateIdx] || '').trim()
+            : (mode === 'diary' && dateIdx >= 0 ? (rows[r][dateIdx] || '').trim() : '');
+          var review = reviewIdx >= 0 ? (rows[r][reviewIdx] || '').trim() : '';
+
+          var existing = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(title); });
+          if (existing) {
+            if (isLikeImport) existing.liked = true;
+            if (!existing.year && year) existing.year = year;
+            if (!existing.rating && rating > 0) existing.rating = rating;
+            if (!existing.watchedDate && watchedDate) existing.watchedDate = watchedDate;
+            if (!existing.review && review) existing.review = review;
+            updatedExistingCount++;
+          } else {
+            newEntries.push({
+              id: 'lb-' + Date.now() + '-' + r,
+              type: 'movie',
+              title: title,
+              year: year,
+              director: '',
+              watchedDate: watchedDate,
+              rating: rating,
+              posterSrc: '',
+              fileName: '',
+              bannerSrc: '',
+              description: '',
+              favorite: false,
+              liked: isLikeImport,
+              review: review
+            });
+          }
+        }
+
+        if (newEntries.length > 0) {
+          movies = newEntries.concat(movies);
+          saveMovies(movies);
+          renderAll();
+        }
+        alert('Imported "' + fileName + '" (' + mode + '): ' + newEntries.length + ' new, ' + updatedExistingCount + ' updated.');
+      }
+
+      if (letterboxdCsvFile) {
+        letterboxdCsvFile.addEventListener('change', function(e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var modeToUse = activeCsvImportMode;
+          activeCsvImportMode = 'auto';
+          var reader = new FileReader();
+          reader.onload = function() { processLetterboxdCsv(String(reader.result || ''), file.name, modeToUse); };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      if (importFile) {
+        importFile.addEventListener('change', function(e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            try {
+              var parsed = JSON.parse(String(reader.result || ''));
+              if (Array.isArray(parsed)) {
+                movies = parsed;
+              } else if (parsed && Array.isArray(parsed.movies)) {
+                movies = parsed.movies;
+                if (Array.isArray(parsed.lists)) lists = parsed.lists;
+                if (Array.isArray(parsed.favOrder)) {
+                  favOrder = parsed.favOrder;
+                  saveFavOrder(favOrder);
+                }
+                if (Array.isArray(parsed.showWatchlist)) {
+                  showWatchlist = parsed.showWatchlist;
+                  saveShowWatchlist(showWatchlist);
+                }
+              } else {
+                throw new Error('Unsupported format');
+              }
+              saveMovies(movies);
+              saveLists(lists);
+              renderAll();
+              alert('Backup imported successfully!');
+            } catch (err) {
+              alert('Could not read backup JSON.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      if (document.getElementById('export-btn')) {
+        document.getElementById('export-btn').addEventListener('click', function() {
+          var payload = JSON.stringify({
+            movies: movies,
+            lists: lists,
+            favOrder: favOrder,
+            showWatchlist: showWatchlist
+          }, null, 2);
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'my-velvet-cinema-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          closeAllDrawers();
+        });
+      }
+
+      if (document.getElementById('delete-all-films-btn')) {
+        document.getElementById('delete-all-films-btn').addEventListener('click', function() {
+          closeAllDrawers();
+          askConfirm('Delete All Films?', 'This will permanently remove all films from your diary.', function() {
+            movies = movies.filter(function(m) { return m.type === 'show'; });
+            favOrder = [];
+            saveFavOrder(favOrder);
+            saveMovies(movies);
+            renderAll();
+          });
+        });
+      }
+
+      // ===== RENDER FUNCTIONS =====
+      function createFallbackPoster(item) {
+        var div = document.createElement('div');
+        div.className = 'poster-fallback';
+        div.innerHTML = '<span class="fallback-title">' + escapeHtml(item.title) + '</span><span class="fallback-meta">' + escapeHtml(item.year || '') + '</span>';
+        return div;
+      }
+
+      function appendPosterOverlayFrame(container) {
+        if (!currentPosterFrame || currentPosterFrame === 'none') return;
+        var overlay = document.createElement('img');
+        overlay.src = currentPosterFrame;
+        overlay.alt = '';
+        overlay.className = 'poster-overlay-frame';
+        overlay.addEventListener('error', function() { overlay.remove(); });
+        container.appendChild(overlay);
+      }
+
+      function createPosterFrame(item) {
+        var frame = document.createElement('div');
+        frame.className = 'poster-frame';
+        var src = item.posterSrc || item.fileName || '';
+        if (src) {
+          var img = document.createElement('img');
+          img.className = 'poster-img';
+          img.src = src;
+          img.alt = item.title + ' poster';
+          img.loading = 'lazy';
+          img.addEventListener('error', function() { img.replaceWith(createFallbackPoster(item)); });
+          frame.appendChild(img);
+        } else {
+          frame.appendChild(createFallbackPoster(item));
+        }
+        appendPosterOverlayFrame(frame);
+        return frame;
+      }
+
+      function buildCard(item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'movie-card';
+        btn.appendChild(createPosterFrame(item));
+        var body = document.createElement('div');
+        body.className = 'card-body';
+        var starsText = formatStars(item.rating);
+        var heartHtml = item.liked ? '<span class="pink-heart">♥</span>' : '';
+        body.innerHTML =
+          '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
+          '<div class="movie-meta">' + escapeHtml(item.year || '') + (item.director ? ' · ' + escapeHtml(item.director) : '') + '</div>' +
+          '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>';
+        btn.addEventListener('click', function() { openReviewModal(item); });
+        btn.appendChild(body);
+        return btn;
+      }
+
+      function sortEntries(list, mode) {
+        var copy = list.slice();
+        if (mode === 'rating') {
+          copy.sort(function(a, b) { return (Number(b.rating) || 0) - (Number(a.rating) || 0); });
+        } else if (mode === 'releaseYear') {
+          copy.sort(function(a, b) { return (Number(b.year) || 0) - (Number(a.year) || 0); });
+        } else {
+          copy.sort(function(a, b) { return (b.watchedDate || '').localeCompare(a.watchedDate || ''); });
+        }
+        return copy;
+      }
+
+      function getOrderedTopFiveFavorites(onlyMovies) {
+        var favs = onlyMovies.filter(function(m) { return Boolean(m.favorite); });
+        var favIds = favs.map(function(m) { return m.id; });
+        var validSavedOrder = favOrder.filter(function(id) { return favIds.indexOf(id) !== -1; });
+        var remainingIds = favIds.filter(function(id) { return validSavedOrder.indexOf(id) === -1; });
+        var mergedIds = validSavedOrder.concat(remainingIds).slice(0, 5);
+        favOrder = mergedIds;
+        saveFavOrder(favOrder);
+        return mergedIds.map(function(id) { return favs.find(function(m) { return m.id === id; }); }).filter(Boolean);
+      }
+
+      function renderWatchedMovies() {
+        var watchedGrid = document.getElementById('watched-grid');
+        if (!watchedGrid) return;
+        watchedGrid.innerHTML = '';
+        var q = watchedSearchQuery.trim().toLowerCase();
+        var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
+        var filtered = q ? onlyMovies.filter(function(m) { return (m.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyMovies;
+        var sorted = sortEntries(filtered, currentSortMode);
+        if (sorted.length === 0) {
+          watchedGrid.innerHTML = '<p class="empty-note">No matching watched films.</p>';
+        } else {
+          sorted.forEach(function(m) { watchedGrid.appendChild(buildCard(m)); });
+        }
+      }
+
+      function renderShowsView() {
+        var favShowsGrid = document.getElementById('fav-shows-grid');
+        var watchlistShowsGrid = document.getElementById('shows-watchlist-grid');
+        var watchedShowsGrid = document.getElementById('watched-shows-grid');
+        if (favShowsGrid) favShowsGrid.innerHTML = '';
+        if (watchlistShowsGrid) watchlistShowsGrid.innerHTML = '';
+        if (watchedShowsGrid) watchedShowsGrid.innerHTML = '';
+
+        var onlyShows = movies.filter(function(m) { return m.type === 'show'; });
+        var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 5);
+        if (favShows.length === 0) {
+          if (favShowsGrid) favShowsGrid.innerHTML = '<p class="empty-note">No favorite shows yet.</p>';
+        } else {
+          favShows.forEach(function(s) { if (favShowsGrid) favShowsGrid.appendChild(buildCard(s)); });
+        }
+
+        if (watchlistShowsGrid) {
+          if (showWatchlist.length === 0) {
+            watchlistShowsGrid.innerHTML = '<p class="empty-note">No shows in your watchlist yet.</p>';
+          } else {
+            showWatchlist.forEach(function(item, idx) {
+              var wrapper = document.createElement('div');
+              wrapper.className = 'list-item-tile';
+
+              var removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'list-tile-remove-btn';
+              removeBtn.title = 'Remove from watchlist';
+              removeBtn.innerHTML = '&times;';
+              removeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                askConfirm('Remove from Watchlist?', 'Remove "' + item.title + '" from Shows Watchlist?', function() {
+                  showWatchlist.splice(idx, 1);
+                  saveShowWatchlist(showWatchlist);
+                  renderShowsView();
+                });
+              });
+
+              var cardBtn = document.createElement('button');
+              cardBtn.type = 'button';
+              cardBtn.className = 'movie-card';
+              cardBtn.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterSrc }));
+              var body = document.createElement('div');
+              body.className = 'card-body';
+              body.innerHTML =
+                '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
+                '<div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              cardBtn.addEventListener('click', function() {
+                openBrowseDetail({
+                  type: 'show',
+                  title: item.title,
+                  year: item.year || '',
+                  director: item.director || '',
+                  description: item.description || '',
+                  posterUrl: item.posterSrc || '',
+                  bannerUrl: item.bannerSrc || ''
+                });
+              });
+              cardBtn.appendChild(body);
+              wrapper.appendChild(removeBtn);
+              wrapper.appendChild(cardBtn);
+              watchlistShowsGrid.appendChild(wrapper);
+            });
+          }
+        }
+
+        var q = showsSearchQuery.trim().toLowerCase();
+        var filteredShows = q ? onlyShows.filter(function(s) { return (s.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyShows;
+        var sortedShows = sortEntries(filteredShows, showsSortMode);
+        if (sortedShows.length === 0) {
+          if (watchedShowsGrid) watchedShowsGrid.innerHTML = '<p class="empty-note">No watched shows yet.</p>';
+        } else {
+          sortedShows.forEach(function(s) { if (watchedShowsGrid) watchedShowsGrid.appendChild(buildCard(s)); });
+        }
+      }
+
+      function renderListsView() {
+        var overviewEl = document.getElementById('lists-overview-container');
+        var detailEl = document.getElementById('list-detail-container');
+        var grid = document.getElementById('lists-grid');
+        if (!grid) return;
+        var currentList = activeListId ? lists.find(function(l) { return l.id === activeListId; }) : null;
+
+        if (currentList) {
+          if (overviewEl) overviewEl.style.display = 'none';
+          if (detailEl) detailEl.style.display = 'block';
+          var heroBox = document.getElementById('list-detail-hero-box');
+          if (heroBox) {
+            if (currentList.bannerSrc) {
+              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '\"') + '")';
+              heroBox.classList.add('has-banner');
+            } else {
+              heroBox.style.backgroundImage = '';
+              heroBox.classList.remove('has-banner');
+            }
+          }
+          if (document.getElementById('list-detail-title')) document.getElementById('list-detail-title').textContent = currentList.name;
+          if (document.getElementById('list-detail-count')) document.getElementById('list-detail-count').textContent = currentList.items.length + ' film(s)';
+          var detailGrid = document.getElementById('list-detail-grid');
+          if (detailGrid) {
+            detailGrid.innerHTML = '';
+            if (currentList.items.length === 0) {
+              detailGrid.innerHTML = '<p class="empty-note">This list has no films yet.</p>';
+            } else {
+              var draggedListItemIndex = null;
+              currentList.items.forEach(function(it, itemIdx) {
+                var matchedMovie = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(it.title); });
+                var resolvedPoster = it.posterSrc || (matchedMovie ? (matchedMovie.posterSrc || matchedMovie.fileName || '') : '');
+                var resolvedYear = it.year || (matchedMovie && matchedMovie.year) || '';
+                var resolvedBanner = it.bannerSrc || (matchedMovie && matchedMovie.bannerSrc) || '';
+                var resolvedDesc = it.description || (matchedMovie && matchedMovie.description) || '';
+
+                var wrapper = document.createElement('div');
+                wrapper.className = 'list-item-tile';
+                wrapper.draggable = true;
+                wrapper.dataset.itemIndex = String(itemIdx);
+
+                wrapper.addEventListener('dragstart', function(e) {
+                  draggedListItemIndex = itemIdx;
+                  wrapper.classList.add('is-dragging');
+                  if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(itemIdx));
+                  }
+                });
+
+                wrapper.addEventListener('dragend', function() {
+                  draggedListItemIndex = null;
+                  wrapper.classList.remove('is-dragging');
+                  detailGrid.querySelectorAll('.list-item-tile').forEach(function(el) {
+                    el.classList.remove('is-drag-over');
+                  });
+                });
+
+                wrapper.addEventListener('dragover', function(e) {
+                  e.preventDefault();
+                  if (draggedListItemIndex !== null && draggedListItemIndex !== itemIdx) {
+                    wrapper.classList.add('is-drag-over');
+                  }
+                });
+
+                wrapper.addEventListener('dragleave', function() {
+                  wrapper.classList.remove('is-drag-over');
+                });
+
+                wrapper.addEventListener('drop', function(e) {
+                  e.preventDefault();
+                  wrapper.classList.remove('is-drag-over');
+                  var fromIdx = draggedListItemIndex;
+                  if (fromIdx === null && e.dataTransfer) {
+                    var parsedIdx = Number(e.dataTransfer.getData('text/plain'));
+                    if (!isNaN(parsedIdx)) fromIdx = parsedIdx;
+                  }
+                  if (fromIdx === null || isNaN(fromIdx) || fromIdx === itemIdx) return;
+                  if (fromIdx < 0 || fromIdx >= currentList.items.length) return;
+                  var movedItem = currentList.items.splice(fromIdx, 1)[0];
+                  currentList.items.splice(itemIdx, 0, movedItem);
+                  saveLists(lists);
+                  renderListsView();
+                });
+
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'list-tile-remove-btn';
+                removeBtn.title = 'Remove from list';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  askConfirm('Remove from List?', 'Remove "' + it.title + '" from "' + currentList.name + '"?', function() {
+                    currentList.items.splice(itemIdx, 1);
+                    saveLists(lists);
+                    renderListsView();
+                    refreshRandomPickerOptions();
+                  });
+                });
+
+                var cardBtn = document.createElement('button');
+                cardBtn.type = 'button';
+                cardBtn.className = 'movie-card';
+                cardBtn.appendChild(createPosterFrame({ title: it.title, year: resolvedYear, posterSrc: resolvedPoster }));
+                var body = document.createElement('div');
+                body.className = 'card-body';
+                var starsText = matchedMovie ? formatStars(matchedMovie.rating) : '';
+                var heartHtml = (matchedMovie && matchedMovie.liked) ? '<span class="pink-heart">♥</span>' : '';
+                body.innerHTML =
+                  '<div class="movie-title">' + escapeHtml(it.title) + '</div>' +
+                  '<div class="movie-meta">' + escapeHtml(resolvedYear) + '</div>' +
+                  ((starsText || heartHtml) ? '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>' : '');
+
+                cardBtn.addEventListener('click', function() {
+                  if (matchedMovie) {
+                    openReviewModal(matchedMovie, { listRef: currentList, listItemIndex: itemIdx });
+                  } else {
+                    openBrowseDetail({
+                      type: it.type === 'show' ? 'show' : 'movie',
+                      title: it.title,
+                      year: resolvedYear,
+                      director: '',
+                      description: resolvedDesc,
+                      posterUrl: resolvedPoster,
+                      bannerUrl: resolvedBanner,
+                      listRef: currentList,
+                      listItemIndex: itemIdx
+                    });
+                  }
+                });
+
+                cardBtn.appendChild(body);
+                wrapper.appendChild(removeBtn);
+                wrapper.appendChild(cardBtn);
+                detailGrid.appendChild(wrapper);
+              });
+            }
+          }
+          return;
+        }
+
+        if (overviewEl) overviewEl.style.display = 'block';
+        if (detailEl) detailEl.style.display = 'none';
+        grid.innerHTML = '';
+        if (lists.length === 0) {
+          grid.innerHTML = '<p class="empty-note">No lists yet.</p>';
+          return;
+        }
+        lists.forEach(function(lst) {
+          var card = document.createElement('div');
+          card.className = 'list-cover-card';
+          var openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'list-card-open-btn';
+          var art = document.createElement('div');
+          art.className = 'list-cover-art';
+          if (lst.coverSrc) {
+            var img = document.createElement('img');
+            img.src = lst.coverSrc;
+            img.alt = lst.name + ' cover';
+            img.loading = 'lazy';
+            img.addEventListener('error', function() { img.remove(); });
+            art.appendChild(img);
+          } else {
+            art.innerHTML = '<span class="fallback-title">' + escapeHtml(lst.name) + '</span>';
+          }
+          var footer = document.createElement('div');
+          footer.className = 'list-card-footer';
+          footer.innerHTML = '<div class="list-box-title">' + escapeHtml(lst.name) + '</div><div class="movie-meta">' + lst.items.length + ' film(s)</div>';
+          openBtn.appendChild(art);
+          openBtn.appendChild(footer);
+          openBtn.addEventListener('click', function() {
+            activeListId = lst.id;
+            renderListsView();
+          });
+          card.appendChild(openBtn);
+          grid.appendChild(card);
+        });
+      }
+
+      // ===== LIST EDITOR MODAL =====
+      var listEditorModal = document.getElementById('list-editor-modal');
+      var listEditorForm = document.getElementById('list-editor-form');
+      var listNameInput = document.getElementById('le-name-input');
+      var listCoverUrlInput = document.getElementById('le-cover-url');
+      var listBannerUrlInput = document.getElementById('le-banner-url');
+      var listCoverFileInput = document.getElementById('le-cover-file');
+      var listBannerFileInput = document.getElementById('le-banner-file');
+
+      function closeListEditor() {
+        if (listEditorModal) listEditorModal.classList.remove('is-open');
+      }
+
+      function openListEditor(listToEdit) {
+        if (!listEditorModal || !listEditorForm) return;
+        listEditorForm.reset();
+        editingListId = listToEdit ? listToEdit.id : null;
+        listCoverDataUrl = '';
+        listBannerDataUrl = '';
+        if (document.getElementById('le-title')) document.getElementById('le-title').textContent = listToEdit ? 'Edit List' : 'New List';
+        if (document.getElementById('le-delete-btn')) document.getElementById('le-delete-btn').style.display = listToEdit ? 'inline-flex' : 'none';
+        if (listNameInput) listNameInput.value = listToEdit ? listToEdit.name : '';
+        if (listCoverUrlInput) listCoverUrlInput.value = listToEdit ? listToEdit.coverSrc : '';
+        if (listBannerUrlInput) listBannerUrlInput.value = listToEdit ? listToEdit.bannerSrc : '';
+        listEditorModal.classList.add('is-open');
+      }
+
+      if (document.getElementById('new-list-btn')) document.getElementById('new-list-btn').addEventListener('click', function() { openListEditor(null); });
+      if (document.getElementById('list-detail-back-btn')) document.getElementById('list-detail-back-btn').addEventListener('click', function() { activeListId = null; renderListsView(); });
+      if (document.getElementById('list-detail-edit-art-btn')) {
+        document.getElementById('list-detail-edit-art-btn').addEventListener('click', function() {
+          var listToEdit = lists.find(function(item) { return item.id === activeListId; });
+          if (listToEdit) openListEditor(listToEdit);
+        });
+      }
+      if (document.getElementById('le-delete-btn')) {
+        document.getElementById('le-delete-btn').addEventListener('click', function() {
+          var listToDelete = lists.find(function(item) { return item.id === activeListId; });
+          if (!listToDelete) return;
+          askConfirm('Delete List?', 'Delete "' + listToDelete.name + '" and its items?', function() {
+            lists = lists.filter(function(item) { return item.id !== activeListId; });
+            activeListId = null;
+            saveLists(lists);
+            closeListEditor();
+            renderListsView();
+            refreshRandomPickerOptions();
+          });
+        });
+      }
+      if (document.getElementById('list-detail-add-film-btn')) {
+        document.getElementById('list-detail-add-film-btn').addEventListener('click', function() {
+          var targetList = lists.find(function(item) { return item.id === activeListId; });
+          if (!targetList) return;
+          var candidates = movies.filter(function(entry) {
+            return !targetList.items.some(function(listItem) { return normalizeTitleKey(listItem.title) === normalizeTitleKey(entry.title); });
+          });
+          if (candidates.length === 0) {
+            alert('There are no unlisted diary entries to add.');
+            return;
+          }
+          var choice = prompt(
+  'Type the number of the entry to add:\n' +
+  candidates.map(function(entry, index) {
+    return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
+  }).join('\n')
+);
+          if (choice === null) return;
+          var selectedIndex = Number(choice) - 1;
+          if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= candidates.length) return;
+          var selected = candidates[selectedIndex];
+          targetList.items.push({
+            title: selected.title,
+            year: selected.year || '',
+            type: selected.type === 'show' ? 'show' : 'movie',
+            posterSrc: selected.posterSrc || selected.fileName || '',
+            bannerSrc: selected.bannerSrc || '',
+            description: selected.description || ''
+          });
+          saveLists(lists);
+          renderListsView();
+          refreshRandomPickerOptions();
+        });
+      }
+      if (document.getElementById('le-close')) document.getElementById('le-close').addEventListener('click', closeListEditor);
+      if (document.getElementById('le-cancel-btn')) document.getElementById('le-cancel-btn').addEventListener('click', closeListEditor);
+      if (listEditorModal) {
+        listEditorModal.addEventListener('click', function(e) { if (e.target === listEditorModal) closeListEditor(); });
+      }
+      if (document.getElementById('le-clear-cover-btn')) {
+        document.getElementById('le-clear-cover-btn').addEventListener('click', function() {
+          listCoverDataUrl = '';
+          if (listCoverUrlInput) listCoverUrlInput.value = '';
+          if (listCoverFileInput) listCoverFileInput.value = '';
+        });
+      }
+      if (document.getElementById('le-clear-banner-btn')) {
+        document.getElementById('le-clear-banner-btn').addEventListener('click', function() {
+          listBannerDataUrl = '';
+          if (listBannerUrlInput) listBannerUrlInput.value = '';
+          if (listBannerFileInput) listBannerFileInput.value = '';
+        });
+      }
+      if (listCoverFileInput) {
+        listCoverFileInput.addEventListener('change', function() {
+          var file = listCoverFileInput.files && listCoverFileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            listCoverDataUrl = String(reader.result || '');
+            if (listCoverUrlInput) listCoverUrlInput.value = '';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      if (listBannerFileInput) {
+        listBannerFileInput.addEventListener('change', function() {
+          var file = listBannerFileInput.files && listBannerFileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            listBannerDataUrl = String(reader.result || '');
+            if (listBannerUrlInput) listBannerUrlInput.value = '';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      if (listEditorForm) {
+        listEditorForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var name = listNameInput ? listNameInput.value.trim() : '';
+          if (!name) return;
+          var existingList = editingListId ? lists.find(function(item) { return item.id === editingListId; }) : null;
+          var coverSrc = listCoverDataUrl || (listCoverUrlInput ? listCoverUrlInput.value.trim() : '') || (existingList ? existingList.coverSrc : '');
+          var bannerSrc = listBannerDataUrl || (listBannerUrlInput ? listBannerUrlInput.value.trim() : '') || (existingList ? existingList.bannerSrc : '');
+          if (existingList) {
+            existingList.name = name;
+            existingList.coverSrc = coverSrc;
+            existingList.bannerSrc = bannerSrc;
+          } else {
+            var newList = { id: 'list-' + Date.now(), name: name, coverSrc: coverSrc, bannerSrc: bannerSrc, items: [] };
+            lists.unshift(newList);
+            activeListId = newList.id;
+          }
+          saveLists(lists);
+          closeListEditor();
+          renderListsView();
+          refreshRandomPickerOptions();
+        });
+      }
+
+      // ===== FULL CALENDAR VIEW =====
+      function renderCalendarView() {
+        var calendarMonthsContainer = document.getElementById('calendar-months-container');
+        var calendarYearButtons = document.getElementById('calendar-year-buttons');
+        var calendarBarLabel = document.getElementById('calendar-bar-label');
+        if (!calendarMonthsContainer) return;
+
+        var availableYears = Array.from(new Set(
+          movies.map(function(m) { return Number((m.watchedDate || '').slice(0, 4)); })
+            .filter(function(y) { return Number.isInteger(y) && y > 0; })
+        )).sort(function(a, b) { return b - a; });
+
+        if (availableYears.length === 0) availableYears = [new Date().getFullYear()];
+        var activeCalendarYear = selectedCalendarYear || availableYears[0];
+        var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        if (calendarBarLabel) calendarBarLabel.textContent = activeCalendarYear + ' Watch Calendar';
+        if (calendarYearButtons) {
+          calendarYearButtons.innerHTML = '';
+          availableYears.forEach(function(year) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'retro-btn' + (year === activeCalendarYear ? ' is-active' : '');
+            btn.textContent = String(year);
+            btn.addEventListener('click', function() {
+              selectedCalendarYear = year;
+              renderCalendarView();
+            });
+            calendarYearButtons.appendChild(btn);
+          });
+        }
+
+        calendarMonthsContainer.innerHTML = '';
+        for (var mIdx = 11; mIdx >= 0; mIdx--) {
+          var prefix = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-';
+          var monthMovies = movies.filter(function(m) { return (m.watchedDate || '').startsWith(prefix); });
+          var block = document.createElement('div');
+          block.className = 'calendar-month-block';
+          block.innerHTML = '<h3 class="calendar-month-title">' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</h3>';
+
+          if (monthMovies.length === 0) {
+            block.innerHTML += '<p class="calendar-empty-month">No entries in ' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</p>';
+            calendarMonthsContainer.appendChild(block);
+            continue;
+          }
+
+          var wd = document.createElement('div');
+          wd.className = 'calendar-weekdays';
+          WEEKDAY_NAMES.forEach(function(d) { wd.innerHTML += '<div>' + d + '</div>'; });
+          block.appendChild(wd);
+
+          var grid = document.createElement('div');
+          grid.className = 'calendar-days';
+          var firstDay = new Date(activeCalendarYear, mIdx, 1).getDay();
+          var totalDays = new Date(activeCalendarYear, mIdx + 1, 0).getDate();
+
+          for (var i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day is-empty"></div>';
+          for (var d = 1; d <= totalDays; d++) {
+            var dateStr = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            var dayItems = monthMovies.filter(function(m) { return m.watchedDate === dateStr; });
+            var cell = document.createElement('div');
+            cell.className = 'cal-day';
+            cell.innerHTML = '<div class="cal-day-num">' + d + '</div>';
+            dayItems.forEach(function(item) {
+              var chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'cal-movie-chip';
+              chip.textContent = item.title;
+              chip.addEventListener('click', function() { openReviewModal(item); });
+              cell.appendChild(chip);
+            });
+            grid.appendChild(cell);
+          }
+          block.appendChild(grid);
+          calendarMonthsContainer.appendChild(block);
+        }
+      }
+
+      // ===== RENDER ALL =====
+      function renderAll() {
+        var reelBadge = document.getElementById('reel-count-badge');
+        if (reelBadge) reelBadge.textContent = movies.length + ' entries';
+
+        refreshRandomPickerOptions();
+
+        var favGrid = document.getElementById('favorites-grid');
+        var likedGrid = document.getElementById('liked-grid');
+        if (favGrid) favGrid.innerHTML = '';
+        if (likedGrid) likedGrid.innerHTML = '';
+
+        var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
+        var favs = getOrderedTopFiveFavorites(onlyMovies);
+
+        if (favs.length === 0) {
+          if (favGrid) favGrid.innerHTML = '<p class="empty-note">No favorite films selected yet.</p>';
+        } else {
+          var draggedFavId = null;
+          favs.forEach(function(m) {
+            var slot = document.createElement('div');
+            slot.className = 'fav-slot-wrapper';
+            slot.draggable = true;
+            slot.dataset.movieId = m.id;
+
+            slot.addEventListener('dragstart', function(e) {
+              draggedFavId = m.id;
+              slot.classList.add('is-dragging');
+              if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+            });
+            slot.addEventListener('dragend', function() {
+              draggedFavId = null;
+              slot.classList.remove('is-dragging');
+              if (favGrid) favGrid.querySelectorAll('.fav-slot-wrapper').forEach(function(el) { el.classList.remove('is-drag-over'); });
+            });
+            slot.addEventListener('dragover', function(e) {
+              e.preventDefault();
+              if (draggedFavId && draggedFavId !== m.id) slot.classList.add('is-drag-over');
+            });
+            slot.addEventListener('dragleave', function() { slot.classList.remove('is-drag-over'); });
+            slot.addEventListener('drop', function(e) {
+              e.preventDefault();
+              slot.classList.remove('is-drag-over');
+              if (!draggedFavId || draggedFavId === m.id) return;
+              var fromIdx = favOrder.indexOf(draggedFavId);
+              var toIdx = favOrder.indexOf(m.id);
+              if (fromIdx !== -1 && toIdx !== -1) {
+                favOrder.splice(fromIdx, 1);
+                favOrder.splice(toIdx, 0, draggedFavId);
+                saveFavOrder(favOrder);
+                renderAll();
+              }
+            });
+
+            slot.appendChild(buildCard(m));
+            if (favGrid) favGrid.appendChild(slot);
+          });
+        }
+
+        var liked = onlyMovies.filter(function(m) { return Boolean(m.liked); });
+        if (liked.length === 0) {
+          if (likedGrid) likedGrid.innerHTML = '<p class="empty-note">No liked films yet.</p>';
+        } else {
+          liked.forEach(function(m) { if (likedGrid) likedGrid.appendChild(buildCard(m)); });
+        }
+
+        renderWatchedMovies();
+        renderShowsView();
+        renderListsView();
+        if (viewSections.calendar && !viewSections.calendar.classList.contains('is-hidden')) {
+          renderCalendarView();
+        }
+      }
+
+      if (document.getElementById('watched-search-input')) {
+        document.getElementById('watched-search-input').addEventListener('input', function(e) {
+          watchedSearchQuery = e.target.value;
+          renderWatchedMovies();
+        });
+      }
+      if (document.getElementById('sort-watched-select')) {
+        document.getElementById('sort-watched-select').addEventListener('change', function(e) {
+          currentSortMode = e.target.value;
+          renderWatchedMovies();
+        });
+      }
+      if (document.getElementById('shows-search-input')) {
+        document.getElementById('shows-search-input').addEventListener('input', function(e) {
+          showsSearchQuery = e.target.value;
+          renderShowsView();
+        });
+      }
+      if (document.getElementById('sort-shows-select')) {
+        document.getElementById('sort-shows-select').addEventListener('change', function(e) {
+          showsSortMode = e.target.value;
+          renderShowsView();
+        });
+      }
+
+      if (document.getElementById('toggle-liked-btn')) {
+        document.getElementById('toggle-liked-btn').addEventListener('click', function() {
+          likedCollapsed = !likedCollapsed;
+          document.getElementById('liked-collapsible').classList.toggle('is-collapsed', likedCollapsed);
+          document.getElementById('toggle-liked-label').textContent = likedCollapsed ? 'Show' : 'Hide';
+          document.getElementById('toggle-liked-arrow').textContent = likedCollapsed ? '▸' : '▾';
+        });
+      }
+      if (document.getElementById('toggle-watched-btn')) {
+        document.getElementById('toggle-watched-btn').addEventListener('click', function() {
+          watchedCollapsed = !watchedCollapsed;
+          document.getElementById('watched-collapsible').classList.toggle('is-collapsed', watchedCollapsed);
+          document.getElementById('toggle-watched-label').textContent = watchedCollapsed ? 'Show' : 'Hide';
+          document.getElementById('toggle-watched-arrow').textContent = watchedCollapsed ? '▸' : '▾';
+        });
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.is-open').forEach(function(modal) { modal.classList.remove('is-open'); });
+          closeAllDrawers();
+        }
+      });
+
+      renderAll();
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>
