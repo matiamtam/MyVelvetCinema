@@ -2829,7 +2829,11 @@ var MP3_TRACKS = [
                 activeId: remote.appearance.bgState.activeId || null,
                 useImage: Boolean(remote.appearance.bgState.useImage)
               };
-              try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState)); } catch (e) {}
+              try {
+                localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState));
+              } catch (e) {
+                console.warn('Could not persist bgState to localStorage (quota exceeded):', e);
+              }
             }
             if (remote.appearance.panelMedia && typeof remote.appearance.panelMedia === 'object') {
               panelMedia = {
@@ -2837,7 +2841,11 @@ var MP3_TRACKS = [
                 side2: remote.appearance.panelMedia.side2 || '',
                 banner: remote.appearance.panelMedia.banner || ''
               };
-              try { localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia)); } catch (e) {}
+              try {
+                localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
+              } catch (e) {
+                console.warn('Could not persist panelMedia to localStorage (quota exceeded):', e);
+              }
             }
             if (remote.appearance.posterFrame) {
               currentPosterFrame = String(remote.appearance.posterFrame);
@@ -5510,7 +5518,7 @@ var choice = prompt(
             promptForSyncKey(false);
             return;
           }
-          await pullCloudSnapshot(false);
+          await pullCloudSnapshot(true);
           await pushCloudSnapshot(true);
         });
       }
