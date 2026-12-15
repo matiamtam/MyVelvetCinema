@@ -2762,6 +2762,12 @@ var MP3_TRACKS = [
             lists: lists,
             favOrder: favOrder,
             showWatchlist: showWatchlist,
+            appearance: {
+              theme: currentTheme,
+              bgState: bgState,
+              panelMedia: panelMedia,
+              posterFrame: currentPosterFrame
+            },
             updatedAt: nowTs
           };
           var res = await cloudClient
@@ -2812,12 +2818,42 @@ var MP3_TRACKS = [
           if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder;
           if (Array.isArray(remote.showWatchlist)) showWatchlist = remote.showWatchlist;
 
+          if (remote.appearance && typeof remote.appearance === 'object') {
+            if (remote.appearance.theme) {
+              currentTheme = remote.appearance.theme === 'gothic' ? 'gothic' : 'light';
+              try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) {}
+            }
+            if (remote.appearance.bgState && Array.isArray(remote.appearance.bgState.images)) {
+              bgState = {
+                images: remote.appearance.bgState.images.slice(0, 3),
+                activeId: remote.appearance.bgState.activeId || null,
+                useImage: Boolean(remote.appearance.bgState.useImage)
+              };
+              try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState)); } catch (e) {}
+            }
+            if (remote.appearance.panelMedia && typeof remote.appearance.panelMedia === 'object') {
+              panelMedia = {
+                side1: remote.appearance.panelMedia.side1 || '',
+                side2: remote.appearance.panelMedia.side2 || '',
+                banner: remote.appearance.panelMedia.banner || ''
+              };
+              try { localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia)); } catch (e) {}
+            }
+            if (remote.appearance.posterFrame) {
+              currentPosterFrame = String(remote.appearance.posterFrame);
+              try { localStorage.setItem(FRAME_STORAGE_KEY, currentPosterFrame); } catch (e) {}
+            }
+          }
+
           saveMovies(movies);
           saveLists(lists);
           saveFavOrder(favOrder);
           saveShowWatchlist(showWatchlist);
           localStorage.setItem(LAST_SYNC_TS_STORAGE, String(remoteStamp || Date.now()));
           isApplyingCloudPull = false;
+          applyTheme(currentTheme);
+          applyAppearance();
+          renderBgSlots();
           renderAll();
           updateCloudSyncStatusUi();
         } catch (err) {
@@ -2950,6 +2986,7 @@ var MP3_TRACKS = [
         try {
           localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
         } catch (e) {}
+        scheduleCloudPush();
         document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
           btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === currentTheme);
         });
@@ -2992,6 +3029,7 @@ var MP3_TRACKS = [
       function savePanelMedia() {
         try {
           localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
+          scheduleCloudPush();
         } catch (e) {
           alert('Image is too large for browser storage.');
         }
@@ -3260,6 +3298,7 @@ var MP3_TRACKS = [
       function saveBgState() {
         try {
           localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState));
+          scheduleCloudPush();
         } catch (e) {
           alert('Background image is too large for browser storage.');
         }
@@ -3378,6 +3417,7 @@ var MP3_TRACKS = [
         btn.addEventListener('click', function() {
           currentPosterFrame = btn.getAttribute('data-frame-choice') || 'none';
           localStorage.setItem(FRAME_STORAGE_KEY, currentPosterFrame);
+          scheduleCloudPush();
           applyAppearance();
           renderAll();
         });
