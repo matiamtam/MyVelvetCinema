@@ -2691,6 +2691,42 @@ var MP3_TRACKS = [
         }
       }
 
+      function saveMovies(listToSave) {
+        try {
+          localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(Array.isArray(listToSave) ? listToSave : []));
+        } catch (e) {
+          console.warn('Could not save movies to localStorage:', e);
+        }
+        scheduleCloudPush();
+      }
+
+      function saveLists(listToSave) {
+        try {
+          localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(Array.isArray(listToSave) ? listToSave : []));
+        } catch (e) {
+          console.warn('Could not save lists to localStorage:', e);
+        }
+        scheduleCloudPush();
+      }
+
+      function saveFavOrder(orderToSave) {
+        try {
+          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(Array.isArray(orderToSave) ? orderToSave.slice(0, 5) : []));
+        } catch (e) {
+          console.warn('Could not save favOrder to localStorage:', e);
+        }
+        scheduleCloudPush();
+      }
+
+      function saveShowWatchlist(wlToSave) {
+        try {
+          localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(Array.isArray(wlToSave) ? wlToSave : []));
+        } catch (e) {
+          console.warn('Could not save showWatchlist to localStorage:', e);
+        }
+        scheduleCloudPush();
+      }
+
       const SUPABASE_URL = "https://alwgjanegbekyrljvfhx.supabase.co";
       const SUPABASE_PUBLIC_KEY = "sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr";
       const SUPABASE_STORAGE_BUCKET = "mvc-media";
@@ -2701,6 +2737,7 @@ var MP3_TRACKS = [
       var SYNC_PROMPTED_STORAGE = 'mvc_sync_prompted_v1';
       var isApplyingCloudPull = false;
       var cloudPushTimer = null;
+      var storageBucketMissing = false;
       var cloudClient = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL !== 'YOUR_SUPABASE_URL')
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
         : null;
@@ -2746,7 +2783,8 @@ var MP3_TRACKS = [
           statusEl.textContent = 'No sync key set';
         } else {
           var ts = getLastSyncedCloudStamp() || getLocalModifiedStamp();
-          statusEl.textContent = ts ? ('Synced · ' + new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : 'Sync key active';
+          var suffix = storageBucketMissing ? ' (inline media)' : '';
+          statusEl.textContent = (ts ? ('Synced · ' + new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : 'Sync key active') + suffix;
         }
       }
 
@@ -2811,8 +2849,8 @@ var MP3_TRACKS = [
         if (!val.startsWith('data:image/')) {
           return val;
         }
-        var blob = await compressDataUrlToBlob(val, maxW || 1200, maxH || 900, 0.76);
-        if (cloudClient && syncKey && blob) {
+        var blob = await compressDataUrlToBlob(val, maxW || 1000, maxH || 750, 0.72);
+        if (cloudClient && syncKey && blob && !storageBucketMissing) {
           var safeKey = encodeURIComponent(syncKey).replace(/[^a-zA-Z0-9_-]/g, '_');
           var filePath = safeKey + '/' + slotTag + '-' + hashStringFast(val.slice(0, 4000) + ':' + val.length) + '.jpg';
           try {
@@ -2823,7 +2861,15 @@ var MP3_TRACKS = [
                 upsert: true
               });
             if (upRes.error) {
-              console.error('Supabase storage upload error (' + slotTag + '):', upRes.error);
+              var msgText = String(upRes.error.message || '');
+              if (/bucket not found/i.test(msgText) || Number(upRes.error.statusCode) === 404) {
+                if (!storageBucketMissing) {
+                  storageBucketMissing = true;
+                  console.warn('Supabase storage bucket "' + SUPABASE_STORAGE_BUCKET + '" not found; using compact compressed images in cloud payload.');
+                }
+              } else {
+                console.error('Supabase storage upload error (' + slotTag + '):', upRes.error);
+              }
             } else {
               var pub = cloudClient.storage.from(SUPABASE_STORAGE_BUCKET).getPublicUrl(filePath);
               if (pub && pub.data && pub.data.publicUrl) {
@@ -2834,7 +2880,7 @@ var MP3_TRACKS = [
             console.error('Supabase storage exception (' + slotTag + '):', stErr);
           }
         }
-        // Fallback to compact JPEG data URL if bucket is not created/public
+        // Fallback to compact JPEG data URL when bucket is absent or unreachable
         if (blob) {
           var compactUrl = await blobToDataUrl(blob);
           if (compactUrl) return compactUrl;
@@ -2846,8 +2892,8 @@ var MP3_TRACKS = [
         var sanitizedMovies = [];
         for (var i = 0; i < movies.length; i++) {
           var m = movies[i];
-          var nextPoster = await resolveImageForSync(m.posterSrc || m.fileName || '', syncKey, 'movie-poster-' + i, 600, 900);
-          var nextBanner = await resolveImageForSync(m.bannerSrc || '', syncKey, 'movie-banner-' + i, 1280, 520);
+          var nextPoster = await resolveImageForSync(m.posterSrc || m.fileName || '', syncKey, 'movie-poster-' + i, 520, 780);
+          var nextBanner = await resolveImageForSync(m.bannerSrc || '', syncKey, 'movie-banner-' + i, 1100, 440);
           sanitizedMovies.push({
             ...m,
             type: m.type || 'movie',
@@ -2864,14 +2910,14 @@ var MP3_TRACKS = [
         var sanitizedLists = [];
         for (var lIdx = 0; lIdx < lists.length; lIdx++) {
           var lst = lists[lIdx];
-          var nextCover = await resolveImageForSync(lst.coverSrc || '', syncKey, 'list-cover-' + lIdx, 600, 900);
-          var nextListBanner = await resolveImageForSync(lst.bannerSrc || '', syncKey, 'list-banner-' + lIdx, 1280, 520);
+          var nextCover = await resolveImageForSync(lst.coverSrc || '', syncKey, 'list-cover-' + lIdx, 520, 780);
+          var nextListBanner = await resolveImageForSync(lst.bannerSrc || '', syncKey, 'list-banner-' + lIdx, 1100, 440);
           var nextItems = [];
           var itemsArr = Array.isArray(lst.items) ? lst.items : [];
           for (var itIdx = 0; itIdx < itemsArr.length; itIdx++) {
             var it = itemsArr[itIdx];
-            var itemPoster = await resolveImageForSync(it.posterSrc || '', syncKey, 'list-' + lIdx + '-item-p-' + itIdx, 500, 750);
-            var itemBanner = await resolveImageForSync(it.bannerSrc || '', syncKey, 'list-' + lIdx + '-item-b-' + itIdx, 1200, 480);
+            var itemPoster = await resolveImageForSync(it.posterSrc || '', syncKey, 'list-' + lIdx + '-item-p-' + itIdx, 460, 690);
+            var itemBanner = await resolveImageForSync(it.bannerSrc || '', syncKey, 'list-' + lIdx + '-item-b-' + itIdx, 1000, 400);
             nextItems.push({
               ...it,
               posterSrc: itemPoster,
@@ -2887,9 +2933,9 @@ var MP3_TRACKS = [
         }
 
         var sanitizedPanels = {
-          side1: await resolveImageForSync(panelMedia.side1 || '', syncKey, 'panel-side1', 700, 900),
-          side2: await resolveImageForSync(panelMedia.side2 || '', syncKey, 'panel-side2', 700, 900),
-          banner: await resolveImageForSync(panelMedia.banner || '', syncKey, 'panel-banner', 1400, 500)
+          side1: await resolveImageForSync(panelMedia.side1 || '', syncKey, 'panel-side1', 540, 720),
+          side2: await resolveImageForSync(panelMedia.side2 || '', syncKey, 'panel-side2', 540, 720),
+          banner: await resolveImageForSync(panelMedia.banner || '', syncKey, 'panel-banner', 1120, 360)
         };
 
         var sanitizedBgImages = [];
@@ -2897,7 +2943,7 @@ var MP3_TRACKS = [
         for (var bIdx = 0; bIdx < rawBgImages.length; bIdx++) {
           var bgItem = rawBgImages[bIdx];
           if (!bgItem) continue;
-          var bgUrl = await resolveImageForSync(bgItem.dataUrl || '', syncKey, 'bg-slot-' + bIdx, 1400, 900);
+          var bgUrl = await resolveImageForSync(bgItem.dataUrl || '', syncKey, 'bg-slot-' + bIdx, 1120, 720);
           sanitizedBgImages.push({
             id: bgItem.id || ('bg-' + bIdx),
             name: bgItem.name || ('Background ' + (bIdx + 1)),
@@ -3162,15 +3208,46 @@ var MP3_TRACKS = [
       }
 
       function loadShowWatchlist() {
-  return false; // or true if the watchlist should be visible by default
-}
-      
+        try {
+          var raw = localStorage.getItem(SHOW_WATCHLIST_STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
       function loadLists() {
-  return [];
-}
+        try {
+          var raw = localStorage.getItem(LISTS_STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(function(l, idx) {
+            return {
+              id: l.id || ('list-' + idx),
+              name: l.name || 'Untitled List',
+              coverSrc: l.coverSrc || '',
+              bannerSrc: l.bannerSrc || '',
+              items: Array.isArray(l.items) ? l.items : []
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
       function loadFavOrder() {
-  return []; // or {} if favOrder is an object/map of IDs in your code
-}
+        try {
+          var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+        } catch (e) {
+          return [];
+        }
+      }
 
       // ===== STATE =====
       var movies = loadMovies();
@@ -4790,31 +4867,31 @@ var MP3_TRACKS = [
       }
 
       function parseCsvRows(text) {
-  var rows = [], row = [], field = '', inQuotes = false;
-  for (var i = 0; i < text.length; i++) {
-    var ch = text[i], next = text[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') { field += '"'; i++; }
-      else if (ch === '"') { inQuotes = false; }
-      else { field += ch; }
-    } else if (ch === '"') {
-      inQuotes = true;
-   } else if (ch === '\r' && next === '\n') {
-  row.push(field); rows.push(row); row = []; field = ''; i++;
-} else if (ch === '\r' || ch === '\n') {
-      row.push(field); rows.push(row); row = []; field = '';
-    } else if (ch === ',') {
-      row.push(field); field = '';
-    } else {
-      field += ch;
-    }
-  }
-  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-  return rows;
-}
+        var rows = [], row = [], field = '', inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i], next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { field += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { field += ch; }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field); rows.push(row); row = []; field = ''; i++;
+          } else if (ch === '\r' || ch === '\n') {
+            row.push(field); rows.push(row); row = []; field = '';
+          } else if (ch === ',') {
+            row.push(field); field = '';
+          } else {
+            field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+        return rows;
+      }
 
       async function processLetterboxdCsv(csvText, fileName, explicitMode) {
-        var cleanText = csvText.replace(/^﻿/, '');
+        var cleanText = csvText.replace(/^\uFEFF/, '');
         var rows = parseCsvRows(cleanText);
         var headerRowIdx = findHeaderRowIndex(rows);
         if (headerRowIdx === -1) {
@@ -5414,12 +5491,12 @@ var MP3_TRACKS = [
             alert('There are no unlisted diary entries to add.');
             return;
           }
-var choice = prompt(
-  'Type the number of the entry to add:\n' +
-  candidates.map(function(entry, index) {
-    return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-  }).join('\n')
-);
+          var choice = prompt(
+            'Type the number of the entry to add:\n' +
+            candidates.map(function(entry, index) {
+              return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
+            }).join('\n')
+          );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
           if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= candidates.length) return;
