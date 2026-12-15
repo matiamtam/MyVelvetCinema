@@ -2853,6 +2853,22 @@ var MP3_TRACKS = [
             }
           }
 
+          try {
+            if (panelMedia.side1) panelMedia.side1 = await compressDataUrl(panelMedia.side1, 700, 900, 0.74);
+            if (panelMedia.side2) panelMedia.side2 = await compressDataUrl(panelMedia.side2, 700, 900, 0.74);
+            if (panelMedia.banner) panelMedia.banner = await compressDataUrl(panelMedia.banner, 1200, 450, 0.74);
+            localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
+          } catch (e) {}
+          try {
+            if (Array.isArray(bgState.images)) {
+              for (var bIdx = 0; bIdx < bgState.images.length; bIdx++) {
+                if (bgState.images[bIdx] && bgState.images[bIdx].dataUrl) {
+                  bgState.images[bIdx].dataUrl = await compressDataUrl(bgState.images[bIdx].dataUrl, 1400, 900, 0.72);
+                }
+              }
+            }
+            localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState));
+          } catch (e) {}
           saveMovies(movies);
           saveLists(lists);
           saveFavOrder(favOrder);
@@ -3034,12 +3050,52 @@ var MP3_TRACKS = [
         }
       } catch (e) {}
 
+      function compressDataUrl(dataUrl, maxWidth, maxHeight, quality) {
+        return new Promise(function(resolve) {
+          if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+            resolve(dataUrl || '');
+            return;
+          }
+          var img = new Image();
+          img.onload = function() {
+            var w = img.width;
+            var h = img.height;
+            if (!w || !h) {
+              resolve(dataUrl);
+              return;
+            }
+            var scale = Math.min(1, maxWidth / w, maxHeight / h);
+            var targetW = Math.max(1, Math.round(w * scale));
+            var targetH = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(dataUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            try {
+              var out = canvas.toDataURL('image/jpeg', quality);
+              resolve(out && out.length < dataUrl.length ? out : dataUrl);
+            } catch (e) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = function() {
+            resolve(dataUrl);
+          };
+          img.src = dataUrl;
+        });
+      }
+
       function savePanelMedia() {
         try {
           localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
           scheduleCloudPush();
         } catch (e) {
-          alert('Image is too large for browser storage.');
+          alert('Image is too large for browser storage even after compression. Try a smaller image or clear unused background slots.');
         }
       }
 
@@ -3368,9 +3424,10 @@ var MP3_TRACKS = [
             return;
           }
           var reader = new FileReader();
-          reader.onload = function() {
+          reader.onload = async function() {
             var id = 'bg-' + Date.now();
-            bgState.images.push({ id: id, name: file.name, dataUrl: String(reader.result || '') });
+            var compressed = await compressDataUrl(String(reader.result || ''), 1400, 900, 0.76);
+            bgState.images.push({ id: id, name: file.name, dataUrl: compressed });
             bgState.activeId = id;
             bgState.useImage = true;
             saveBgState();
@@ -3399,8 +3456,11 @@ var MP3_TRACKS = [
             var file = e.target.files && e.target.files[0];
             if (!file) return;
             var reader = new FileReader();
-            reader.onload = function() {
-              panelMedia[key] = String(reader.result || '');
+            reader.onload = async function() {
+              var rawDataUrl = String(reader.result || '');
+              var maxW = key === 'banner' ? 1200 : 700;
+              var maxH = key === 'banner' ? 450 : 900;
+              panelMedia[key] = await compressDataUrl(rawDataUrl, maxW, maxH, 0.78);
               savePanelMedia();
               applyAppearance();
             };
