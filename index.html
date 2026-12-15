@@ -1892,6 +1892,7 @@
       }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="castle-page">
@@ -2229,6 +2230,19 @@
       <input id="import-file" type="file" accept="application/json" hidden />
       <button id="load-missing-posters-btn" class="retro-btn" type="button">Load Poster</button>
       <button id="export-btn" class="retro-btn" type="button">Export Backup (JSON)</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Cloud Sync (Supabase)</span>
+      <div style="font-size:0.7rem; color:var(--ink-muted);" id="cloud-sync-status-text">Not configured</div>
+      <div style="display:flex; gap:6px;">
+        <input id="cloud-sync-key-input" type="text" placeholder="Enter private sync key..." autocomplete="off" />
+        <button id="cloud-sync-save-key-btn" class="retro-btn retro-btn-primary" type="button">Save</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button id="cloud-sync-now-btn" class="retro-btn" style="flex:1;" type="button">Sync Now</button>
+        <button id="cloud-sync-prompt-btn" class="retro-btn" style="flex:1;" type="button">Set Key</button>
+      </div>
     </div>
 
     <div class="drawer-block">
@@ -2673,9 +2687,160 @@ var MP3_TRACKS = [
         }
       }
 
+      var SUPABASE_URL = 'https://alwgjanegbekyrljvfhx.supabase.co/rest/v1/';
+      var SUPABASE_ANON_KEY = 'sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr';
+      var SYNC_KEY_STORAGE = 'mvc_cloud_sync_key_v1';
+      var LAST_SYNC_TS_STORAGE = 'mvc_last_local_sync_ts';
+      var SYNC_PROMPTED_STORAGE = 'mvc_sync_prompted_v1';
+      var isApplyingCloudPull = false;
+      var cloudPushTimer = null;
+      var cloudClient = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL !== 'YOUR_SUPABASE_URL')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      function getSyncKey() {
+        try {
+          return (localStorage.getItem(SYNC_KEY_STORAGE) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateCloudSyncStatusUi(customMsg) {
+        var statusEl = document.getElementById('cloud-sync-status-text');
+        var inputEl = document.getElementById('cloud-sync-key-input');
+        var key = getSyncKey();
+        if (inputEl && document.activeElement !== inputEl) {
+          inputEl.value = key;
+        }
+        if (!statusEl) return;
+        if (customMsg) {
+          statusEl.textContent = customMsg;
+          return;
+        }
+        if (!cloudClient) {
+          statusEl.textContent = 'Add SUPABASE_URL & ANON_KEY in index.html';
+        } else if (!key) {
+          statusEl.textContent = 'No sync key set';
+        } else {
+          var ts = Number(localStorage.getItem(LAST_SYNC_TS_STORAGE) || 0);
+          statusEl.textContent = ts ? ('Synced · ' + new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : 'Sync key active';
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (isApplyingCloudPull) return;
+        try {
+          localStorage.setItem(LAST_SYNC_TS_STORAGE, String(Date.now()));
+        } catch (e) {}
+        if (!cloudClient || !getSyncKey()) return;
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(function() {
+          pushCloudSnapshot();
+        }, 600);
+      }
+
+      async function pushCloudSnapshot(forceManual) {
+        var key = getSyncKey();
+        if (!cloudClient || !key) {
+          updateCloudSyncStatusUi();
+          return;
+        }
+        updateCloudSyncStatusUi('Syncing up...');
+        try {
+          var nowTs = Date.now();
+          var snap = {
+            movies: movies,
+            lists: lists,
+            favOrder: favOrder,
+            showWatchlist: showWatchlist,
+            updatedAt: nowTs
+          };
+          var res = await cloudClient
+            .from('mvc_archives')
+            .upsert({
+              sync_key: key,
+              payload: snap,
+              updated_at: new Date(nowTs).toISOString()
+            }, { onConflict: 'sync_key' });
+          if (res.error) throw res.error;
+          localStorage.setItem(LAST_SYNC_TS_STORAGE, String(nowTs));
+          updateCloudSyncStatusUi();
+          if (forceManual) setStatus('Cloud sync complete.');
+        } catch (err) {
+          updateCloudSyncStatusUi('Sync error — check table/keys');
+        }
+      }
+
+      async function pullCloudSnapshot(forcePull) {
+        var key = getSyncKey();
+        if (!cloudClient || !key) {
+          updateCloudSyncStatusUi();
+          return;
+        }
+        updateCloudSyncStatusUi('Checking cloud...');
+        try {
+          var res = await cloudClient
+            .from('mvc_archives')
+            .select('payload, updated_at')
+            .eq('sync_key', key)
+            .maybeSingle();
+          if (res.error) throw res.error;
+          if (!res.data || !res.data.payload) {
+            await pushCloudSnapshot(false);
+            return;
+          }
+          var remote = res.data.payload;
+          var localStamp = Number(localStorage.getItem(LAST_SYNC_TS_STORAGE) || 0);
+          var remoteStamp = Number(remote.updatedAt || Date.parse(res.data.updated_at) || 0);
+          if (!forcePull && remoteStamp <= localStamp) {
+            updateCloudSyncStatusUi();
+            return;
+          }
+
+          isApplyingCloudPull = true;
+          if (Array.isArray(remote.movies)) movies = remote.movies;
+          if (Array.isArray(remote.lists)) lists = remote.lists;
+          if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder;
+          if (Array.isArray(remote.showWatchlist)) showWatchlist = remote.showWatchlist;
+
+          saveMovies(movies);
+          saveLists(lists);
+          saveFavOrder(favOrder);
+          saveShowWatchlist(showWatchlist);
+          localStorage.setItem(LAST_SYNC_TS_STORAGE, String(remoteStamp || Date.now()));
+          isApplyingCloudPull = false;
+          renderAll();
+          updateCloudSyncStatusUi();
+        } catch (err) {
+          isApplyingCloudPull = false;
+          updateCloudSyncStatusUi('Cloud pull failed');
+        }
+      }
+
+      function promptForSyncKey(isInitial) {
+        var current = getSyncKey();
+        var entered = window.prompt(
+          'Enter a private Cloud Sync Key to sync your archive across desktop and mobile (leave blank to skip):',
+          current
+        );
+        if (isInitial) {
+          try { localStorage.setItem(SYNC_PROMPTED_STORAGE, '1'); } catch (e) {}
+        }
+        if (entered === null) return;
+        var clean = entered.trim();
+        try {
+          if (clean) localStorage.setItem(SYNC_KEY_STORAGE, clean);
+          else localStorage.removeItem(SYNC_KEY_STORAGE);
+        } catch (e) {}
+        updateCloudSyncStatusUi();
+        if (clean) pullCloudSnapshot(true);
+      }
+
       function saveMovies(list) {
         try {
           localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(list));
+          scheduleCloudPush();
         } catch (e) {
           alert('Browser storage limit reached.');
         }
@@ -2703,6 +2868,7 @@ var MP3_TRACKS = [
       function saveLists(list) {
         try {
           localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(list));
+          scheduleCloudPush();
         } catch (e) {}
       }
 
@@ -2719,6 +2885,7 @@ var MP3_TRACKS = [
       function saveShowWatchlist(items) {
         try {
           localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(items));
+          scheduleCloudPush();
         } catch (e) {}
       }
 
@@ -2735,6 +2902,7 @@ var MP3_TRACKS = [
       function saveFavOrder(orderIds) {
         try {
           localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(orderIds.slice(0, 5)));
+          scheduleCloudPush();
         } catch (e) {}
       }
 
@@ -5269,6 +5437,52 @@ var MP3_TRACKS = [
       });
 
       renderAll();
+
+      var syncSaveKeyBtn = document.getElementById('cloud-sync-save-key-btn');
+      var syncKeyInput = document.getElementById('cloud-sync-key-input');
+      var syncNowBtn = document.getElementById('cloud-sync-now-btn');
+      var syncPromptBtn = document.getElementById('cloud-sync-prompt-btn');
+
+      if (syncSaveKeyBtn && syncKeyInput) {
+        syncSaveKeyBtn.addEventListener('click', function() {
+          var clean = syncKeyInput.value.trim();
+          try {
+            if (clean) localStorage.setItem(SYNC_KEY_STORAGE, clean);
+            else localStorage.removeItem(SYNC_KEY_STORAGE);
+            localStorage.setItem(SYNC_PROMPTED_STORAGE, '1');
+          } catch (e) {}
+          updateCloudSyncStatusUi();
+          if (clean) pullCloudSnapshot(true);
+        });
+      }
+
+      if (syncNowBtn) {
+        syncNowBtn.addEventListener('click', async function() {
+          if (!getSyncKey()) {
+            promptForSyncKey(false);
+            return;
+          }
+          await pullCloudSnapshot(false);
+          await pushCloudSnapshot(true);
+        });
+      }
+
+      if (syncPromptBtn) {
+        syncPromptBtn.addEventListener('click', function() {
+          promptForSyncKey(false);
+        });
+      }
+
+      updateCloudSyncStatusUi();
+      if (cloudClient && !getSyncKey() && !localStorage.getItem(SYNC_PROMPTED_STORAGE)) {
+        setTimeout(function() { promptForSyncKey(true); }, 500);
+      } else if (cloudClient && getSyncKey()) {
+        pullCloudSnapshot(false);
+      }
+
+      window.addEventListener('focus', function() {
+        if (cloudClient && getSyncKey()) pullCloudSnapshot(false);
+      });
     });
   </script>
   <script>
