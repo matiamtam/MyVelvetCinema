@@ -1885,10 +1885,48 @@
       }
     }
 
+    .is-hidden-inline {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-rose);
+      outline-offset: 2px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent-rose);
+      outline-offset: 2px;
+    }
+
+    .mp3-progress-bar:focus-visible {
+      outline: 2px solid var(--accent-rose);
+      outline-offset: 2px;
+    }
+
     @media (max-width: 640px) {
       .review-panel,
       .form-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body,
+      .castle-page {
+        height: 100vh;
+        min-height: 100vh;
+        height: 100dvh;
+        min-height: 100dvh;
+      }
+      .modal-panel {
+        max-height: 88vh;
+        max-height: 88dvh;
       }
     }
   </style>
@@ -1904,7 +1942,7 @@
     <!-- Top Navigation Bar -->
     <nav class="top-nav-strip" aria-label="Primary navigation">
       <button id="home-nav-btn" class="nav-brand-cell is-active" type="button" data-view="home" title="Home">
-        <img src="velvetcake.jpg" alt="Velvet" onerror="this.style.display='none'" />
+        <img id="brand-logo-img" src="velvetcake.jpg" alt="MyVelvetCinema Velvet Cake Emblem" />
         <span>the archive</span>
       </button>
 
@@ -2161,7 +2199,7 @@
             <div class="mp3-screen">
               <div id="mp3-title" class="mp3-track-title">No MP3 tracks loaded</div>
               <div id="mp3-artist" class="mp3-track-artist">Add .mp3 URLs in MP3_TRACKS</div>
-              <div id="mp3-progress-bar" class="mp3-progress-bar" title="Seek">
+              <div id="mp3-progress-bar" class="mp3-progress-bar" role="slider" tabindex="0" aria-label="Seek audio track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Seek">
                 <div id="mp3-progress-fill" class="mp3-progress-fill"></div>
               </div>
               <div class="mp3-time-row">
@@ -2575,26 +2613,26 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      // ===== MP3 TRACK LIST (Add your .mp3 URLs / files here) =====
-var MP3_TRACKS = [
-  {
-    title: 'Françoise Hardy - Voilá',
-    artist: 'Françoise Hardy',
-    src: './Voilá.mp3'
-  },
-  {
-    title: 'Addio Alexandra - M6',
-    artist: 'Piero Piccioni · Nora Orlandi',
-    src: './Addio Alexandra - M6.mp3'
-  },
-  {
-    title: 'Scorn - Exodus',
-    artist: 'Scorn',
-    src: './Scorn - Exodus.mp3'
-  }
-];
+// ===== MP3 TRACK LIST (Add your .mp3 URLs / files here) =====
+      var MP3_TRACKS = [
+        {
+          title: 'Françoise Hardy - Voilá',
+          artist: 'Françoise Hardy',
+          src: './Voilá.mp3'
+        },
+        {
+          title: 'Addio Alexandra - M6',
+          artist: 'Piero Piccioni · Nora Orlandi',
+          src: './Addio Alexandra - M6.mp3'
+        },
+        {
+          title: 'Scorn - Exodus',
+          artist: 'Scorn',
+          src: './Scorn - Exodus.mp3'
+        }
+      ];
 
-      // ===== CONSTANTS =====
+      // ===== CONSTANTS & STORAGE KEYS =====
       var TRAKT_CLIENT_ID = '4KJUv1JP-DSDKjuI1bBjER6yl8wrukzj_j3wSP67vbk';
       var FRAME_STORAGE_KEY = 'mvc_poster_frame_v1';
       var BG_STORAGE_KEY = 'mvc_backgrounds_v1';
@@ -2603,8 +2641,16 @@ var MP3_TRACKS = [
       var LISTS_STORAGE_KEY = 'mvc_lists_v1';
       var FAV_ORDER_STORAGE_KEY = 'mvc_fav_order_v1';
       var SHOW_WATCHLIST_STORAGE_KEY = 'mvc_show_watchlist_v1';
+      var THEME_STORAGE_KEY = 'mvc_theme_v1';
+      var SYNC_KEY_STORAGE = 'mvc_cloud_sync_key_v1';
+      var LAST_SYNC_TS_STORAGE = 'mvc_last_local_sync_ts';
+      var SYNC_PROMPTED_STORAGE = 'mvc_sync_prompted_v1';
+      var MAX_IMAGE_DATA_URL_LENGTH = 2200000;
 
-      // ===== HELPERS =====
+      const SUPABASE_URL = "https://alwgjanegbekyrljvfhx.supabase.co";
+      const SUPABASE_PUBLIC_KEY = "sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr";
+
+      // ===== MODULE 1: DOM & SAFE TEXT HELPERS =====
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -2613,13 +2659,35 @@ var MP3_TRACKS = [
           .replace(/"/g, '&quot;');
       }
 
+      function setElText(idOrEl, text) {
+        var el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
+        if (el) el.textContent = text == null ? '' : String(text);
+        return el;
+      }
+
       function normalizeTitleKey(raw) {
         return String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       }
 
       function normalizeTraktUrl(rawUrl) {
         if (!rawUrl) return '';
-        return rawUrl.startsWith('http') ? rawUrl : 'https://' + rawUrl;
+        var trimmed = String(rawUrl).trim();
+        if (!trimmed) return '';
+        if (/^(https?:\/\/|data:image\/|blob:)/i.test(trimmed)) return trimmed;
+        if (trimmed.indexOf('://') === -1 && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) {
+          return 'https://' + trimmed;
+        }
+        return trimmed;
+      }
+
+      function isSafeImageSrc(src) {
+        if (!src || typeof src !== 'string') return false;
+        var s = src.trim();
+        if (!s || s.length > MAX_IMAGE_DATA_URL_LENGTH) return false;
+        if (/^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,/i.test(s)) return true;
+        if (/^https?:\/\//i.test(s)) return true;
+        if (/^\.\/[a-z0-9_./-]+$/i.test(s) || /^[a-z0-9_-]+\.(png|jpe?g|gif|webp|avif)$/i.test(s)) return true;
+        return false;
       }
 
       function formatStars(rating) {
@@ -2637,22 +2705,6 @@ var MP3_TRACKS = [
         return m + ':' + (s < 10 ? '0' : '') + s;
       }
 
-      function findHeaderRowIndex(rows) {
-        for (var i = 0; i < rows.length; i++) {
-          var lower = rows[i].map(function(c) { return c.trim().toLowerCase(); });
-          var hasNameOrTitle = lower.indexOf('name') !== -1 || lower.indexOf('title') !== -1;
-          var hasFilmColumns =
-            lower.indexOf('year') !== -1 ||
-            lower.indexOf('rating') !== -1 ||
-            lower.indexOf('watched date') !== -1 ||
-            lower.indexOf('directors') !== -1 ||
-            lower.indexOf('position') !== -1 ||
-            lower.indexOf('url') !== -1;
-          if (hasNameOrTitle && hasFilmColumns) return i;
-        }
-        return -1;
-      }
-
       var statusBanner = document.getElementById('status-banner');
       function setStatus(msg) {
         if (!statusBanner) return;
@@ -2660,39 +2712,278 @@ var MP3_TRACKS = [
           statusBanner.textContent = '';
           statusBanner.classList.remove('is-visible');
         } else {
-          statusBanner.textContent = msg;
+          statusBanner.textContent = String(msg);
           statusBanner.classList.add('is-visible');
         }
       }
 
-      // ===== PERSISTENT STORAGE =====
+      // Attach error listener to brand emblem instead of inline onerror
+      var brandLogoImg = document.getElementById('brand-logo-img');
+      if (brandLogoImg) {
+        brandLogoImg.addEventListener('error', function() {
+          brandLogoImg.style.display = 'none';
+        });
+      }
+
+      // ===== FOCUS TRAP & RESTORATION FOR MODALS AND DRAWERS =====
+      var focusStack = [];
+
+      function getFocusableElements(container) {
+        if (!container) return [];
+        var nodes = container.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        return Array.prototype.filter.call(nodes, function(el) {
+          if (el.offsetParent === null) return false;
+          var style = window.getComputedStyle(el);
+          return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+      }
+
+      function pushFocusContainer(container, triggerEl) {
+        var opener = triggerEl || document.activeElement;
+        focusStack.push({ container: container, opener: opener });
+        window.setTimeout(function() {
+          var focusables = getFocusableElements(container);
+          if (focusables.length > 0) {
+            focusables[0].focus();
+          }
+        }, 10);
+      }
+
+      function popFocusContainer(container) {
+        var idx = -1;
+        for (var i = focusStack.length - 1; i >= 0; i--) {
+          if (!container || focusStack[i].container === container) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1) return;
+        var entry = focusStack.splice(idx, 1)[0];
+        if (entry && entry.opener && typeof entry.opener.focus === 'function') {
+          window.setTimeout(function() {
+            try { entry.opener.focus(); } catch (e) {}
+          }, 10);
+        }
+      }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab' && focusStack.length > 0) {
+          var top = focusStack[focusStack.length - 1];
+          if (top && top.container) {
+            var focusables = getFocusableElements(top.container);
+            if (focusables.length > 0) {
+              var first = focusables[0];
+              var last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        }
+        if (e.key === 'Escape') {
+          var openModals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop.is-open'));
+          if (openModals.length > 0) {
+            var lastModal = openModals[openModals.length - 1];
+            lastModal.classList.remove('is-open');
+            popFocusContainer(lastModal);
+            return;
+          }
+          closeAllDrawers();
+        }
+      });
+
+      // ===== MODULE 2: DATA VALIDATION & STORAGE =====
+      function sanitizeEntry(raw, fallbackType) {
+        if (!raw || typeof raw !== 'object') return null;
+        var title = typeof raw.title === 'string' ? raw.title.trim() : '';
+        if (!title) return null;
+        var type = raw.type === 'show' ? 'show' : (raw.type === 'movie' ? 'movie' : (fallbackType || 'movie'));
+        var yearNum = Number(raw.year);
+        var year = Number.isFinite(yearNum) && yearNum >= 1880 && yearNum <= 2099 ? Math.round(yearNum) : '';
+        var ratingNum = Number(raw.rating);
+        var rating = Number.isFinite(ratingNum) && ratingNum >= 0 && ratingNum <= 5 ? ratingNum : 0;
+        var posterSrc = isSafeImageSrc(raw.posterSrc) ? String(raw.posterSrc).trim() : '';
+        var bannerSrc = isSafeImageSrc(raw.bannerSrc) ? String(raw.bannerSrc).trim() : '';
+        var fileName = typeof raw.fileName === 'string' && raw.fileName.trim().length <= 2048 ? raw.fileName.trim() : '';
+        var watchedDate = typeof raw.watchedDate === 'string' ? raw.watchedDate.trim().slice(0, 20) : '';
+        var director = typeof raw.director === 'string' ? raw.director.trim().slice(0, 240) : '';
+        var description = typeof raw.description === 'string' ? raw.description.slice(0, 5000) : '';
+        var review = typeof raw.review === 'string' ? raw.review.slice(0, 10000) : '';
+        var id = typeof raw.id === 'string' && raw.id.trim()
+          ? raw.id.trim().slice(0, 120)
+          : (type + '-' + Math.random().toString(36).slice(2, 10));
+
+        return {
+          id: id,
+          type: type,
+          title: title.slice(0, 300),
+          year: year,
+          director: director,
+          watchedDate: watchedDate,
+          rating: rating,
+          posterSrc: posterSrc,
+          fileName: fileName,
+          bannerSrc: bannerSrc,
+          description: description,
+          liked: Boolean(raw.liked),
+          favorite: Boolean(raw.favorite),
+          review: review
+        };
+      }
+
+      function sanitizeListItem(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        var title = typeof raw.title === 'string' ? raw.title.trim() : '';
+        if (!title) return null;
+        var yearNum = Number(raw.year);
+        var year = Number.isFinite(yearNum) && yearNum >= 1880 && yearNum <= 2099 ? Math.round(yearNum) : '';
+        return {
+          title: title.slice(0, 300),
+          year: year,
+          type: raw.type === 'show' ? 'show' : 'movie',
+          posterSrc: isSafeImageSrc(raw.posterSrc) ? String(raw.posterSrc).trim() : '',
+          bannerSrc: isSafeImageSrc(raw.bannerSrc) ? String(raw.bannerSrc).trim() : '',
+          description: typeof raw.description === 'string' ? raw.description.slice(0, 5000) : ''
+        };
+      }
+
+      function sanitizeList(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        var name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 180) : 'Untitled List';
+        var id = typeof raw.id === 'string' && raw.id.trim()
+          ? raw.id.trim().slice(0, 120)
+          : ('list-' + Math.random().toString(36).slice(2, 9));
+        var items = Array.isArray(raw.items)
+          ? raw.items.map(sanitizeListItem).filter(Boolean)
+          : [];
+        return {
+          id: id,
+          name: name,
+          coverSrc: isSafeImageSrc(raw.coverSrc) ? String(raw.coverSrc).trim() : '',
+          bannerSrc: isSafeImageSrc(raw.bannerSrc) ? String(raw.bannerSrc).trim() : '',
+          items: items
+        };
+      }
+
+      function validateImportedPayload(parsed) {
+        if (Array.isArray(parsed)) {
+          return {
+            movies: parsed.map(function(m) { return sanitizeEntry(m, 'movie'); }).filter(Boolean),
+            lists: null,
+            favOrder: null,
+            showWatchlist: null
+          };
+        }
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Backup must be a JSON array or object.');
+        }
+        var result = {
+          movies: null,
+          lists: null,
+          favOrder: null,
+          showWatchlist: null
+        };
+        if (parsed.movies !== undefined) {
+          if (!Array.isArray(parsed.movies)) throw new Error('Invalid movies array in backup.');
+          result.movies = parsed.movies.map(function(m) { return sanitizeEntry(m, 'movie'); }).filter(Boolean);
+        }
+        if (parsed.lists !== undefined) {
+          if (!Array.isArray(parsed.lists)) throw new Error('Invalid lists array in backup.');
+          result.lists = parsed.lists.map(sanitizeList).filter(Boolean);
+        }
+        if (parsed.favOrder !== undefined) {
+          if (!Array.isArray(parsed.favOrder)) throw new Error('Invalid favOrder in backup.');
+          result.favOrder = parsed.favOrder.filter(function(id) { return typeof id === 'string' && id.trim().length > 0; }).slice(0, 5);
+        }
+        if (parsed.showWatchlist !== undefined) {
+          if (!Array.isArray(parsed.showWatchlist)) throw new Error('Invalid showWatchlist in backup.');
+          result.showWatchlist = parsed.showWatchlist.map(function(item) { return sanitizeEntry(item, 'show'); }).filter(Boolean);
+        }
+        return result;
+      }
+
       function loadMovies() {
         try {
           var raw = localStorage.getItem(MOVIES_STORAGE_KEY);
           if (!raw) return [];
           var parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          return parsed.map(function(m) {
-            return {
-              type: 'movie',
-              bannerSrc: '',
-              description: '',
-              liked: Boolean(m.liked),
-              favorite: Boolean(m.favorite),
-              ...m
-            };
-          });
+          return parsed.map(function(m) { return sanitizeEntry(m, 'movie'); }).filter(Boolean);
         } catch (e) {
           return [];
         }
       }
 
-      const SUPABASE_URL = "https://alwgjanegbekyrljvfhx.supabase.co";
-      const SUPABASE_PUBLIC_KEY = "sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr";
-      var SUPABASE_ANON_KEY = SUPABASE_PUBLIC_KEY;
-      var SYNC_KEY_STORAGE = 'mvc_cloud_sync_key_v1';
-      var LAST_SYNC_TS_STORAGE = 'mvc_last_local_sync_ts';
-      var SYNC_PROMPTED_STORAGE = 'mvc_sync_prompted_v1';
+      function saveMovies(list) {
+        try {
+          localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(list));
+          scheduleCloudPush();
+        } catch (e) {
+          alert('Browser storage limit reached.');
+        }
+      }
+
+      function loadLists() {
+        try {
+          var raw = localStorage.getItem(LISTS_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(sanitizeList).filter(Boolean);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLists(list) {
+        try {
+          localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(list));
+          scheduleCloudPush();
+        } catch (e) {}
+      }
+
+      function loadShowWatchlist() {
+        try {
+          var raw = localStorage.getItem(SHOW_WATCHLIST_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(function(item) { return sanitizeEntry(item, 'show'); }).filter(Boolean);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveShowWatchlist(items) {
+        try {
+          localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(items));
+          scheduleCloudPush();
+        } catch (e) {}
+      }
+
+      function loadFavOrder() {
+        try {
+          var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(function(id) { return typeof id === 'string'; }).slice(0, 5);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFavOrder(orderIds) {
+        try {
+          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(orderIds.slice(0, 5)));
+          scheduleCloudPush();
+        } catch (e) {}
+      }
+
+      // ===== CLOUD SYNC (NOTE: SYNC_KEY IS A NAMESPACE IDENTIFIER, NOT A SECRET; ENFORCE RLS IN SUPABASE) =====
       var isApplyingCloudPull = false;
       var cloudPushTimer = null;
       var cloudClient = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL !== 'YOUR_SUPABASE_URL')
@@ -2723,16 +3014,18 @@ var MP3_TRACKS = [
         }
         if (!statusEl) return;
         if (customMsg) {
-          statusEl.textContent = customMsg;
+          statusEl.textContent = String(customMsg);
           return;
         }
         if (!cloudClient) {
-          statusEl.textContent = 'Add SUPABASE_URL & PUBLIC_KEY in index.html';
+          statusEl.textContent = 'Supabase client not configured';
         } else if (!key) {
-          statusEl.textContent = 'No sync key set';
+          statusEl.textContent = 'No archive namespace ID set (enforce Supabase RLS)';
         } else {
           var ts = Number(localStorage.getItem(LAST_SYNC_TS_STORAGE) || 0);
-          statusEl.textContent = ts ? ('Synced · ' + new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : 'Sync key active';
+          statusEl.textContent = ts
+            ? ('Archive ID set · ' + new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+            : 'Archive ID active';
         }
       }
 
@@ -2780,9 +3073,9 @@ var MP3_TRACKS = [
           if (res.error) throw res.error;
           localStorage.setItem(LAST_SYNC_TS_STORAGE, String(nowTs));
           updateCloudSyncStatusUi();
-          if (forceManual) setStatus('Cloud sync complete.');
+          if (forceManual) setStatus('Local snapshot pushed to cloud.');
         } catch (err) {
-          updateCloudSyncStatusUi('Sync error — check table/keys');
+          updateCloudSyncStatusUi('Sync error — check RLS policies & keys');
         }
       }
 
@@ -2807,16 +3100,38 @@ var MP3_TRACKS = [
           var remote = res.data.payload;
           var localStamp = Number(localStorage.getItem(LAST_SYNC_TS_STORAGE) || 0);
           var remoteStamp = Number(remote.updatedAt || Date.parse(res.data.updated_at) || 0);
+
           if (!forcePull && remoteStamp <= localStamp) {
             updateCloudSyncStatusUi();
             return;
           }
 
+          if (forcePull && localStamp > 0 && remoteStamp > 0 && Math.abs(remoteStamp - localStamp) > 2000) {
+            var remoteTimeStr = new Date(remoteStamp).toLocaleString();
+            var localTimeStr = new Date(localStamp).toLocaleString();
+            var keepLocal = window.confirm(
+              'Cloud snapshot (' + remoteTimeStr + ') differs from local state (' + localTimeStr + ').\n' +
+              'Click OK to keep your LOCAL changes and push them, or Cancel to pull the CLOUD snapshot.'
+            );
+            if (keepLocal) {
+              await pushCloudSnapshot(true);
+              return;
+            }
+          }
+
           isApplyingCloudPull = true;
-          if (Array.isArray(remote.movies)) movies = remote.movies;
-          if (Array.isArray(remote.lists)) lists = remote.lists;
-          if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder;
-          if (Array.isArray(remote.showWatchlist)) showWatchlist = remote.showWatchlist;
+          if (Array.isArray(remote.movies)) {
+            movies = remote.movies.map(function(m) { return sanitizeEntry(m, 'movie'); }).filter(Boolean);
+          }
+          if (Array.isArray(remote.lists)) {
+            lists = remote.lists.map(sanitizeList).filter(Boolean);
+          }
+          if (Array.isArray(remote.favOrder)) {
+            favOrder = remote.favOrder.filter(function(id) { return typeof id === 'string'; }).slice(0, 5);
+          }
+          if (Array.isArray(remote.showWatchlist)) {
+            showWatchlist = remote.showWatchlist.map(function(item) { return sanitizeEntry(item, 'show'); }).filter(Boolean);
+          }
 
           if (remote.appearance && typeof remote.appearance === 'object') {
             if (remote.appearance.theme) {
@@ -2824,31 +3139,32 @@ var MP3_TRACKS = [
               try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) {}
             }
             if (remote.appearance.bgState && Array.isArray(remote.appearance.bgState.images)) {
+              var safeBgImages = remote.appearance.bgState.images
+                .filter(function(img) { return img && typeof img === 'object' && isSafeImageSrc(img.dataUrl); })
+                .slice(0, 3)
+                .map(function(img, i) {
+                  return {
+                    id: typeof img.id === 'string' && img.id ? img.id : ('bg-' + i),
+                    name: typeof img.name === 'string' ? img.name.slice(0, 120) : 'Background',
+                    dataUrl: img.dataUrl
+                  };
+                });
               bgState = {
-                images: remote.appearance.bgState.images.slice(0, 3),
-                activeId: remote.appearance.bgState.activeId || null,
-                useImage: Boolean(remote.appearance.bgState.useImage)
+                images: safeBgImages,
+                activeId: typeof remote.appearance.bgState.activeId === 'string' ? remote.appearance.bgState.activeId : (safeBgImages[0] ? safeBgImages[0].id : null),
+                useImage: Boolean(remote.appearance.bgState.useImage) && safeBgImages.length > 0
               };
-              try {
-                localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgState));
-              } catch (e) {
-                console.warn('Could not persist bgState to localStorage (quota exceeded):', e);
-              }
             }
             if (remote.appearance.panelMedia && typeof remote.appearance.panelMedia === 'object') {
               panelMedia = {
-                side1: remote.appearance.panelMedia.side1 || '',
-                side2: remote.appearance.panelMedia.side2 || '',
-                banner: remote.appearance.panelMedia.banner || ''
+                side1: isSafeImageSrc(remote.appearance.panelMedia.side1) ? remote.appearance.panelMedia.side1 : '',
+                side2: isSafeImageSrc(remote.appearance.panelMedia.side2) ? remote.appearance.panelMedia.side2 : '',
+                banner: isSafeImageSrc(remote.appearance.panelMedia.banner) ? remote.appearance.panelMedia.banner : ''
               };
-              try {
-                localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
-              } catch (e) {
-                console.warn('Could not persist panelMedia to localStorage (quota exceeded):', e);
-              }
             }
             if (remote.appearance.posterFrame) {
-              currentPosterFrame = String(remote.appearance.posterFrame);
+              var frameCandidate = String(remote.appearance.posterFrame);
+              currentPosterFrame = (frameCandidate === 'frame1.png' || frameCandidate === 'frame2.png') ? frameCandidate : 'none';
               try { localStorage.setItem(FRAME_STORAGE_KEY, currentPosterFrame); } catch (e) {}
             }
           }
@@ -2889,7 +3205,7 @@ var MP3_TRACKS = [
       function promptForSyncKey(isInitial) {
         var current = getSyncKey();
         var entered = window.prompt(
-          'Enter a private Cloud Sync Key to sync your archive across desktop and mobile (leave blank to skip):',
+          'Enter an archive namespace ID (not a secret password; configure Supabase Row Level Security for access control):',
           current
         );
         if (isInitial) {
@@ -2902,79 +3218,10 @@ var MP3_TRACKS = [
           else localStorage.removeItem(SYNC_KEY_STORAGE);
         } catch (e) {}
         updateCloudSyncStatusUi();
-        if (clean) pullCloudSnapshot(true);
+        if (clean) pullCloudSnapshot(false);
       }
 
-      function saveMovies(list) {
-        try {
-          localStorage.setItem(MOVIES_STORAGE_KEY, JSON.stringify(list));
-          scheduleCloudPush();
-        } catch (e) {
-          alert('Browser storage limit reached.');
-        }
-      }
-
-      function loadLists() {
-        try {
-          var raw = localStorage.getItem(LISTS_STORAGE_KEY);
-          var parsed = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(parsed)) return [];
-          return parsed.map(function(l) {
-            return {
-              id: l.id || 'list-' + Math.random().toString(36).slice(2, 7),
-              name: l.name || 'Untitled List',
-              coverSrc: l.coverSrc || '',
-              bannerSrc: l.bannerSrc || '',
-              items: Array.isArray(l.items) ? l.items : []
-            };
-          });
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveLists(list) {
-        try {
-          localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(list));
-          scheduleCloudPush();
-        } catch (e) {}
-      }
-
-      function loadShowWatchlist() {
-        try {
-          var raw = localStorage.getItem(SHOW_WATCHLIST_STORAGE_KEY);
-          var parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveShowWatchlist(items) {
-        try {
-          localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(items));
-          scheduleCloudPush();
-        } catch (e) {}
-      }
-
-      function loadFavOrder() {
-        try {
-          var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
-          var parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveFavOrder(orderIds) {
-        try {
-          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(orderIds.slice(0, 5)));
-          scheduleCloudPush();
-        } catch (e) {}
-      }
-
-      // ===== STATE =====
+      // ===== APPLICATION STATE =====
       var movies = loadMovies();
       var lists = loadLists();
       var showWatchlist = loadShowWatchlist();
@@ -2987,6 +3234,8 @@ var MP3_TRACKS = [
       var uploadedBannerDataUrl = '';
       var listCoverDataUrl = '';
       var listBannerDataUrl = '';
+      var listCoverCleared = false;
+      var listBannerCleared = false;
       var currentSortMode = 'watchDate';
       var watchedSearchQuery = '';
       var showsSortMode = 'watchDate';
@@ -2994,7 +3243,8 @@ var MP3_TRACKS = [
       var selectedCalendarYear = null;
       var likedCollapsed = false;
       var watchedCollapsed = false;
-      var THEME_STORAGE_KEY = 'mvc_theme_v1';
+      var currentViewName = 'home';
+      var previousViewBeforeBrowse = 'home';
       var currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 
       var LIGHT_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css';
@@ -3024,16 +3274,20 @@ var MP3_TRACKS = [
 
       applyTheme(currentTheme);
 
-      var currentPosterFrame = localStorage.getItem(FRAME_STORAGE_KEY) || 'none';
+      var savedFrameRaw = localStorage.getItem(FRAME_STORAGE_KEY) || 'none';
+      var currentPosterFrame = (savedFrameRaw === 'frame1.png' || savedFrameRaw === 'frame2.png') ? savedFrameRaw : 'none';
 
       var bgState = { images: [], activeId: null, useImage: false };
       try {
         var savedBg = JSON.parse(localStorage.getItem(BG_STORAGE_KEY) || 'null');
         if (savedBg && Array.isArray(savedBg.images)) {
+          var validBg = savedBg.images
+            .filter(function(item) { return item && typeof item === 'object' && isSafeImageSrc(item.dataUrl); })
+            .slice(0, 3);
           bgState = {
-            images: savedBg.images.slice(0, 3),
-            activeId: savedBg.activeId || null,
-            useImage: Boolean(savedBg.useImage)
+            images: validBg,
+            activeId: typeof savedBg.activeId === 'string' ? savedBg.activeId : (validBg[0] ? validBg[0].id : null),
+            useImage: Boolean(savedBg.useImage) && validBg.length > 0
           };
         }
       } catch (e) {}
@@ -3043,17 +3297,21 @@ var MP3_TRACKS = [
         var savedPanels = JSON.parse(localStorage.getItem(PANEL_MEDIA_STORAGE_KEY) || 'null');
         if (savedPanels && typeof savedPanels === 'object') {
           panelMedia = {
-            side1: savedPanels.side1 || '',
-            side2: savedPanels.side2 || '',
-            banner: savedPanels.banner || ''
+            side1: isSafeImageSrc(savedPanels.side1) ? savedPanels.side1 : '',
+            side2: isSafeImageSrc(savedPanels.side2) ? savedPanels.side2 : '',
+            banner: isSafeImageSrc(savedPanels.banner) ? savedPanels.banner : ''
           };
         }
       } catch (e) {}
 
       function compressDataUrl(dataUrl, maxWidth, maxHeight, quality) {
         return new Promise(function(resolve) {
-          if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-            resolve(dataUrl || '');
+          if (!dataUrl || typeof dataUrl !== 'string' || !isSafeImageSrc(dataUrl)) {
+            resolve('');
+            return;
+          }
+          if (!dataUrl.startsWith('data:image/')) {
+            resolve(dataUrl);
             return;
           }
           var img = new Image();
@@ -3084,7 +3342,7 @@ var MP3_TRACKS = [
             }
           };
           img.onerror = function() {
-            resolve(dataUrl);
+            resolve('');
           };
           img.src = dataUrl;
         });
@@ -3099,6 +3357,14 @@ var MP3_TRACKS = [
         }
       }
 
+      function renderMediaPlaceholder(container, message) {
+        container.innerHTML = '';
+        var ph = document.createElement('div');
+        ph.className = 'side-panel-placeholder';
+        ph.textContent = message;
+        container.appendChild(ph);
+      }
+
       function applyAppearance() {
         document.querySelectorAll('.frame-choice-btn').forEach(function(btn) {
           btn.classList.toggle('is-active', btn.getAttribute('data-frame-choice') === currentPosterFrame);
@@ -3110,9 +3376,9 @@ var MP3_TRACKS = [
         document.body.style.setProperty('--custom-bg-image', 'none');
 
         if (mainWindowEl) {
-          if (bgState.useImage && activeBg && activeBg.dataUrl) {
+          if (bgState.useImage && activeBg && isSafeImageSrc(activeBg.dataUrl)) {
             mainWindowEl.classList.add('has-main-bg');
-            mainWindowEl.style.setProperty('--custom-bg-image', 'url("' + activeBg.dataUrl + '")');
+            mainWindowEl.style.setProperty('--custom-bg-image', 'url("' + activeBg.dataUrl.replace(/"/g, '%22') + '")');
           } else {
             mainWindowEl.classList.remove('has-main-bg');
             mainWindowEl.style.setProperty('--custom-bg-image', 'none');
@@ -3121,9 +3387,17 @@ var MP3_TRACKS = [
 
         var bannerEl = document.getElementById('castle-banner');
         if (bannerEl) {
-          if (panelMedia.banner) {
-            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '"') + '")';
-            bannerEl.classList.add('has-banner-img');
+          if (panelMedia.banner && isSafeImageSrc(panelMedia.banner)) {
+            var bannerTestImg = new Image();
+            bannerTestImg.onload = function() {
+              bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '%22') + '")';
+              bannerEl.classList.add('has-banner-img');
+            };
+            bannerTestImg.onerror = function() {
+              bannerEl.style.backgroundImage = '';
+              bannerEl.classList.remove('has-banner-img');
+            };
+            bannerTestImg.src = panelMedia.banner;
           } else {
             bannerEl.style.backgroundImage = '';
             bannerEl.classList.remove('has-banner-img');
@@ -3132,24 +3406,40 @@ var MP3_TRACKS = [
 
         var side1El = document.getElementById('side-panel-1-media');
         if (side1El) {
-          if (panelMedia.side1) {
-            side1El.innerHTML = '<img class="side-panel-img" src="' + escapeHtml(panelMedia.side1) + '" alt="Side panel 1" />';
+          if (panelMedia.side1 && isSafeImageSrc(panelMedia.side1)) {
+            side1El.innerHTML = '';
+            var img1 = document.createElement('img');
+            img1.className = 'side-panel-img';
+            img1.src = panelMedia.side1;
+            img1.alt = 'Featured image for Side Panel 1';
+            img1.addEventListener('error', function() {
+              renderMediaPlaceholder(side1El, 'Could not load Side Panel 1 image.');
+            });
+            side1El.appendChild(img1);
           } else {
-            side1El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>';
+            renderMediaPlaceholder(side1El, 'Upload an image for Side Panel 1 under Appearance.');
           }
         }
 
         var side2El = document.getElementById('side-panel-2-media');
         if (side2El) {
-          if (panelMedia.side2) {
-            side2El.innerHTML = '<img class="side-panel-img" src="' + escapeHtml(panelMedia.side2) + '" alt="Side panel 2" />';
+          if (panelMedia.side2 && isSafeImageSrc(panelMedia.side2)) {
+            side2El.innerHTML = '';
+            var img2 = document.createElement('img');
+            img2.className = 'side-panel-img';
+            img2.src = panelMedia.side2;
+            img2.alt = 'Featured image for Side Panel 2';
+            img2.addEventListener('error', function() {
+              renderMediaPlaceholder(side2El, 'Could not load Side Panel 2 image.');
+            });
+            side2El.appendChild(img2);
           } else {
-            side2El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>';
+            renderMediaPlaceholder(side2El, 'Upload an image for Side Panel 2 under Appearance.');
           }
         }
       }
 
-      // ===== CENTER PANEL VIEW SWITCHING =====
+      // ===== MODULE 3: CENTER PANEL VIEW SWITCHING & NAV RESTORATION =====
       var centerHeading = document.getElementById('center-main-heading');
       var viewSections = {
         home: document.getElementById('home-view'),
@@ -3172,20 +3462,27 @@ var MP3_TRACKS = [
         home: 'Movies Archive',
         shows: 'Shows Archive',
         lists: 'Curated Lists',
-        calendar: 'Watch Calendar',
+        calendar: 'Films Watch Calendar',
         guide: 'Archive Guide',
         browse: 'Search Results'
       };
 
-      function switchView(viewName) {
+      function switchView(viewName, options) {
+        var opts = options || {};
+        if (viewName === 'browse' && currentViewName !== 'browse') {
+          previousViewBeforeBrowse = currentViewName || 'home';
+        }
+        currentViewName = viewName;
+
         Object.keys(viewSections).forEach(function(key) {
           var el = viewSections[key];
           if (el) el.classList.toggle('is-hidden', key !== viewName);
         });
 
+        var activeNavKey = viewName === 'browse' ? previousViewBeforeBrowse : viewName;
         Object.keys(navTabButtons).forEach(function(key) {
           var btn = navTabButtons[key];
-          if (btn) btn.classList.toggle('is-active', key === viewName);
+          if (btn) btn.classList.toggle('is-active', key === activeNavKey);
         });
 
         if (centerHeading && viewTitles[viewName]) {
@@ -3195,6 +3492,9 @@ var MP3_TRACKS = [
         if (viewName === 'calendar') renderCalendarView();
         if (viewName === 'lists') renderListsView();
         if (viewName === 'shows') renderShowsView();
+        if (opts.restoreNav && viewName !== 'browse') {
+          currentViewName = viewName;
+        }
       }
 
       var homeBrandBtn = document.getElementById('home-nav-btn');
@@ -3205,29 +3505,36 @@ var MP3_TRACKS = [
       if (navTabButtons.calendar) navTabButtons.calendar.addEventListener('click', function() { switchView('calendar'); });
       if (navTabButtons.guide) navTabButtons.guide.addEventListener('click', function() { switchView('guide'); });
 
-      // ===== DRAWERS (DATA & APPEARANCE) =====
+      // ===== DRAWERS (DATA & APPEARANCE & MOBILE SIDEBAR) =====
       var drawerBackdrop = document.getElementById('drawer-backdrop');
       var dataDrawer = document.getElementById('data-drawer');
       var appearanceDrawer = document.getElementById('appearance-drawer');
       var dataDrawerBtn = document.getElementById('data-drawer-btn');
       var appearanceDrawerBtn = document.getElementById('appearance-drawer-btn');
-
       var mobileSidebarDrawer = document.getElementById('mobile-sidebar-drawer');
       var mobileSidebarBtn = document.getElementById('mobile-sidebar-btn');
 
       function closeAllDrawers() {
+        var openDrawers = [];
+        [dataDrawer, appearanceDrawer, mobileSidebarDrawer].forEach(function(d) {
+          if (d && d.classList.contains('is-open')) {
+            openDrawers.push(d);
+            d.classList.remove('is-open');
+          }
+        });
         if (drawerBackdrop) drawerBackdrop.classList.remove('is-open');
-        if (dataDrawer) dataDrawer.classList.remove('is-open');
-        if (appearanceDrawer) appearanceDrawer.classList.remove('is-open');
-        if (mobileSidebarDrawer) mobileSidebarDrawer.classList.remove('is-open');
         if (dataDrawerBtn) dataDrawerBtn.setAttribute('aria-expanded', 'false');
         if (appearanceDrawerBtn) appearanceDrawerBtn.setAttribute('aria-expanded', 'false');
         if (mobileSidebarBtn) mobileSidebarBtn.setAttribute('aria-expanded', 'false');
+        openDrawers.forEach(function(d) { popFocusContainer(d); });
       }
 
       function openDrawer(drawerEl, triggerBtn) {
         closeAllDrawers();
-        if (drawerEl) drawerEl.classList.add('is-open');
+        if (drawerEl) {
+          drawerEl.classList.add('is-open');
+          pushFocusContainer(drawerEl, triggerBtn);
+        }
         if (drawerBackdrop) drawerBackdrop.classList.add('is-open');
         if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
       }
@@ -3269,7 +3576,6 @@ var MP3_TRACKS = [
           openDrawer(appearanceDrawer, appearanceDrawerBtn);
         });
       }
-
       if (document.getElementById('mobile-open-guide-btn')) {
         document.getElementById('mobile-open-guide-btn').addEventListener('click', function() {
           closeAllDrawers();
@@ -3277,7 +3583,6 @@ var MP3_TRACKS = [
         });
       }
 
-      var navLinksGroup = document.querySelector('.nav-links-group');
       var mobileBottomNav = document.getElementById('mobile-bottom-nav');
       var bottomTabIds = ['movies-nav-btn', 'shows-nav-btn', 'lists-nav-btn', 'calendar-nav-btn'];
       var bottomTabHomeSlots = bottomTabIds.map(function(id) {
@@ -3372,7 +3677,10 @@ var MP3_TRACKS = [
         if (!bgSlotsList) return;
         bgSlotsList.innerHTML = '';
         if (bgState.images.length === 0) {
-          bgSlotsList.innerHTML = '<div class="empty-note">No uploaded backgrounds (0/3).</div>';
+          var emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-note';
+          emptyDiv.textContent = 'No uploaded backgrounds (0/3).';
+          bgSlotsList.appendChild(emptyDiv);
           return;
         }
         bgState.images.forEach(function(item, idx) {
@@ -3382,6 +3690,7 @@ var MP3_TRACKS = [
 
           var selectBtn = document.createElement('button');
           selectBtn.type = 'button';
+          selectBtn.className = 'slot-select-btn';
           selectBtn.style.cssText = 'flex:1; background:none; border:none; color:inherit; font:inherit; text-align:left; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
           selectBtn.textContent = (idx + 1) + '. ' + (item.name || 'Background') + (isSelected ? ' [Active]' : '');
           selectBtn.addEventListener('click', function() {
@@ -3427,6 +3736,10 @@ var MP3_TRACKS = [
           reader.onload = async function() {
             var id = 'bg-' + Date.now();
             var compressed = await compressDataUrl(String(reader.result || ''), 1400, 900, 0.76);
+            if (!compressed) {
+              alert('Could not process this image.');
+              return;
+            }
             bgState.images.push({ id: id, name: file.name, dataUrl: compressed });
             bgState.activeId = id;
             bgState.useImage = true;
@@ -3460,7 +3773,12 @@ var MP3_TRACKS = [
               var rawDataUrl = String(reader.result || '');
               var maxW = key === 'banner' ? 1200 : 700;
               var maxH = key === 'banner' ? 450 : 900;
-              panelMedia[key] = await compressDataUrl(rawDataUrl, maxW, maxH, 0.78);
+              var compressed = await compressDataUrl(rawDataUrl, maxW, maxH, 0.78);
+              if (!compressed) {
+                alert('Could not process this image.');
+                return;
+              }
+              panelMedia[key] = compressed;
               savePanelMedia();
               applyAppearance();
             };
@@ -3483,7 +3801,8 @@ var MP3_TRACKS = [
 
       document.querySelectorAll('.frame-choice-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-          currentPosterFrame = btn.getAttribute('data-frame-choice') || 'none';
+          var choice = btn.getAttribute('data-frame-choice') || 'none';
+          currentPosterFrame = (choice === 'frame1.png' || choice === 'frame2.png') ? choice : 'none';
           localStorage.setItem(FRAME_STORAGE_KEY, currentPosterFrame);
           scheduleCloudPush();
           applyAppearance();
@@ -3515,7 +3834,7 @@ var MP3_TRACKS = [
           randomPickerSelect.appendChild(opt);
         });
 
-        if (prevVal && Array.from(randomPickerSelect.options).some(function(o) { return o.value === prevVal; })) {
+        if (prevVal && Array.prototype.some.call(randomPickerSelect.options, function(o) { return o.value === prevVal; })) {
           randomPickerSelect.value = prevVal;
         }
       }
@@ -3530,7 +3849,7 @@ var MP3_TRACKS = [
               return;
             }
             var chosenMovie = filmPool[Math.floor(Math.random() * filmPool.length)];
-            openReviewModal(chosenMovie);
+            openReviewModal(chosenMovie, null, randomPickerGoBtn);
             return;
           }
 
@@ -3548,7 +3867,7 @@ var MP3_TRACKS = [
           });
 
           if (matchedEntry) {
-            openReviewModal(matchedEntry, { listRef: targetList, listItemIndex: randIdx });
+            openReviewModal(matchedEntry, { listRef: targetList, listItemIndex: randIdx }, randomPickerGoBtn);
           } else {
             openBrowseDetail({
               type: pickedItem.type === 'show' ? 'show' : 'movie',
@@ -3560,12 +3879,12 @@ var MP3_TRACKS = [
               bannerUrl: pickedItem.bannerSrc || '',
               listRef: targetList,
               listItemIndex: randIdx
-            });
+            }, randomPickerGoBtn);
           }
         });
       }
 
-      // ===== WORKING MP3 PLAYER (PLAY/PAUSE, PREV, NEXT ONLY) =====
+      // ===== MODULE 4: MP3 PLAYER WITH KEYBOARD SEEK =====
       var audioEl = document.getElementById('mp3-audio-el');
       var mp3TitleEl = document.getElementById('mp3-title');
       var mp3ArtistEl = document.getElementById('mp3-artist');
@@ -3607,6 +3926,7 @@ var MP3_TRACKS = [
         if (mp3ProgressFill) mp3ProgressFill.style.width = '0%';
         if (mp3CurrentTimeEl) mp3CurrentTimeEl.textContent = '0:00';
         if (mp3DurationEl) mp3DurationEl.textContent = '0:00';
+        if (mp3ProgressBar) mp3ProgressBar.setAttribute('aria-valuenow', '0');
         if (autoPlay) {
           audioEl.play().catch(function() {});
         }
@@ -3663,7 +3983,9 @@ var MP3_TRACKS = [
             mp3DurationEl.textContent = formatSeconds(audioEl.duration);
           }
           if (mp3ProgressFill && audioEl.duration > 0) {
-            mp3ProgressFill.style.width = ((audioEl.currentTime / audioEl.duration) * 100).toFixed(1) + '%';
+            var pct = ((audioEl.currentTime / audioEl.duration) * 100);
+            mp3ProgressFill.style.width = pct.toFixed(1) + '%';
+            if (mp3ProgressBar) mp3ProgressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
           }
         });
         audioEl.addEventListener('ended', function() {
@@ -3671,12 +3993,34 @@ var MP3_TRACKS = [
         });
       }
 
+      function seekToFraction(ratio) {
+        if (!audioEl || !audioEl.duration || !isFinite(audioEl.duration)) return;
+        var clamped = Math.max(0, Math.min(1, ratio));
+        audioEl.currentTime = clamped * audioEl.duration;
+      }
+
       if (mp3ProgressBar && audioEl) {
         mp3ProgressBar.addEventListener('click', function(e) {
-          if (!audioEl.duration || !isFinite(audioEl.duration)) return;
           var rect = mp3ProgressBar.getBoundingClientRect();
-          var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          audioEl.currentTime = ratio * audioEl.duration;
+          if (!rect.width) return;
+          seekToFraction((e.clientX - rect.left) / rect.width);
+        });
+        mp3ProgressBar.addEventListener('keydown', function(e) {
+          if (!audioEl.duration || !isFinite(audioEl.duration)) return;
+          var currentFrac = audioEl.currentTime / audioEl.duration;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            seekToFraction(currentFrac + 0.05);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            seekToFraction(currentFrac - 0.05);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            seekToFraction(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            seekToFraction(1);
+          }
         });
       }
 
@@ -3691,30 +4035,36 @@ var MP3_TRACKS = [
       var confirmYesBtn = document.getElementById('confirm-yes-btn');
       var pendingConfirmAction = null;
 
-      function askConfirm(title, message, onYes) {
-        if (confirmTitle) confirmTitle.textContent = title;
-        if (confirmText) confirmText.textContent = message;
+      function askConfirm(title, message, onYes, triggerEl) {
+        setElText(confirmTitle, title);
+        setElText(confirmText, message);
         pendingConfirmAction = onYes;
-        if (confirmModal) confirmModal.classList.add('is-open');
+        if (confirmModal) {
+          confirmModal.classList.add('is-open');
+          pushFocusContainer(confirmModal, triggerEl);
+        }
       }
 
-      if (confirmCancelBtn && confirmModal) {
-        confirmCancelBtn.addEventListener('click', function() {
-          pendingConfirmAction = null;
+      function closeConfirmModal() {
+        pendingConfirmAction = null;
+        if (confirmModal) {
           confirmModal.classList.remove('is-open');
-        });
+          popFocusContainer(confirmModal);
+        }
       }
 
-      if (confirmYesBtn && confirmModal) {
+      if (confirmCancelBtn) confirmCancelBtn.addEventListener('click', closeConfirmModal);
+      if (confirmYesBtn) {
         confirmYesBtn.addEventListener('click', function() {
           var action = pendingConfirmAction;
-          pendingConfirmAction = null;
-          confirmModal.classList.remove('is-open');
+          closeConfirmModal();
           if (typeof action === 'function') action();
         });
       }
 
-      // ===== TRAKT SEARCH =====
+      // ===== TRAKT SEARCH WITH RACE PROTECTION =====
+      var traktAutocompleteToken = 0;
+
       async function fetchTraktSearch(query, mediaType) {
         if (!TRAKT_CLIENT_ID || !query.trim()) return [];
         var endpoint = mediaType === 'show' ? 'show' : 'movie';
@@ -3754,33 +4104,25 @@ var MP3_TRACKS = [
       var browseDetailModal = document.getElementById('browse-detail-modal');
       var activeBrowseCandidate = null;
 
-      function openBrowseDetail(item) {
+      function openBrowseDetail(item, triggerEl) {
         if (!browseDetailModal) return;
         activeBrowseCandidate = item;
 
-        var titleEl = document.getElementById('bd-title');
-        if (titleEl) titleEl.textContent = item.title;
-
+        setElText('bd-title', item.title);
         var badge = document.getElementById('bd-badge');
         if (badge) {
           badge.textContent = item.type === 'show' ? 'Show' : 'Movie';
           badge.className = 'media-badge';
         }
-
-        var metaEl = document.getElementById('bd-meta');
-        if (metaEl) metaEl.textContent = item.year ? 'Year: ' + item.year : '';
-
-        var directorEl = document.getElementById('bd-director');
-        if (directorEl) directorEl.textContent = item.director ? 'Director / Creator: ' + item.director : '';
-
-        var descEl = document.getElementById('bd-desc');
-        if (descEl) descEl.textContent = item.description || 'No description available.';
+        setElText('bd-meta', item.year ? 'Year: ' + item.year : '');
+        setElText('bd-director', item.director ? 'Director / Creator: ' + item.director : '');
+        setElText('bd-desc', item.description || 'No description available.');
 
         var bannerEl = document.getElementById('bd-banner');
         if (bannerEl) {
-          if (item.bannerUrl) {
+          if (item.bannerUrl && isSafeImageSrc(item.bannerUrl)) {
             bannerEl.src = item.bannerUrl;
-            bannerEl.alt = item.title + ' banner';
+            bannerEl.alt = (item.title || 'Item') + ' banner';
             bannerEl.style.display = 'block';
             bannerEl.onerror = function() { bannerEl.style.display = 'none'; };
           } else {
@@ -3792,15 +4134,15 @@ var MP3_TRACKS = [
         var posterEl = document.getElementById('bd-poster');
         if (posterEl) {
           posterEl.innerHTML = '';
-          if (item.posterUrl) {
+          if (item.posterUrl && isSafeImageSrc(item.posterUrl)) {
             var img = document.createElement('img');
             img.className = 'poster-img';
             img.src = item.posterUrl;
-            img.alt = item.title + ' poster';
-            img.onerror = function() {
+            img.alt = (item.title || 'Item') + ' poster';
+            img.addEventListener('error', function() {
               posterEl.innerHTML = '';
               posterEl.appendChild(createFallbackPoster(item));
-            };
+            });
             posterEl.appendChild(img);
           } else {
             posterEl.appendChild(createFallbackPoster(item));
@@ -3813,10 +4155,14 @@ var MP3_TRACKS = [
         }
 
         browseDetailModal.classList.add('is-open');
+        pushFocusContainer(browseDetailModal, triggerEl);
       }
 
       function closeBrowseDetail() {
-        if (browseDetailModal) browseDetailModal.classList.remove('is-open');
+        if (browseDetailModal) {
+          browseDetailModal.classList.remove('is-open');
+          popFocusContainer(browseDetailModal);
+        }
       }
 
       if (document.getElementById('bd-remove-list-btn')) {
@@ -3832,7 +4178,8 @@ var MP3_TRACKS = [
               closeBrowseDetail();
               renderListsView();
               refreshRandomPickerOptions();
-            }
+            },
+            document.getElementById('bd-remove-list-btn')
           );
         });
       }
@@ -3849,12 +4196,15 @@ var MP3_TRACKS = [
           if (!activeBrowseCandidate) return;
           var cand = activeBrowseCandidate;
           closeBrowseDetail();
-          openLogModal(null);
+          openLogModal(null, document.getElementById('open-log-btn'));
           if (document.getElementById('media-type-input')) document.getElementById('media-type-input').value = cand.type === 'show' ? 'show' : 'movie';
           if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = cand.title;
           if (document.getElementById('year-input') && cand.year) document.getElementById('year-input').value = cand.year;
           if (document.getElementById('poster-name-input') && cand.posterUrl) document.getElementById('poster-name-input').value = cand.posterUrl;
-          if (document.getElementById('banner-url-input') && cand.bannerUrl) document.getElementById('banner-url-input').value = cand.bannerUrl;
+          if (document.getElementById('banner-url-input') && cand.bannerUrl) {
+            document.getElementById('banner-url-input').value = cand.bannerUrl;
+            syncEntryBannerPreview(cand.bannerUrl);
+          }
           if (document.getElementById('description-input') && cand.description) document.getElementById('description-input').value = cand.description;
         });
       }
@@ -3869,7 +4219,7 @@ var MP3_TRACKS = [
               return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title);
             });
             if (!existsShow) {
-              showWatchlist.push({
+              var newShowWl = sanitizeEntry({
                 id: 'show-wl-' + Date.now(),
                 type: 'show',
                 title: cand.title,
@@ -3878,10 +4228,13 @@ var MP3_TRACKS = [
                 bannerSrc: cand.bannerUrl || '',
                 description: cand.description || '',
                 director: cand.director || ''
-              });
-              saveShowWatchlist(showWatchlist);
-              renderShowsView();
-              alert('Added "' + cand.title + '" to Shows Watchlist.');
+              }, 'show');
+              if (newShowWl) {
+                showWatchlist.push(newShowWl);
+                saveShowWatchlist(showWatchlist);
+                renderShowsView();
+                alert('Added "' + cand.title + '" to Shows Watchlist.');
+              }
             } else {
               alert('"' + cand.title + '" is already in your Shows Watchlist.');
             }
@@ -3895,7 +4248,7 @@ var MP3_TRACKS = [
           }
           var exists = watchlist.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
           if (!exists) {
-            watchlist.items.push({
+            var newItem = sanitizeListItem({
               title: cand.title,
               year: cand.year || '',
               type: 'movie',
@@ -3903,10 +4256,13 @@ var MP3_TRACKS = [
               bannerSrc: cand.bannerUrl || '',
               description: cand.description || ''
             });
-            saveLists(lists);
-            renderListsView();
-            refreshRandomPickerOptions();
-            alert('Added "' + cand.title + '" to Watchlist.');
+            if (newItem) {
+              watchlist.items.push(newItem);
+              saveLists(lists);
+              renderListsView();
+              refreshRandomPickerOptions();
+              alert('Added "' + cand.title + '" to Watchlist.');
+            }
           } else {
             alert('"' + cand.title + '" is already in your Watchlist.');
           }
@@ -3918,11 +4274,10 @@ var MP3_TRACKS = [
       var atlListOptions = document.getElementById('atl-list-options');
       var atlNewListInput = document.getElementById('atl-new-list-input');
 
-      function openAddToListPicker(cand) {
+      function openAddToListPicker(cand, triggerEl) {
         if (!addToListModal) return;
         activeBrowseCandidate = cand;
-        var subtitle = document.getElementById('atl-subtitle');
-        if (subtitle) subtitle.textContent = 'Select a list for "' + cand.title + '":';
+        setElText('atl-subtitle', 'Select a list for "' + cand.title + '":');
         if (atlNewListInput) atlNewListInput.value = '';
         if (atlListOptions) atlListOptions.innerHTML = '';
 
@@ -3937,27 +4292,44 @@ var MP3_TRACKS = [
           btn.type = 'button';
           btn.className = 'retro-btn' + (alreadyIn ? ' is-active' : '');
           btn.style.justifyContent = 'space-between';
-          btn.innerHTML = '<span>' + escapeHtml(lst.name) + '</span><span>' + (alreadyIn ? '✓ Added' : lst.items.length + ' item(s)') + '</span>';
+
+          var leftSpan = document.createElement('span');
+          leftSpan.textContent = lst.name;
+          var rightSpan = document.createElement('span');
+          rightSpan.textContent = alreadyIn ? '✓ Added' : (lst.items.length + ' item(s)');
+          btn.appendChild(leftSpan);
+          btn.appendChild(rightSpan);
+
           btn.addEventListener('click', function() {
             addCandidateToListNamed(cand, lst.name);
-            addToListModal.classList.remove('is-open');
+            closeAddToListModal();
             alert('Added "' + cand.title + '" to "' + lst.name + '".');
           });
           if (atlListOptions) atlListOptions.appendChild(btn);
         });
 
         addToListModal.classList.add('is-open');
+        pushFocusContainer(addToListModal, triggerEl);
+      }
+
+      function closeAddToListModal() {
+        if (addToListModal) {
+          addToListModal.classList.remove('is-open');
+          popFocusContainer(addToListModal);
+        }
       }
 
       function addCandidateToListNamed(cand, listName) {
-        var targetList = lists.find(function(l) { return l.name.toLowerCase() === listName.toLowerCase(); });
+        var cleanName = String(listName || '').trim().slice(0, 180);
+        if (!cleanName) return;
+        var targetList = lists.find(function(l) { return l.name.toLowerCase() === cleanName.toLowerCase(); });
         if (!targetList) {
-          targetList = { id: 'list-' + Date.now(), name: listName, coverSrc: '', bannerSrc: '', items: [] };
+          targetList = { id: 'list-' + Date.now(), name: cleanName, coverSrc: '', bannerSrc: '', items: [] };
           lists.unshift(targetList);
         }
         var exists = targetList.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
         if (!exists) {
-          targetList.items.push({
+          var newItem = sanitizeListItem({
             title: cand.title,
             year: cand.year || '',
             type: cand.type === 'show' ? 'show' : 'movie',
@@ -3965,6 +4337,7 @@ var MP3_TRACKS = [
             bannerSrc: cand.bannerUrl || '',
             description: cand.description || ''
           });
+          if (newItem) targetList.items.push(newItem);
         }
         saveLists(lists);
         renderListsView();
@@ -3973,15 +4346,15 @@ var MP3_TRACKS = [
 
       if (document.getElementById('bd-add-list-btn')) {
         document.getElementById('bd-add-list-btn').addEventListener('click', function() {
-          if (activeBrowseCandidate) openAddToListPicker(activeBrowseCandidate);
+          if (activeBrowseCandidate) openAddToListPicker(activeBrowseCandidate, document.getElementById('bd-add-list-btn'));
         });
       }
       if (document.getElementById('atl-close')) {
-        document.getElementById('atl-close').addEventListener('click', function() { addToListModal.classList.remove('is-open'); });
+        document.getElementById('atl-close').addEventListener('click', closeAddToListModal);
       }
       if (addToListModal) {
         addToListModal.addEventListener('click', function(e) {
-          if (e.target === addToListModal) addToListModal.classList.remove('is-open');
+          if (e.target === addToListModal) closeAddToListModal();
         });
       }
       if (document.getElementById('atl-create-add-btn')) {
@@ -3990,28 +4363,39 @@ var MP3_TRACKS = [
           var name = atlNewListInput ? atlNewListInput.value.trim() : '';
           if (!name) return;
           addCandidateToListNamed(activeBrowseCandidate, name);
-          addToListModal.classList.remove('is-open');
+          closeAddToListModal();
           alert('Added "' + activeBrowseCandidate.title + '" to "' + name + '".');
         });
       }
 
-      // ===== TOP BAR SEARCH =====
+      // ===== TOP BAR SEARCH WITH NAV RESTORATION =====
       var topBrowseSearch = document.getElementById('top-browse-search');
       var browseGrid = document.getElementById('browse-grid');
       var browseHeading = document.getElementById('browse-heading');
       var browseTimer = null;
       var browseRequestToken = 0;
 
+      function exitBrowseResults() {
+        var targetView = previousViewBeforeBrowse || 'home';
+        switchView(targetView);
+      }
+
       async function runTopBrowseSearch(query) {
         var q = query.trim();
         var requestToken = ++browseRequestToken;
         if (!q) {
-          switchView('home');
+          exitBrowseResults();
           return;
         }
         if (browseHeading) browseHeading.textContent = 'SHOWING MATCHES FOR "' + q + '"';
         switchView('browse');
-        if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Searching...</p>';
+        if (browseGrid) {
+          browseGrid.innerHTML = '';
+          var loadingP = document.createElement('p');
+          loadingP.className = 'empty-note';
+          loadingP.textContent = 'Searching...';
+          browseGrid.appendChild(loadingP);
+        }
 
         try {
           var movieMatches = await fetchTraktSearch(q, 'movie');
@@ -4021,7 +4405,10 @@ var MP3_TRACKS = [
           if (!browseGrid) return;
           browseGrid.innerHTML = '';
           if (combined.length === 0) {
-            browseGrid.innerHTML = '<p class="empty-note">No matches found.</p>';
+            var emptyP = document.createElement('p');
+            emptyP.className = 'empty-note';
+            emptyP.textContent = 'No matches found.';
+            browseGrid.appendChild(emptyP);
             return;
           }
           combined.forEach(function(item) {
@@ -4031,14 +4418,36 @@ var MP3_TRACKS = [
             card.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterUrl }));
             var body = document.createElement('div');
             body.className = 'card-body';
-            var badgeText = item.type === 'show' ? 'Show' : 'Movie';
-            body.innerHTML = '<div class="title-line"><div class="movie-title">' + escapeHtml(item.title) + '</div><span class="media-badge">' + badgeText + '</span></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
-            card.addEventListener('click', function() { openBrowseDetail(item); });
+
+            var titleLine = document.createElement('div');
+            titleLine.className = 'title-line';
+            var titleDiv = document.createElement('div');
+            titleDiv.className = 'movie-title';
+            titleDiv.textContent = item.title;
+            var badgeSpan = document.createElement('span');
+            badgeSpan.className = 'media-badge';
+            badgeSpan.textContent = item.type === 'show' ? 'Show' : 'Movie';
+            titleLine.appendChild(titleDiv);
+            titleLine.appendChild(badgeSpan);
+
+            var metaDiv = document.createElement('div');
+            metaDiv.className = 'movie-meta';
+            metaDiv.textContent = item.year ? String(item.year) : '';
+
+            body.appendChild(titleLine);
+            body.appendChild(metaDiv);
+            card.addEventListener('click', function() { openBrowseDetail(item, card); });
             card.appendChild(body);
             browseGrid.appendChild(card);
           });
         } catch (e) {
-          if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Could not load search results.</p>';
+          if (browseGrid) {
+            browseGrid.innerHTML = '';
+            var errP = document.createElement('p');
+            errP.className = 'empty-note';
+            errP.textContent = 'Could not load search results.';
+            browseGrid.appendChild(errP);
+          }
         }
       }
 
@@ -4051,7 +4460,7 @@ var MP3_TRACKS = [
       if (document.getElementById('browse-back-btn')) {
         document.getElementById('browse-back-btn').addEventListener('click', function() {
           if (topBrowseSearch) topBrowseSearch.value = '';
-          switchView('home');
+          exitBrowseResults();
         });
       }
 
@@ -4101,13 +4510,20 @@ var MP3_TRACKS = [
 
       function syncEntryBannerPreview(src) {
         if (!entryBannerPreviewWrap || !entryBannerPreview) return;
-        if (src) {
+        if (src && isSafeImageSrc(src)) {
           entryBannerPreview.src = src;
           entryBannerPreviewWrap.classList.add('is-visible');
         } else {
           entryBannerPreview.removeAttribute('src');
           entryBannerPreviewWrap.classList.remove('is-visible');
         }
+      }
+
+      if (entryBannerPreview) {
+        entryBannerPreview.addEventListener('error', function() {
+          entryBannerPreview.removeAttribute('src');
+          if (entryBannerPreviewWrap) entryBannerPreviewWrap.classList.remove('is-visible');
+        });
       }
 
       if (posterFileInput) {
@@ -4153,16 +4569,22 @@ var MP3_TRACKS = [
         });
       }
 
-      function openLogModal(entryToEdit) {
+      function openLogModal(entryToEdit, triggerEl) {
         if (!logModal) return;
         uploadedPosterDataUrl = '';
         uploadedBannerDataUrl = '';
+        traktAutocompleteToken++;
+        if (traktResultsBox) {
+          traktResultsBox.classList.remove('is-open');
+          traktResultsBox.innerHTML = '';
+        }
+        if (traktStatus) traktStatus.textContent = '';
         if (posterFileInput) posterFileInput.value = '';
         if (bannerFileInput) bannerFileInput.value = '';
 
         if (entryToEdit) {
           editingMovieId = entryToEdit.id;
-          if (logTitle) logTitle.textContent = 'Edit Entry';
+          setElText(logTitle, 'Edit Entry');
           if (mediaTypeInput) mediaTypeInput.value = entryToEdit.type === 'show' ? 'show' : 'movie';
           if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = entryToEdit.title || '';
           if (document.getElementById('year-input')) document.getElementById('year-input').value = entryToEdit.year || '';
@@ -4178,7 +4600,7 @@ var MP3_TRACKS = [
           formFavoriteState = Boolean(entryToEdit.favorite);
         } else {
           editingMovieId = null;
-          if (logTitle) logTitle.textContent = 'Log Entry';
+          setElText(logTitle, 'Log Entry');
           if (movieForm) movieForm.reset();
           if (document.getElementById('watch-date-input')) document.getElementById('watch-date-input').valueAsDate = new Date();
           syncEntryBannerPreview('');
@@ -4187,15 +4609,21 @@ var MP3_TRACKS = [
         }
         syncFormIconToggles();
         logModal.classList.add('is-open');
+        pushFocusContainer(logModal, triggerEl || document.getElementById('open-log-btn'));
       }
 
       function closeLogModal() {
         editingMovieId = null;
-        if (logModal) logModal.classList.remove('is-open');
+        if (logModal) {
+          logModal.classList.remove('is-open');
+          popFocusContainer(logModal);
+        }
       }
 
       if (document.getElementById('open-log-btn')) {
-        document.getElementById('open-log-btn').addEventListener('click', function() { openLogModal(null); });
+        document.getElementById('open-log-btn').addEventListener('click', function() {
+          openLogModal(null, document.getElementById('open-log-btn'));
+        });
       }
       if (document.getElementById('log-close')) document.getElementById('log-close').addEventListener('click', closeLogModal);
       if (document.getElementById('cancel-log-btn')) document.getElementById('cancel-log-btn').addEventListener('click', closeLogModal);
@@ -4208,19 +4636,22 @@ var MP3_TRACKS = [
       if (traktSearchInput) {
         traktSearchInput.addEventListener('input', function() {
           clearTimeout(traktDebounceTimer);
-          traktDebounceTimer = setTimeout(async function() {
-            var clean = traktSearchInput.value.trim();
-            if (!clean) {
-              if (traktResultsBox) {
-                traktResultsBox.classList.remove('is-open');
-                traktResultsBox.innerHTML = '';
-              }
-              if (traktStatus) traktStatus.textContent = '';
-              return;
+          var clean = traktSearchInput.value.trim();
+          var reqToken = ++traktAutocompleteToken;
+          if (!clean) {
+            if (traktResultsBox) {
+              traktResultsBox.classList.remove('is-open');
+              traktResultsBox.innerHTML = '';
             }
+            if (traktStatus) traktStatus.textContent = '';
+            return;
+          }
+          traktDebounceTimer = setTimeout(async function() {
+            if (reqToken !== traktAutocompleteToken) return;
             if (traktStatus) traktStatus.textContent = 'Searching...';
             var mediaType = mediaTypeInput ? mediaTypeInput.value : 'movie';
             var items = (await fetchTraktSearch(clean, mediaType)).slice(0, 6);
+            if (reqToken !== traktAutocompleteToken) return;
             if (!traktResultsBox) return;
             traktResultsBox.innerHTML = '';
             if (items.length === 0) {
@@ -4233,21 +4664,35 @@ var MP3_TRACKS = [
               var btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'trakt-result-btn';
-              if (item.posterUrl) {
+              if (item.posterUrl && isSafeImageSrc(item.posterUrl)) {
                 var img = document.createElement('img');
                 img.src = item.posterUrl;
                 img.alt = '';
                 img.className = 'trakt-thumb';
+                img.addEventListener('error', function() { img.style.display = 'none'; });
                 btn.appendChild(img);
               }
               var info = document.createElement('div');
-              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              var strongEl = document.createElement('strong');
+              strongEl.textContent = item.title;
+              var titleLineDiv = document.createElement('div');
+              titleLineDiv.appendChild(strongEl);
+              var yearDiv = document.createElement('div');
+              yearDiv.className = 'movie-meta';
+              yearDiv.textContent = item.year ? String(item.year) : '';
+              info.appendChild(titleLineDiv);
+              info.appendChild(yearDiv);
               btn.appendChild(info);
+
               btn.addEventListener('click', function() {
+                if (reqToken !== traktAutocompleteToken) return;
                 if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = item.title;
                 if (document.getElementById('year-input') && item.year) document.getElementById('year-input').value = item.year;
                 if (document.getElementById('poster-name-input') && item.posterUrl) document.getElementById('poster-name-input').value = item.posterUrl;
-                if (document.getElementById('banner-url-input') && item.bannerUrl) document.getElementById('banner-url-input').value = item.bannerUrl;
+                if (document.getElementById('banner-url-input') && item.bannerUrl) {
+                  document.getElementById('banner-url-input').value = item.bannerUrl;
+                  syncEntryBannerPreview(item.bannerUrl);
+                }
                 if (document.getElementById('description-input') && item.description) document.getElementById('description-input').value = item.description;
                 traktResultsBox.classList.remove('is-open');
                 if (traktStatus) traktStatus.textContent = 'Filled';
@@ -4279,40 +4724,40 @@ var MP3_TRACKS = [
               closeReviewModal();
               renderListsView();
               refreshRandomPickerOptions();
-            }
+            },
+            removeFromListModalBtn
           );
         });
       }
 
-      function openReviewModal(movie, listContext) {
+      function openReviewModal(movie, listContext, triggerEl) {
         if (!reviewModal) return;
         activeMovieId = movie.id;
         activeReviewListContext = listContext || null;
         if (removeFromListModalBtn) {
           removeFromListModalBtn.style.display = (listContext && listContext.listRef) ? 'inline-flex' : 'none';
         }
-        if (document.getElementById('modal-title')) document.getElementById('modal-title').textContent = movie.title;
-        if (document.getElementById('modal-sub')) {
-          var metaParts = [];
-          if (movie.year) metaParts.push(movie.year);
-          if (movie.director) metaParts.push(movie.director);
-          if (movie.watchedDate) metaParts.push('Watched ' + movie.watchedDate);
-          document.getElementById('modal-sub').textContent = metaParts.join(' · ');
-        }
-        if (document.getElementById('modal-rating')) {
-          var ratingNum = Number(movie.rating) || 0;
-          document.getElementById('modal-rating').textContent = ratingNum > 0 ? formatStars(ratingNum) + ' (' + ratingNum + ' / 5)' : '';
-        }
-        if (document.getElementById('modal-liked-badge')) document.getElementById('modal-liked-badge').textContent = movie.liked ? '♥' : '';
-        if (document.getElementById('modal-synopsis')) document.getElementById('modal-synopsis').textContent = movie.description || '';
-        if (document.getElementById('modal-review')) document.getElementById('modal-review').textContent = movie.review || 'No written thoughts yet.';
+        setElText('modal-title', movie.title);
+
+        var metaParts = [];
+        if (movie.year) metaParts.push(movie.year);
+        if (movie.director) metaParts.push(movie.director);
+        if (movie.watchedDate) metaParts.push('Watched ' + movie.watchedDate);
+        setElText('modal-sub', metaParts.join(' · '));
+
+        var ratingNum = Number(movie.rating) || 0;
+        setElText('modal-rating', ratingNum > 0 ? formatStars(ratingNum) + ' (' + ratingNum + ' / 5)' : '');
+        setElText('modal-liked-badge', movie.liked ? '♥' : '');
+        setElText('modal-synopsis', movie.description || '');
+        setElText('modal-review', movie.review || 'No written thoughts yet.');
 
         var bannerImg = document.getElementById('modal-banner-img');
         if (bannerImg) {
-          if (movie.bannerSrc) {
+          if (movie.bannerSrc && isSafeImageSrc(movie.bannerSrc)) {
             bannerImg.src = movie.bannerSrc;
-            bannerImg.alt = movie.title + ' banner';
+            bannerImg.alt = (movie.title || 'Entry') + ' banner';
             bannerImg.style.display = 'block';
+            bannerImg.onerror = function() { bannerImg.style.display = 'none'; };
           } else {
             bannerImg.removeAttribute('src');
             bannerImg.style.display = 'none';
@@ -4322,16 +4767,16 @@ var MP3_TRACKS = [
         var posterBox = document.getElementById('modal-poster');
         if (posterBox) {
           posterBox.innerHTML = '';
-          var src = movie.posterSrc || movie.fileName || '';
-          if (src) {
+          var src = movie.posterSrc || (isSafeImageSrc(movie.fileName) ? movie.fileName : '');
+          if (src && isSafeImageSrc(src)) {
             var img = document.createElement('img');
             img.className = 'poster-img';
             img.src = src;
-            img.alt = movie.title + ' poster';
-            img.onerror = function() {
+            img.alt = (movie.title || 'Entry') + ' poster';
+            img.addEventListener('error', function() {
               posterBox.innerHTML = '';
               posterBox.appendChild(createFallbackPoster(movie));
-            };
+            });
             posterBox.appendChild(img);
           } else {
             posterBox.appendChild(createFallbackPoster(movie));
@@ -4339,10 +4784,14 @@ var MP3_TRACKS = [
         }
 
         reviewModal.classList.add('is-open');
+        pushFocusContainer(reviewModal, triggerEl);
       }
 
       function closeReviewModal() {
-        if (reviewModal) reviewModal.classList.remove('is-open');
+        if (reviewModal) {
+          reviewModal.classList.remove('is-open');
+          popFocusContainer(reviewModal);
+        }
       }
 
       if (document.getElementById('review-close')) {
@@ -4365,7 +4814,7 @@ var MP3_TRACKS = [
           var target = movies.find(function(m) { return m.id === activeMovieId; });
           if (!target) return;
           closeReviewModal();
-          openLogModal(target);
+          openLogModal(target, document.getElementById('edit-movie-btn'));
         });
       }
       if (document.getElementById('delete-movie-btn')) {
@@ -4380,11 +4829,11 @@ var MP3_TRACKS = [
             activeMovieId = null;
             closeReviewModal();
             renderAll();
-          });
+          }, document.getElementById('delete-movie-btn'));
         });
       }
 
-      // ===== FORM SUBMIT =====
+      // ===== FORM SUBMIT (PRESERVING PREVIOUS POSTER & FILE NAME ON EDIT) =====
       if (movieForm) {
         movieForm.addEventListener('submit', function(e) {
           e.preventDefault();
@@ -4408,7 +4857,9 @@ var MP3_TRACKS = [
             var idx = movies.findIndex(function(m) { return m.id === editingMovieId; });
             if (idx !== -1) {
               var existing = movies[idx];
-              movies[idx] = {
+              var preservedPoster = finalPoster || existing.posterSrc || '';
+              var preservedFileName = posterVal || (uploadedPosterDataUrl ? '' : (existing.fileName || ''));
+              movies[idx] = sanitizeEntry({
                 ...existing,
                 type: typeVal,
                 title: title,
@@ -4416,17 +4867,17 @@ var MP3_TRACKS = [
                 director: directorVal,
                 watchedDate: dateVal,
                 rating: ratingVal,
-                posterSrc: finalPoster || existing.posterSrc,
-                fileName: posterVal,
+                posterSrc: preservedPoster,
+                fileName: preservedFileName,
                 bannerSrc: finalBanner,
                 description: descVal,
                 liked: formLikedState,
                 favorite: formFavoriteState,
                 review: reviewVal
-              };
+              }, typeVal) || existing;
             }
           } else {
-            movies.unshift({
+            var created = sanitizeEntry({
               id: typeVal + '-' + Date.now(),
               type: typeVal,
               title: title,
@@ -4441,7 +4892,8 @@ var MP3_TRACKS = [
               liked: formLikedState,
               favorite: formFavoriteState,
               review: reviewVal
-            });
+            }, typeVal);
+            if (created) movies.unshift(created);
           }
 
           saveMovies(movies);
@@ -4450,7 +4902,7 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== DATA DRAWER ACTIONS (POSTERS, CSV, JSON, DELETE ALL) =====
+      // ===== MODULE 5: DATA DRAWER ACTIONS, CSV PARSER & DEFERRED EXPORT URL REVOCATION =====
       var loadMissingPostersBtn = document.getElementById('load-missing-posters-btn');
       if (loadMissingPostersBtn) {
         loadMissingPostersBtn.addEventListener('click', async function() {
@@ -4479,9 +4931,9 @@ var MP3_TRACKS = [
               var match = results.find(function(r) {
                 return r.title.toLowerCase() === entry.title.toLowerCase() && (!entry.year || String(r.year) === String(entry.year));
               }) || results[0];
-              if (match && match.posterUrl) {
+              if (match && match.posterUrl && isSafeImageSrc(match.posterUrl)) {
                 entry.posterSrc = match.posterUrl;
-                if (!entry.bannerSrc && match.bannerUrl) entry.bannerSrc = match.bannerUrl;
+                if (!entry.bannerSrc && match.bannerUrl && isSafeImageSrc(match.bannerUrl)) entry.bannerSrc = match.bannerUrl;
                 if (!entry.description && match.description) entry.description = match.description;
                 loaded++;
               }
@@ -4495,7 +4947,7 @@ var MP3_TRACKS = [
               return normalizeTitleKey(m.title) === normalizeTitleKey(it.title) && (m.posterSrc || m.fileName);
             });
             if (existingMovie) {
-              it.posterSrc = existingMovie.posterSrc || existingMovie.fileName;
+              it.posterSrc = existingMovie.posterSrc || (isSafeImageSrc(existingMovie.fileName) ? existingMovie.fileName : '');
               if (!it.bannerSrc && existingMovie.bannerSrc) it.bannerSrc = existingMovie.bannerSrc;
               if (!it.description && existingMovie.description) it.description = existingMovie.description;
               loaded++;
@@ -4506,9 +4958,9 @@ var MP3_TRACKS = [
               var listMatch = listResults.find(function(r) {
                 return r.title.toLowerCase() === it.title.toLowerCase() && (!it.year || String(r.year) === String(it.year));
               }) || listResults[0];
-              if (listMatch && listMatch.posterUrl) {
+              if (listMatch && listMatch.posterUrl && isSafeImageSrc(listMatch.posterUrl)) {
                 it.posterSrc = listMatch.posterUrl;
-                if (!it.bannerSrc && listMatch.bannerUrl) it.bannerSrc = listMatch.bannerUrl;
+                if (!it.bannerSrc && listMatch.bannerUrl && isSafeImageSrc(listMatch.bannerUrl)) it.bannerSrc = listMatch.bannerUrl;
                 if (!it.description && listMatch.description) it.description = listMatch.description;
                 if (ref.matchedMovie && !ref.matchedMovie.posterSrc) ref.matchedMovie.posterSrc = listMatch.posterUrl;
                 loaded++;
@@ -4529,19 +4981,27 @@ var MP3_TRACKS = [
       var importFile = document.getElementById('import-file');
       var activeCsvImportMode = 'auto';
 
-      function openImportHistoryModal() {
+      function openImportHistoryModal(triggerEl) {
         if (!importHistoryModal) return;
         importHistoryModal.classList.add('is-open');
         if (document.getElementById('ih-tab-import')) document.getElementById('ih-tab-import').classList.add('is-active');
         if (document.getElementById('ih-tab-storage')) document.getElementById('ih-tab-storage').classList.remove('is-active');
         if (document.getElementById('ih-pane-import')) document.getElementById('ih-pane-import').classList.add('is-active');
         if (document.getElementById('ih-pane-storage')) document.getElementById('ih-pane-storage').classList.remove('is-active');
+        pushFocusContainer(importHistoryModal, triggerEl);
+      }
+
+      function closeImportHistoryModal() {
+        if (importHistoryModal) {
+          importHistoryModal.classList.remove('is-open');
+          popFocusContainer(importHistoryModal);
+        }
       }
 
       if (document.getElementById('open-csv-import-btn')) {
         document.getElementById('open-csv-import-btn').addEventListener('click', function() {
           closeAllDrawers();
-          openImportHistoryModal();
+          openImportHistoryModal(document.getElementById('open-csv-import-btn'));
         });
       }
       if (document.getElementById('open-json-import-btn')) {
@@ -4551,14 +5011,14 @@ var MP3_TRACKS = [
         });
       }
       if (document.getElementById('ih-close')) {
-        document.getElementById('ih-close').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+        document.getElementById('ih-close').addEventListener('click', closeImportHistoryModal);
       }
       if (document.getElementById('ih-cancel-btn')) {
-        document.getElementById('ih-cancel-btn').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+        document.getElementById('ih-cancel-btn').addEventListener('click', closeImportHistoryModal);
       }
       if (importHistoryModal) {
         importHistoryModal.addEventListener('click', function(e) {
-          if (e.target === importHistoryModal) importHistoryModal.classList.remove('is-open');
+          if (e.target === importHistoryModal) closeImportHistoryModal();
         });
       }
 
@@ -4609,7 +5069,17 @@ var MP3_TRACKS = [
         groups.forEach(function(g) {
           var row = document.createElement('div');
           row.className = 'ls-row';
-          row.innerHTML = '<div><div class="ls-row-title">' + escapeHtml(g.label) + '</div><div class="ls-row-sub">' + escapeHtml(g.status) + '</div></div>';
+
+          var leftBox = document.createElement('div');
+          var titleDiv = document.createElement('div');
+          titleDiv.className = 'ls-row-title';
+          titleDiv.textContent = g.label;
+          var subDiv = document.createElement('div');
+          subDiv.className = 'ls-row-sub';
+          subDiv.textContent = g.status;
+          leftBox.appendChild(titleDiv);
+          leftBox.appendChild(subDiv);
+
           var delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'retro-btn retro-btn-danger';
@@ -4630,41 +5100,110 @@ var MP3_TRACKS = [
             renderAll();
             renderLocalStorageManager();
           });
+          row.appendChild(leftBox);
           row.appendChild(delBtn);
           rowsEl.appendChild(row);
         });
       }
 
+      // Robust CSV parser handling quoted commas, escaped quotes, CRLF/LF, trailing delimiters, trailing blank lines, and malformed unclosed quotes
       function parseCsvRows(text) {
-  var rows = [], row = [], field = '', inQuotes = false;
-  for (var i = 0; i < text.length; i++) {
-    var ch = text[i], next = text[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') { field += '"'; i++; }
-      else if (ch === '"') { inQuotes = false; }
-      else { field += ch; }
-    } else if (ch === '"') {
-      inQuotes = true;
-   } else if (ch === '\r' && next === '\n') {
-  row.push(field); rows.push(row); row = []; field = ''; i++;
-} else if (ch === '\r' || ch === '\n') {
-      row.push(field); rows.push(row); row = []; field = '';
-    } else if (ch === ',') {
-      row.push(field); field = '';
-    } else {
-      field += ch;
-    }
-  }
-  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-  return rows;
-}
+        var rows = [];
+        var row = [];
+        var field = '';
+        var inQuotes = false;
+        var hasContentInRow = false;
+
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          var next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"') {
+              if (next === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"' && field.length === 0) {
+              inQuotes = true;
+              hasContentInRow = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+              hasContentInRow = true;
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field);
+              if (hasContentInRow || row.some(function(cell) { return cell.length > 0; })) {
+                rows.push(row);
+              }
+              row = [];
+              field = '';
+              hasContentInRow = false;
+              i++;
+            } else if (ch === '\r' || ch === '\n') {
+              row.push(field);
+              if (hasContentInRow || row.some(function(cell) { return cell.length > 0; })) {
+                rows.push(row);
+              }
+              row = [];
+              field = '';
+              hasContentInRow = false;
+            } else {
+              field += ch;
+              if (ch.trim().length > 0) hasContentInRow = true;
+            }
+          }
+        }
+
+        if (inQuotes) {
+          throw new Error('Malformed CSV: unclosed quoted field.');
+        }
+
+        if (hasContentInRow || field.length > 0 || row.length > 0) {
+          row.push(field);
+          if (row.some(function(cell) { return cell.length > 0; })) {
+            rows.push(row);
+          }
+        }
+
+        return rows;
+      }
+
+      function findHeaderRowIndex(rows) {
+        for (var i = 0; i < rows.length; i++) {
+          var lower = rows[i].map(function(c) { return c.trim().toLowerCase(); });
+          var hasNameOrTitle = lower.indexOf('name') !== -1 || lower.indexOf('title') !== -1;
+          var hasFilmColumns =
+            lower.indexOf('year') !== -1 ||
+            lower.indexOf('rating') !== -1 ||
+            lower.indexOf('watched date') !== -1 ||
+            lower.indexOf('directors') !== -1 ||
+            lower.indexOf('position') !== -1 ||
+            lower.indexOf('url') !== -1 ||
+            lower.indexOf('date') !== -1;
+          if (hasNameOrTitle && hasFilmColumns) return i;
+        }
+        return -1;
+      }
 
       async function processLetterboxdCsv(csvText, fileName, explicitMode) {
-        var cleanText = csvText.replace(/^﻿/, '');
-        var rows = parseCsvRows(cleanText);
+        var cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+        var rows;
+        try {
+          rows = parseCsvRows(cleanText);
+        } catch (parseErr) {
+          alert(parseErr.message || 'Could not parse CSV file.');
+          return;
+        }
         var headerRowIdx = findHeaderRowIndex(rows);
         if (headerRowIdx === -1) {
-          alert('Could not find a "Name" or "Title" column in this CSV.');
+          alert('Could not find a valid header row with "Name" or "Title" in this CSV.');
           return;
         }
         var headers = rows[headerRowIdx].map(function(h) { return h.trim().toLowerCase(); });
@@ -4702,7 +5241,7 @@ var MP3_TRACKS = [
             var alreadyInList = targetList.items.some(function(item) { return normalizeTitleKey(item.title) === normalizeTitleKey(listTitle); });
             if (!alreadyInList) {
               var matchedForList = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(listTitle); });
-              targetList.items.push({
+              var sanitizedListItem = sanitizeListItem({
                 title: listTitle,
                 year: listYear,
                 type: 'movie',
@@ -4710,7 +5249,10 @@ var MP3_TRACKS = [
                 bannerSrc: matchedForList ? (matchedForList.bannerSrc || '') : '',
                 description: matchedForList ? (matchedForList.description || '') : ''
               });
-              addedCount++;
+              if (sanitizedListItem) {
+                targetList.items.push(sanitizedListItem);
+                addedCount++;
+              }
             }
           }
           saveLists(lists);
@@ -4742,7 +5284,7 @@ var MP3_TRACKS = [
             if (!existing.review && review) existing.review = review;
             updatedExistingCount++;
           } else {
-            newEntries.push({
+            var createdEntry = sanitizeEntry({
               id: 'lb-' + Date.now() + '-' + r,
               type: 'movie',
               title: title,
@@ -4757,11 +5299,12 @@ var MP3_TRACKS = [
               favorite: false,
               liked: isLikeImport,
               review: review
-            });
+            }, 'movie');
+            if (createdEntry) newEntries.push(createdEntry);
           }
         }
 
-        if (newEntries.length > 0) {
+        if (newEntries.length > 0 || updatedExistingCount > 0) {
           movies = newEntries.concat(movies);
           saveMovies(movies);
           renderAll();
@@ -4790,28 +5333,27 @@ var MP3_TRACKS = [
           reader.onload = function() {
             try {
               var parsed = JSON.parse(String(reader.result || ''));
-              if (Array.isArray(parsed)) {
-                movies = parsed;
-              } else if (parsed && Array.isArray(parsed.movies)) {
-                movies = parsed.movies;
-                if (Array.isArray(parsed.lists)) lists = parsed.lists;
-                if (Array.isArray(parsed.favOrder)) {
-                  favOrder = parsed.favOrder;
-                  saveFavOrder(favOrder);
-                }
-                if (Array.isArray(parsed.showWatchlist)) {
-                  showWatchlist = parsed.showWatchlist;
-                  saveShowWatchlist(showWatchlist);
-                }
-              } else {
-                throw new Error('Unsupported format');
+              var validated = validateImportedPayload(parsed);
+              if (validated.movies !== null) {
+                movies = validated.movies;
+                saveMovies(movies);
               }
-              saveMovies(movies);
-              saveLists(lists);
+              if (validated.lists !== null) {
+                lists = validated.lists;
+                saveLists(lists);
+              }
+              if (validated.favOrder !== null) {
+                favOrder = validated.favOrder;
+                saveFavOrder(favOrder);
+              }
+              if (validated.showWatchlist !== null) {
+                showWatchlist = validated.showWatchlist;
+                saveShowWatchlist(showWatchlist);
+              }
               renderAll();
-              alert('Backup imported successfully!');
+              alert('Backup validated and imported successfully!');
             } catch (err) {
-              alert('Could not read backup JSON.');
+              alert('Could not import backup JSON: ' + (err && err.message ? err.message : 'Invalid data format.'));
             }
           };
           reader.readAsText(file);
@@ -4832,8 +5374,12 @@ var MP3_TRACKS = [
           var a = document.createElement('a');
           a.href = url;
           a.download = 'my-velvet-cinema-backup.json';
+          document.body.appendChild(a);
           a.click();
-          URL.revokeObjectURL(url);
+          a.remove();
+          window.setTimeout(function() {
+            URL.revokeObjectURL(url);
+          }, 1500);
           closeAllDrawers();
         });
       }
@@ -4847,15 +5393,22 @@ var MP3_TRACKS = [
             saveFavOrder(favOrder);
             saveMovies(movies);
             renderAll();
-          });
+          }, dataDrawerBtn);
         });
       }
 
-      // ===== RENDER FUNCTIONS =====
+      // ===== MODULE 6: RENDERING (PURE RENDERING WITHOUT SIDE-EFFECT MUTATIONS) =====
       function createFallbackPoster(item) {
         var div = document.createElement('div');
         div.className = 'poster-fallback';
-        div.innerHTML = '<span class="fallback-title">' + escapeHtml(item.title) + '</span><span class="fallback-meta">' + escapeHtml(item.year || '') + '</span>';
+        var titleSpan = document.createElement('span');
+        titleSpan.className = 'fallback-title';
+        titleSpan.textContent = item.title || '';
+        var metaSpan = document.createElement('span');
+        metaSpan.className = 'fallback-meta';
+        metaSpan.textContent = item.year ? String(item.year) : '';
+        div.appendChild(titleSpan);
+        div.appendChild(metaSpan);
         return div;
       }
 
@@ -4872,12 +5425,13 @@ var MP3_TRACKS = [
       function createPosterFrame(item) {
         var frame = document.createElement('div');
         frame.className = 'poster-frame';
-        var src = item.posterSrc || item.fileName || '';
+        var rawSrc = item.posterSrc || item.fileName || '';
+        var src = isSafeImageSrc(rawSrc) ? rawSrc : '';
         if (src) {
           var img = document.createElement('img');
           img.className = 'poster-img';
           img.src = src;
-          img.alt = item.title + ' poster';
+          img.alt = (item.title || 'Entry') + ' poster';
           img.loading = 'lazy';
           img.addEventListener('error', function() { img.replaceWith(createFallbackPoster(item)); });
           frame.appendChild(img);
@@ -4893,15 +5447,38 @@ var MP3_TRACKS = [
         btn.type = 'button';
         btn.className = 'movie-card';
         btn.appendChild(createPosterFrame(item));
+
         var body = document.createElement('div');
         body.className = 'card-body';
-        var starsText = formatStars(item.rating);
-        var heartHtml = item.liked ? '<span class="pink-heart">♥</span>' : '';
-        body.innerHTML =
-          '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
-          '<div class="movie-meta">' + escapeHtml(item.year || '') + (item.director ? ' · ' + escapeHtml(item.director) : '') + '</div>' +
-          '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>';
-        btn.addEventListener('click', function() { openReviewModal(item); });
+
+        var titleEl = document.createElement('div');
+        titleEl.className = 'movie-title';
+        titleEl.textContent = item.title || '';
+
+        var metaEl = document.createElement('div');
+        metaEl.className = 'movie-meta';
+        metaEl.textContent = (item.year ? String(item.year) : '') + (item.director ? ' · ' + item.director : '');
+
+        var ratingRow = document.createElement('div');
+        ratingRow.className = 'rating-row';
+
+        var starsSpan = document.createElement('span');
+        starsSpan.className = 'stars';
+        starsSpan.textContent = formatStars(item.rating);
+        ratingRow.appendChild(starsSpan);
+
+        if (item.liked) {
+          var heartSpan = document.createElement('span');
+          heartSpan.className = 'pink-heart';
+          heartSpan.textContent = '♥';
+          ratingRow.appendChild(heartSpan);
+        }
+
+        body.appendChild(titleEl);
+        body.appendChild(metaEl);
+        body.appendChild(ratingRow);
+
+        btn.addEventListener('click', function() { openReviewModal(item, null, btn); });
         btn.appendChild(body);
         return btn;
       }
@@ -4918,15 +5495,17 @@ var MP3_TRACKS = [
         return copy;
       }
 
-      function getOrderedTopFiveFavorites(onlyMovies) {
+      // Compute ordered Top 5 favorites without mutating storage during render
+      function computeOrderedTopFiveFavorites(onlyMovies) {
         var favs = onlyMovies.filter(function(m) { return Boolean(m.favorite); });
         var favIds = favs.map(function(m) { return m.id; });
         var validSavedOrder = favOrder.filter(function(id) { return favIds.indexOf(id) !== -1; });
         var remainingIds = favIds.filter(function(id) { return validSavedOrder.indexOf(id) === -1; });
         var mergedIds = validSavedOrder.concat(remainingIds).slice(0, 5);
-        favOrder = mergedIds;
-        saveFavOrder(favOrder);
-        return mergedIds.map(function(id) { return favs.find(function(m) { return m.id === id; }); }).filter(Boolean);
+        return {
+          items: mergedIds.map(function(id) { return favs.find(function(m) { return m.id === id; }); }).filter(Boolean),
+          orderIds: mergedIds
+        };
       }
 
       function renderWatchedMovies() {
@@ -4938,7 +5517,10 @@ var MP3_TRACKS = [
         var filtered = q ? onlyMovies.filter(function(m) { return (m.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyMovies;
         var sorted = sortEntries(filtered, currentSortMode);
         if (sorted.length === 0) {
-          watchedGrid.innerHTML = '<p class="empty-note">No matching watched films.</p>';
+          var p = document.createElement('p');
+          p.className = 'empty-note';
+          p.textContent = 'No matching watched films.';
+          watchedGrid.appendChild(p);
         } else {
           sorted.forEach(function(m) { watchedGrid.appendChild(buildCard(m)); });
         }
@@ -4955,14 +5537,22 @@ var MP3_TRACKS = [
         var onlyShows = movies.filter(function(m) { return m.type === 'show'; });
         var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 5);
         if (favShows.length === 0) {
-          if (favShowsGrid) favShowsGrid.innerHTML = '<p class="empty-note">No favorite shows yet.</p>';
+          if (favShowsGrid) {
+            var p1 = document.createElement('p');
+            p1.className = 'empty-note';
+            p1.textContent = 'No favorite shows yet.';
+            favShowsGrid.appendChild(p1);
+          }
         } else {
           favShows.forEach(function(s) { if (favShowsGrid) favShowsGrid.appendChild(buildCard(s)); });
         }
 
         if (watchlistShowsGrid) {
           if (showWatchlist.length === 0) {
-            watchlistShowsGrid.innerHTML = '<p class="empty-note">No shows in your watchlist yet.</p>';
+            var p2 = document.createElement('p');
+            p2.className = 'empty-note';
+            p2.textContent = 'No shows in your watchlist yet.';
+            watchlistShowsGrid.appendChild(p2);
           } else {
             showWatchlist.forEach(function(item, idx) {
               var wrapper = document.createElement('div');
@@ -4972,6 +5562,7 @@ var MP3_TRACKS = [
               removeBtn.type = 'button';
               removeBtn.className = 'list-tile-remove-btn';
               removeBtn.title = 'Remove from watchlist';
+              removeBtn.setAttribute('aria-label', 'Remove ' + (item.title || 'show') + ' from watchlist');
               removeBtn.innerHTML = '&times;';
               removeBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -4979,7 +5570,7 @@ var MP3_TRACKS = [
                   showWatchlist.splice(idx, 1);
                   saveShowWatchlist(showWatchlist);
                   renderShowsView();
-                });
+                }, removeBtn);
               });
 
               var cardBtn = document.createElement('button');
@@ -4988,9 +5579,18 @@ var MP3_TRACKS = [
               cardBtn.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterSrc }));
               var body = document.createElement('div');
               body.className = 'card-body';
-              body.innerHTML =
-                '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
-                '<div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+
+              var titleDiv = document.createElement('div');
+              titleDiv.className = 'movie-title';
+              titleDiv.textContent = item.title || '';
+
+              var metaDiv = document.createElement('div');
+              metaDiv.className = 'movie-meta';
+              metaDiv.textContent = item.year ? String(item.year) : '';
+
+              body.appendChild(titleDiv);
+              body.appendChild(metaDiv);
+
               cardBtn.addEventListener('click', function() {
                 openBrowseDetail({
                   type: 'show',
@@ -5000,7 +5600,7 @@ var MP3_TRACKS = [
                   description: item.description || '',
                   posterUrl: item.posterSrc || '',
                   bannerUrl: item.bannerSrc || ''
-                });
+                }, cardBtn);
               });
               cardBtn.appendChild(body);
               wrapper.appendChild(removeBtn);
@@ -5014,7 +5614,12 @@ var MP3_TRACKS = [
         var filteredShows = q ? onlyShows.filter(function(s) { return (s.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyShows;
         var sortedShows = sortEntries(filteredShows, showsSortMode);
         if (sortedShows.length === 0) {
-          if (watchedShowsGrid) watchedShowsGrid.innerHTML = '<p class="empty-note">No watched shows yet.</p>';
+          if (watchedShowsGrid) {
+            var p3 = document.createElement('p');
+            p3.className = 'empty-note';
+            p3.textContent = 'No watched shows yet.';
+            watchedShowsGrid.appendChild(p3);
+          }
         } else {
           sortedShows.forEach(function(s) { if (watchedShowsGrid) watchedShowsGrid.appendChild(buildCard(s)); });
         }
@@ -5032,21 +5637,24 @@ var MP3_TRACKS = [
           if (detailEl) detailEl.style.display = 'block';
           var heroBox = document.getElementById('list-detail-hero-box');
           if (heroBox) {
-            if (currentList.bannerSrc) {
-              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '"') + '")';
+            if (currentList.bannerSrc && isSafeImageSrc(currentList.bannerSrc)) {
+              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '%22') + '")';
               heroBox.classList.add('has-banner');
             } else {
               heroBox.style.backgroundImage = '';
               heroBox.classList.remove('has-banner');
             }
           }
-          if (document.getElementById('list-detail-title')) document.getElementById('list-detail-title').textContent = currentList.name;
-          if (document.getElementById('list-detail-count')) document.getElementById('list-detail-count').textContent = currentList.items.length + ' film(s)';
+          setElText('list-detail-title', currentList.name);
+          setElText('list-detail-count', currentList.items.length + ' film(s)');
           var detailGrid = document.getElementById('list-detail-grid');
           if (detailGrid) {
             detailGrid.innerHTML = '';
             if (currentList.items.length === 0) {
-              detailGrid.innerHTML = '<p class="empty-note">This list has no films yet.</p>';
+              var emptyListP = document.createElement('p');
+              emptyListP.className = 'empty-note';
+              emptyListP.textContent = 'This list has no films yet.';
+              detailGrid.appendChild(emptyListP);
             } else {
               var draggedListItemIndex = null;
               currentList.items.forEach(function(it, itemIdx) {
@@ -5109,6 +5717,7 @@ var MP3_TRACKS = [
                 removeBtn.type = 'button';
                 removeBtn.className = 'list-tile-remove-btn';
                 removeBtn.title = 'Remove from list';
+                removeBtn.setAttribute('aria-label', 'Remove ' + (it.title || 'film') + ' from list');
                 removeBtn.innerHTML = '&times;';
                 removeBtn.addEventListener('click', function(e) {
                   e.stopPropagation();
@@ -5117,25 +5726,48 @@ var MP3_TRACKS = [
                     saveLists(lists);
                     renderListsView();
                     refreshRandomPickerOptions();
-                  });
+                  }, removeBtn);
                 });
 
                 var cardBtn = document.createElement('button');
                 cardBtn.type = 'button';
                 cardBtn.className = 'movie-card';
                 cardBtn.appendChild(createPosterFrame({ title: it.title, year: resolvedYear, posterSrc: resolvedPoster }));
+
                 var body = document.createElement('div');
                 body.className = 'card-body';
+
+                var titleDiv = document.createElement('div');
+                titleDiv.className = 'movie-title';
+                titleDiv.textContent = it.title || '';
+
+                var metaDiv = document.createElement('div');
+                metaDiv.className = 'movie-meta';
+                metaDiv.textContent = resolvedYear ? String(resolvedYear) : '';
+
+                body.appendChild(titleDiv);
+                body.appendChild(metaDiv);
+
                 var starsText = matchedMovie ? formatStars(matchedMovie.rating) : '';
-                var heartHtml = (matchedMovie && matchedMovie.liked) ? '<span class="pink-heart">♥</span>' : '';
-                body.innerHTML =
-                  '<div class="movie-title">' + escapeHtml(it.title) + '</div>' +
-                  '<div class="movie-meta">' + escapeHtml(resolvedYear) + '</div>' +
-                  ((starsText || heartHtml) ? '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>' : '');
+                if (starsText || (matchedMovie && matchedMovie.liked)) {
+                  var rRow = document.createElement('div');
+                  rRow.className = 'rating-row';
+                  var stSpan = document.createElement('span');
+                  stSpan.className = 'stars';
+                  stSpan.textContent = starsText;
+                  rRow.appendChild(stSpan);
+                  if (matchedMovie && matchedMovie.liked) {
+                    var hSpan = document.createElement('span');
+                    hSpan.className = 'pink-heart';
+                    hSpan.textContent = '♥';
+                    rRow.appendChild(hSpan);
+                  }
+                  body.appendChild(rRow);
+                }
 
                 cardBtn.addEventListener('click', function() {
                   if (matchedMovie) {
-                    openReviewModal(matchedMovie, { listRef: currentList, listItemIndex: itemIdx });
+                    openReviewModal(matchedMovie, { listRef: currentList, listItemIndex: itemIdx }, cardBtn);
                   } else {
                     openBrowseDetail({
                       type: it.type === 'show' ? 'show' : 'movie',
@@ -5147,7 +5779,7 @@ var MP3_TRACKS = [
                       bannerUrl: resolvedBanner,
                       listRef: currentList,
                       listItemIndex: itemIdx
-                    });
+                    }, cardBtn);
                   }
                 });
 
@@ -5165,7 +5797,10 @@ var MP3_TRACKS = [
         if (detailEl) detailEl.style.display = 'none';
         grid.innerHTML = '';
         if (lists.length === 0) {
-          grid.innerHTML = '<p class="empty-note">No lists yet.</p>';
+          var noListsP = document.createElement('p');
+          noListsP.className = 'empty-note';
+          noListsP.textContent = 'No lists yet.';
+          grid.appendChild(noListsP);
           return;
         }
         lists.forEach(function(lst) {
@@ -5174,9 +5809,10 @@ var MP3_TRACKS = [
           var openBtn = document.createElement('button');
           openBtn.type = 'button';
           openBtn.className = 'list-card-open-btn';
+
           var art = document.createElement('div');
           art.className = 'list-cover-art';
-          if (lst.coverSrc) {
+          if (lst.coverSrc && isSafeImageSrc(lst.coverSrc)) {
             var img = document.createElement('img');
             img.src = lst.coverSrc;
             img.alt = lst.name + ' cover';
@@ -5184,11 +5820,23 @@ var MP3_TRACKS = [
             img.addEventListener('error', function() { img.remove(); });
             art.appendChild(img);
           } else {
-            art.innerHTML = '<span class="fallback-title">' + escapeHtml(lst.name) + '</span>';
+            var fbTitle = document.createElement('span');
+            fbTitle.className = 'fallback-title';
+            fbTitle.textContent = lst.name;
+            art.appendChild(fbTitle);
           }
+
           var footer = document.createElement('div');
           footer.className = 'list-card-footer';
-          footer.innerHTML = '<div class="list-box-title">' + escapeHtml(lst.name) + '</div><div class="movie-meta">' + lst.items.length + ' film(s)</div>';
+          var boxTitle = document.createElement('div');
+          boxTitle.className = 'list-box-title';
+          boxTitle.textContent = lst.name;
+          var countMeta = document.createElement('div');
+          countMeta.className = 'movie-meta';
+          countMeta.textContent = lst.items.length + ' film(s)';
+          footer.appendChild(boxTitle);
+          footer.appendChild(countMeta);
+
           openBtn.appendChild(art);
           openBtn.appendChild(footer);
           openBtn.addEventListener('click', function() {
@@ -5200,7 +5848,7 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== LIST EDITOR MODAL =====
+      // ===== LIST EDITOR MODAL (EXPLICIT CLEAR STATE PERSISTENCE) =====
       var listEditorModal = document.getElementById('list-editor-modal');
       var listEditorForm = document.getElementById('list-editor-form');
       var listNameInput = document.getElementById('le-name-input');
@@ -5210,29 +5858,47 @@ var MP3_TRACKS = [
       var listBannerFileInput = document.getElementById('le-banner-file');
 
       function closeListEditor() {
-        if (listEditorModal) listEditorModal.classList.remove('is-open');
+        if (listEditorModal) {
+          listEditorModal.classList.remove('is-open');
+          popFocusContainer(listEditorModal);
+        }
       }
 
-      function openListEditor(listToEdit) {
+      function openListEditor(listToEdit, triggerEl) {
         if (!listEditorModal || !listEditorForm) return;
         listEditorForm.reset();
         editingListId = listToEdit ? listToEdit.id : null;
         listCoverDataUrl = '';
         listBannerDataUrl = '';
-        if (document.getElementById('le-title')) document.getElementById('le-title').textContent = listToEdit ? 'Edit List' : 'New List';
-        if (document.getElementById('le-delete-btn')) document.getElementById('le-delete-btn').style.display = listToEdit ? 'inline-flex' : 'none';
+        listCoverCleared = false;
+        listBannerCleared = false;
+
+        setElText('le-title', listToEdit ? 'Edit List' : 'New List');
+        if (document.getElementById('le-delete-btn')) {
+          document.getElementById('le-delete-btn').style.display = listToEdit ? 'inline-flex' : 'none';
+        }
         if (listNameInput) listNameInput.value = listToEdit ? listToEdit.name : '';
         if (listCoverUrlInput) listCoverUrlInput.value = listToEdit ? listToEdit.coverSrc : '';
         if (listBannerUrlInput) listBannerUrlInput.value = listToEdit ? listToEdit.bannerSrc : '';
         listEditorModal.classList.add('is-open');
+        pushFocusContainer(listEditorModal, triggerEl);
       }
 
-      if (document.getElementById('new-list-btn')) document.getElementById('new-list-btn').addEventListener('click', function() { openListEditor(null); });
-      if (document.getElementById('list-detail-back-btn')) document.getElementById('list-detail-back-btn').addEventListener('click', function() { activeListId = null; renderListsView(); });
+      if (document.getElementById('new-list-btn')) {
+        document.getElementById('new-list-btn').addEventListener('click', function() {
+          openListEditor(null, document.getElementById('new-list-btn'));
+        });
+      }
+      if (document.getElementById('list-detail-back-btn')) {
+        document.getElementById('list-detail-back-btn').addEventListener('click', function() {
+          activeListId = null;
+          renderListsView();
+        });
+      }
       if (document.getElementById('list-detail-edit-art-btn')) {
         document.getElementById('list-detail-edit-art-btn').addEventListener('click', function() {
           var listToEdit = lists.find(function(item) { return item.id === activeListId; });
-          if (listToEdit) openListEditor(listToEdit);
+          if (listToEdit) openListEditor(listToEdit, document.getElementById('list-detail-edit-art-btn'));
         });
       }
       if (document.getElementById('le-delete-btn')) {
@@ -5246,7 +5912,7 @@ var MP3_TRACKS = [
             closeListEditor();
             renderListsView();
             refreshRandomPickerOptions();
-          });
+          }, document.getElementById('le-delete-btn'));
         });
       }
       if (document.getElementById('list-detail-add-film-btn')) {
@@ -5260,17 +5926,17 @@ var MP3_TRACKS = [
             alert('There are no unlisted diary entries to add.');
             return;
           }
-var choice = prompt(
-  'Type the number of the entry to add:\n' +
-  candidates.map(function(entry, index) {
-    return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-  }).join('\n')
-);
+          var choice = prompt(
+            'Type the number of the entry to add:\n' +
+            candidates.map(function(entry, index) {
+              return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
+            }).join('\n')
+          );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
           if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= candidates.length) return;
           var selected = candidates[selectedIndex];
-          targetList.items.push({
+          var newItem = sanitizeListItem({
             title: selected.title,
             year: selected.year || '',
             type: selected.type === 'show' ? 'show' : 'movie',
@@ -5278,9 +5944,12 @@ var choice = prompt(
             bannerSrc: selected.bannerSrc || '',
             description: selected.description || ''
           });
-          saveLists(lists);
-          renderListsView();
-          refreshRandomPickerOptions();
+          if (newItem) {
+            targetList.items.push(newItem);
+            saveLists(lists);
+            renderListsView();
+            refreshRandomPickerOptions();
+          }
         });
       }
       if (document.getElementById('le-close')) document.getElementById('le-close').addEventListener('click', closeListEditor);
@@ -5291,6 +5960,7 @@ var choice = prompt(
       if (document.getElementById('le-clear-cover-btn')) {
         document.getElementById('le-clear-cover-btn').addEventListener('click', function() {
           listCoverDataUrl = '';
+          listCoverCleared = true;
           if (listCoverUrlInput) listCoverUrlInput.value = '';
           if (listCoverFileInput) listCoverFileInput.value = '';
         });
@@ -5298,14 +5968,26 @@ var choice = prompt(
       if (document.getElementById('le-clear-banner-btn')) {
         document.getElementById('le-clear-banner-btn').addEventListener('click', function() {
           listBannerDataUrl = '';
+          listBannerCleared = true;
           if (listBannerUrlInput) listBannerUrlInput.value = '';
           if (listBannerFileInput) listBannerFileInput.value = '';
+        });
+      }
+      if (listCoverUrlInput) {
+        listCoverUrlInput.addEventListener('input', function() {
+          if (listCoverUrlInput.value.trim()) listCoverCleared = false;
+        });
+      }
+      if (listBannerUrlInput) {
+        listBannerUrlInput.addEventListener('input', function() {
+          if (listBannerUrlInput.value.trim()) listBannerCleared = false;
         });
       }
       if (listCoverFileInput) {
         listCoverFileInput.addEventListener('change', function() {
           var file = listCoverFileInput.files && listCoverFileInput.files[0];
           if (!file) return;
+          listCoverCleared = false;
           var reader = new FileReader();
           reader.onload = function() {
             listCoverDataUrl = String(reader.result || '');
@@ -5318,6 +6000,7 @@ var choice = prompt(
         listBannerFileInput.addEventListener('change', function() {
           var file = listBannerFileInput.files && listBannerFileInput.files[0];
           if (!file) return;
+          listBannerCleared = false;
           var reader = new FileReader();
           reader.onload = function() {
             listBannerDataUrl = String(reader.result || '');
@@ -5332,16 +6015,47 @@ var choice = prompt(
           var name = listNameInput ? listNameInput.value.trim() : '';
           if (!name) return;
           var existingList = editingListId ? lists.find(function(item) { return item.id === editingListId; }) : null;
-          var coverSrc = listCoverDataUrl || (listCoverUrlInput ? listCoverUrlInput.value.trim() : '') || (existingList ? existingList.coverSrc : '');
-          var bannerSrc = listBannerDataUrl || (listBannerUrlInput ? listBannerUrlInput.value.trim() : '') || (existingList ? existingList.bannerSrc : '');
+          var coverUrlVal = listCoverUrlInput ? listCoverUrlInput.value.trim() : '';
+          var bannerUrlVal = listBannerUrlInput ? listBannerUrlInput.value.trim() : '';
+
+          var coverSrc;
+          if (listCoverDataUrl) {
+            coverSrc = listCoverDataUrl;
+          } else if (coverUrlVal) {
+            coverSrc = coverUrlVal;
+          } else if (listCoverCleared) {
+            coverSrc = '';
+          } else {
+            coverSrc = existingList ? existingList.coverSrc : '';
+          }
+
+          var bannerSrc;
+          if (listBannerDataUrl) {
+            bannerSrc = listBannerDataUrl;
+          } else if (bannerUrlVal) {
+            bannerSrc = bannerUrlVal;
+          } else if (listBannerCleared) {
+            bannerSrc = '';
+          } else {
+            bannerSrc = existingList ? existingList.bannerSrc : '';
+          }
+
           if (existingList) {
             existingList.name = name;
-            existingList.coverSrc = coverSrc;
-            existingList.bannerSrc = bannerSrc;
+            existingList.coverSrc = isSafeImageSrc(coverSrc) ? coverSrc : '';
+            existingList.bannerSrc = isSafeImageSrc(bannerSrc) ? bannerSrc : '';
           } else {
-            var newList = { id: 'list-' + Date.now(), name: name, coverSrc: coverSrc, bannerSrc: bannerSrc, items: [] };
-            lists.unshift(newList);
-            activeListId = newList.id;
+            var newList = sanitizeList({
+              id: 'list-' + Date.now(),
+              name: name,
+              coverSrc: coverSrc,
+              bannerSrc: bannerSrc,
+              items: []
+            });
+            if (newList) {
+              lists.unshift(newList);
+              activeListId = newList.id;
+            }
           }
           saveLists(lists);
           closeListEditor();
@@ -5350,15 +6064,17 @@ var choice = prompt(
         });
       }
 
-      // ===== FULL CALENDAR VIEW =====
+      // ===== FULL CALENDAR VIEW (EXPLICITLY FILTERED TO FILMS / MOVIES) =====
       function renderCalendarView() {
         var calendarMonthsContainer = document.getElementById('calendar-months-container');
         var calendarYearButtons = document.getElementById('calendar-year-buttons');
         var calendarBarLabel = document.getElementById('calendar-bar-label');
         if (!calendarMonthsContainer) return;
 
+        var filmEntries = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
+
         var availableYears = Array.from(new Set(
-          movies.map(function(m) { return Number((m.watchedDate || '').slice(0, 4)); })
+          filmEntries.map(function(m) { return Number((m.watchedDate || '').slice(0, 4)); })
             .filter(function(y) { return Number.isInteger(y) && y > 0; })
         )).sort(function(a, b) { return b - a; });
 
@@ -5367,7 +6083,7 @@ var choice = prompt(
         var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         var WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-        if (calendarBarLabel) calendarBarLabel.textContent = activeCalendarYear + ' Watch Calendar';
+        setElText(calendarBarLabel, activeCalendarYear + ' Films Watch Calendar');
         if (calendarYearButtons) {
           calendarYearButtons.innerHTML = '';
           availableYears.forEach(function(year) {
@@ -5386,20 +6102,31 @@ var choice = prompt(
         calendarMonthsContainer.innerHTML = '';
         for (var mIdx = 11; mIdx >= 0; mIdx--) {
           var prefix = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-';
-          var monthMovies = movies.filter(function(m) { return (m.watchedDate || '').startsWith(prefix); });
+          var monthMovies = filmEntries.filter(function(m) { return (m.watchedDate || '').startsWith(prefix); });
           var block = document.createElement('div');
           block.className = 'calendar-month-block';
-          block.innerHTML = '<h3 class="calendar-month-title">' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</h3>';
+
+          var mTitle = document.createElement('h3');
+          mTitle.className = 'calendar-month-title';
+          mTitle.textContent = MONTH_NAMES[mIdx] + ' ' + activeCalendarYear;
+          block.appendChild(mTitle);
 
           if (monthMovies.length === 0) {
-            block.innerHTML += '<p class="calendar-empty-month">No entries in ' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</p>';
+            var emptyM = document.createElement('p');
+            emptyM.className = 'calendar-empty-month';
+            emptyM.textContent = 'No film entries in ' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear;
+            block.appendChild(emptyM);
             calendarMonthsContainer.appendChild(block);
             continue;
           }
 
           var wd = document.createElement('div');
           wd.className = 'calendar-weekdays';
-          WEEKDAY_NAMES.forEach(function(d) { wd.innerHTML += '<div>' + d + '</div>'; });
+          WEEKDAY_NAMES.forEach(function(d) {
+            var wdCell = document.createElement('div');
+            wdCell.textContent = d;
+            wd.appendChild(wdCell);
+          });
           block.appendChild(wd);
 
           var grid = document.createElement('div');
@@ -5407,19 +6134,28 @@ var choice = prompt(
           var firstDay = new Date(activeCalendarYear, mIdx, 1).getDay();
           var totalDays = new Date(activeCalendarYear, mIdx + 1, 0).getDate();
 
-          for (var i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day is-empty"></div>';
+          for (var i = 0; i < firstDay; i++) {
+            var blankCell = document.createElement('div');
+            blankCell.className = 'cal-day is-empty';
+            grid.appendChild(blankCell);
+          }
           for (var d = 1; d <= totalDays; d++) {
             var dateStr = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
             var dayItems = monthMovies.filter(function(m) { return m.watchedDate === dateStr; });
             var cell = document.createElement('div');
             cell.className = 'cal-day';
-            cell.innerHTML = '<div class="cal-day-num">' + d + '</div>';
+
+            var numDiv = document.createElement('div');
+            numDiv.className = 'cal-day-num';
+            numDiv.textContent = String(d);
+            cell.appendChild(numDiv);
+
             dayItems.forEach(function(item) {
               var chip = document.createElement('button');
               chip.type = 'button';
               chip.className = 'cal-movie-chip';
               chip.textContent = item.title;
-              chip.addEventListener('click', function() { openReviewModal(item); });
+              chip.addEventListener('click', function() { openReviewModal(item, null, chip); });
               cell.appendChild(chip);
             });
             grid.appendChild(cell);
@@ -5431,9 +6167,7 @@ var choice = prompt(
 
       // ===== RENDER ALL =====
       function renderAll() {
-        var reelBadge = document.getElementById('reel-count-badge');
-        if (reelBadge) reelBadge.textContent = movies.length + ' entries';
-
+        setElText('reel-count-badge', movies.length + ' entries');
         refreshRandomPickerOptions();
 
         var favGrid = document.getElementById('favorites-grid');
@@ -5442,10 +6176,16 @@ var choice = prompt(
         if (likedGrid) likedGrid.innerHTML = '';
 
         var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
-        var favs = getOrderedTopFiveFavorites(onlyMovies);
+        var favResult = computeOrderedTopFiveFavorites(onlyMovies);
+        var favs = favResult.items;
 
         if (favs.length === 0) {
-          if (favGrid) favGrid.innerHTML = '<p class="empty-note">No favorite films selected yet.</p>';
+          if (favGrid) {
+            var noFavP = document.createElement('p');
+            noFavP.className = 'empty-note';
+            noFavP.textContent = 'No favorite films selected yet.';
+            favGrid.appendChild(noFavP);
+          }
         } else {
           var draggedFavId = null;
           favs.forEach(function(m) {
@@ -5473,11 +6213,13 @@ var choice = prompt(
               e.preventDefault();
               slot.classList.remove('is-drag-over');
               if (!draggedFavId || draggedFavId === m.id) return;
-              var fromIdx = favOrder.indexOf(draggedFavId);
-              var toIdx = favOrder.indexOf(m.id);
+              var currentOrder = favResult.orderIds.slice();
+              var fromIdx = currentOrder.indexOf(draggedFavId);
+              var toIdx = currentOrder.indexOf(m.id);
               if (fromIdx !== -1 && toIdx !== -1) {
-                favOrder.splice(fromIdx, 1);
-                favOrder.splice(toIdx, 0, draggedFavId);
+                currentOrder.splice(fromIdx, 1);
+                currentOrder.splice(toIdx, 0, draggedFavId);
+                favOrder = currentOrder;
                 saveFavOrder(favOrder);
                 renderAll();
               }
@@ -5490,7 +6232,12 @@ var choice = prompt(
 
         var liked = onlyMovies.filter(function(m) { return Boolean(m.liked); });
         if (liked.length === 0) {
-          if (likedGrid) likedGrid.innerHTML = '<p class="empty-note">No liked films yet.</p>';
+          if (likedGrid) {
+            var noLikedP = document.createElement('p');
+            noLikedP.className = 'empty-note';
+            noLikedP.textContent = 'No liked films yet.';
+            likedGrid.appendChild(noLikedP);
+          }
         } else {
           liked.forEach(function(m) { if (likedGrid) likedGrid.appendChild(buildCard(m)); });
         }
@@ -5531,26 +6278,23 @@ var choice = prompt(
       if (document.getElementById('toggle-liked-btn')) {
         document.getElementById('toggle-liked-btn').addEventListener('click', function() {
           likedCollapsed = !likedCollapsed;
+          var btn = document.getElementById('toggle-liked-btn');
+          btn.setAttribute('aria-expanded', String(!likedCollapsed));
           document.getElementById('liked-collapsible').classList.toggle('is-collapsed', likedCollapsed);
-          document.getElementById('toggle-liked-label').textContent = likedCollapsed ? 'Show' : 'Hide';
-          document.getElementById('toggle-liked-arrow').textContent = likedCollapsed ? '▸' : '▾';
+          setElText('toggle-liked-label', likedCollapsed ? 'Show' : 'Hide');
+          setElText('toggle-liked-arrow', likedCollapsed ? '▸' : '▾');
         });
       }
       if (document.getElementById('toggle-watched-btn')) {
         document.getElementById('toggle-watched-btn').addEventListener('click', function() {
           watchedCollapsed = !watchedCollapsed;
+          var btn = document.getElementById('toggle-watched-btn');
+          btn.setAttribute('aria-expanded', String(!watchedCollapsed));
           document.getElementById('watched-collapsible').classList.toggle('is-collapsed', watchedCollapsed);
-          document.getElementById('toggle-watched-label').textContent = watchedCollapsed ? 'Show' : 'Hide';
-          document.getElementById('toggle-watched-arrow').textContent = watchedCollapsed ? '▸' : '▾';
+          setElText('toggle-watched-label', watchedCollapsed ? 'Show' : 'Hide');
+          setElText('toggle-watched-arrow', watchedCollapsed ? '▸' : '▾');
         });
       }
-
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-          document.querySelectorAll('.modal-backdrop.is-open').forEach(function(modal) { modal.classList.remove('is-open'); });
-          closeAllDrawers();
-        }
-      });
 
       renderAll();
 
@@ -5568,7 +6312,7 @@ var choice = prompt(
             localStorage.setItem(SYNC_PROMPTED_STORAGE, '1');
           } catch (e) {}
           updateCloudSyncStatusUi();
-          if (clean) pullCloudSnapshot(true);
+          if (clean) pullCloudSnapshot(false);
         });
       }
 
@@ -5578,7 +6322,6 @@ var choice = prompt(
             promptForSyncKey(false);
             return;
           }
-          await pullCloudSnapshot(true);
           await pushCloudSnapshot(true);
         });
       }
