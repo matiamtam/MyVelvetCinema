@@ -216,6 +216,10 @@
       opacity: 0.65;
     }
 
+    .mobile-bottom-nav {
+      display: none;
+    }
+
     .mobile-only-btn {
       display: none;
     }
@@ -1679,38 +1683,7 @@
       }
 
       .right-column {
-        order: 2;
-        flex: 0 0 auto;
-        position: static;
-        height: auto;
-        overflow: visible;
-        border-left: none;
-        padding: 10px;
-        gap: 8px;
-      }
-
-      .right-column .side-panel-card,
-      .right-column .mp3-widget {
         display: none;
-      }
-
-      .right-column .quote-box {
-        padding: 8px 10px;
-      }
-
-      .right-column .quote-box-text {
-        font-size: 0.8rem;
-        line-height: 1.35;
-      }
-
-      .right-column .quote-box-source {
-        margin-top: 3px;
-        font-size: 0.62rem;
-      }
-
-      .right-column .status-note-box {
-        padding: 6px 8px;
-        font-size: 0.68rem;
       }
 
       .page-footer-strip {
@@ -1726,7 +1699,7 @@
       }
 
       .castle-banner {
-        height: 62px;
+        height: 60px;
       }
 
       .castle-banner-title {
@@ -1738,22 +1711,51 @@
         display: none;
       }
 
-      .top-nav-strip {
-        flex-direction: column;
-      }
-
       .nav-links-group {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        flex-wrap: nowrap;
-        border-bottom: 1px solid var(--ink-rule);
+        display: none;
       }
 
-      .nav-tab-btn {
-        padding: 8px 3px;
-        font-size: 0.72rem;
-        min-height: 36px;
+      .top-nav-strip {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .nav-right-controls {
+        flex: 1 1 auto;
+        border-left: none;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .mobile-bottom-nav {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1.5px solid var(--ink-rule);
+        background: var(--paper-bg);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        z-index: 40;
+      }
+
+      .mobile-bottom-nav .nav-tab-btn {
+        padding: 9px 4px;
+        font-size: 0.74rem;
+        min-height: 40px;
         text-align: center;
+        border-right: 1px solid var(--ink-rule);
+      }
+
+      .mobile-bottom-nav .nav-tab-btn:last-child {
+        border-right: none;
+      }
+
+      .mobile-sidebar-drawer .side-panel-card,
+      .mobile-sidebar-drawer .status-note-box,
+      .mobile-sidebar-drawer .mp3-widget {
+        display: block;
       }
 
       .nav-right-controls {
@@ -1914,7 +1916,12 @@
       </div>
 
       <div class="nav-right-controls">
-        <button id="mobile-sidebar-btn" class="retro-btn mobile-only-btn" type="button" aria-expanded="false">side bar</button>
+        <button id="mobile-sidebar-btn" class="retro-btn mobile-only-btn" type="button" aria-expanded="false" aria-label="Open Side Bar" title="Side Bar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1" />
+            <line x1="6" y1="2.5" x2="6" y2="13.5" />
+          </svg>
+        </button>
         <div class="top-search-wrap">
           <input
             id="top-browse-search"
@@ -2175,6 +2182,8 @@
       </div>
     </div>
 
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile view navigation"></nav>
+
     <footer class="page-footer-strip">
       <span>MyVelvetCinema</span>
       <span>c. velvet archive</span>
@@ -2189,13 +2198,15 @@
     </div>
 
     <div class="drawer-block">
-      <span class="drawer-block-label">Tools</span>
-      <div style="display:flex; gap:6px;">
+      <span class="drawer-block-label">Tools &amp; Guide</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button id="mobile-open-data-btn" class="retro-btn" style="flex:1;" type="button">data</button>
         <button id="mobile-open-appearance-btn" class="retro-btn" style="flex:1;" type="button">appearance</button>
+        <button id="mobile-open-guide-btn" class="retro-btn" style="flex:1;" type="button">guide</button>
       </div>
     </div>
 
+    <div id="mobile-sidebar-status-slot"></div>
     <div id="mobile-sidebar-picker-slot"></div>
     <div id="mobile-sidebar-mp3-slot"></div>
   </aside>
@@ -2981,10 +2992,30 @@ var MP3_TRACKS = [
         });
       }
 
+      if (document.getElementById('mobile-open-guide-btn')) {
+        document.getElementById('mobile-open-guide-btn').addEventListener('click', function() {
+          closeAllDrawers();
+          switchView('guide');
+        });
+      }
+
+      var navLinksGroup = document.querySelector('.nav-links-group');
+      var mobileBottomNav = document.getElementById('mobile-bottom-nav');
+      var bottomTabIds = ['movies-nav-btn', 'shows-nav-btn', 'lists-nav-btn', 'calendar-nav-btn'];
+      var bottomTabHomeSlots = bottomTabIds.map(function(id) {
+        var el = document.getElementById(id);
+        return { el: el, parent: el ? el.parentNode : null, next: el ? el.nextSibling : null };
+      });
+
       var pickerCardEl = randomPickerSelect ? randomPickerSelect.closest('.side-panel-card') : null;
       var pickerHomeParent = pickerCardEl ? pickerCardEl.parentNode : null;
       var pickerHomeNext = pickerCardEl ? pickerCardEl.nextSibling : null;
       var mobilePickerSlot = document.getElementById('mobile-sidebar-picker-slot');
+
+      var statusBoxEl = document.querySelector('.status-note-box');
+      var statusHomeParent = statusBoxEl ? statusBoxEl.parentNode : null;
+      var statusHomeNext = statusBoxEl ? statusBoxEl.nextSibling : null;
+      var mobileStatusSlot = document.getElementById('mobile-sidebar-status-slot');
 
       var mp3WidgetEl = document.querySelector('.mp3-widget');
       var mp3HomeParent = mp3WidgetEl ? mp3WidgetEl.parentNode : null;
@@ -2993,6 +3024,28 @@ var MP3_TRACKS = [
 
       function syncSidebarWidgetsForViewport() {
         var isMobile = window.matchMedia('(max-width: 768px)').matches;
+
+        bottomTabHomeSlots.forEach(function(slot) {
+          if (!slot.el || !slot.parent) return;
+          if (isMobile) {
+            if (mobileBottomNav && slot.el.parentNode !== mobileBottomNav) {
+              mobileBottomNav.appendChild(slot.el);
+            }
+          } else {
+            if (slot.el.parentNode !== slot.parent) {
+              slot.parent.insertBefore(slot.el, slot.next);
+            }
+          }
+        });
+
+        if (statusBoxEl && statusHomeParent && mobileStatusSlot) {
+          if (isMobile) {
+            if (statusBoxEl.parentNode !== mobileStatusSlot) mobileStatusSlot.appendChild(statusBoxEl);
+          } else {
+            if (statusBoxEl.parentNode !== statusHomeParent) statusHomeParent.insertBefore(statusBoxEl, statusHomeNext);
+          }
+        }
+
         if (pickerCardEl && pickerHomeParent && mobilePickerSlot) {
           if (isMobile) {
             if (pickerCardEl.parentNode !== mobilePickerSlot) mobilePickerSlot.appendChild(pickerCardEl);
@@ -3000,6 +3053,7 @@ var MP3_TRACKS = [
             if (pickerCardEl.parentNode !== pickerHomeParent) pickerHomeParent.insertBefore(pickerCardEl, pickerHomeNext);
           }
         }
+
         if (mp3WidgetEl && mp3HomeParent && mobileMp3Slot) {
           if (isMobile) {
             if (mp3WidgetEl.parentNode !== mobileMp3Slot) mobileMp3Slot.appendChild(mp3WidgetEl);
