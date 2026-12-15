@@ -2123,7 +2123,7 @@
             </div>
           </div>
 
-          <div class="side-panel-card" aria-label="Random film picker">
+          <div id="random-picker-card" class="side-panel-card" aria-label="Random film picker">
             <span class="side-panel-label">random film picker</span>
             <div class="picker-controls">
               <select id="random-picker-list-select" class="picker-select" aria-label="Choose a list for random film picker"></select>
@@ -3007,7 +3007,7 @@ var MP3_TRACKS = [
         return { el: el, parent: el ? el.parentNode : null, next: el ? el.nextSibling : null };
       });
 
-      var pickerCardEl = randomPickerSelect ? randomPickerSelect.closest('.side-panel-card') : null;
+      var pickerCardEl = document.getElementById('random-picker-card');
       var pickerHomeParent = pickerCardEl ? pickerCardEl.parentNode : null;
       var pickerHomeNext = pickerCardEl ? pickerCardEl.nextSibling : null;
       var mobilePickerSlot = document.getElementById('mobile-sidebar-picker-slot');
