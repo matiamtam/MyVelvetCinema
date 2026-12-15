@@ -823,7 +823,7 @@
     /* Grids & Cards */
     .favorites-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -2100,7 +2100,7 @@
                 <strong>Center View Navigation:</strong> Use <strong>movie</strong>, <strong>show</strong>, <strong>lists</strong>, <strong>calendar</strong>, or <strong>guide</strong> in the top bar to switch the center panel while keeping the left and right castle sidebars intact.
               </p>
               <p style="margin-bottom:10px;">
-                <strong>Top 5 Favorite Films &amp; Lists Reordering:</strong> Drag and drop cards inside <strong>Favorite films</strong> or inside any list to reorder items. Click any entry card to read or edit your notes.
+                <strong>Top 4 Favorite Films &amp; Lists Reordering:</strong> Drag and drop cards inside <strong>Favorite films</strong> or inside any list to reorder items. Click any entry card to read or edit your notes.
               </p>
               <p style="margin-bottom:10px;">
                 <strong>Data Drawer:</strong> Click <strong>data</strong> to load posters, import Letterboxd CSVs or JSON backups, export a JSON backup, or clear films.
@@ -2711,7 +2711,7 @@ var MP3_TRACKS = [
 
       function saveFavOrder(orderToSave) {
         try {
-          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(Array.isArray(orderToSave) ? orderToSave.slice(0, 5) : []));
+          localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(Array.isArray(orderToSave) ? orderToSave.slice(0, 4) : []));
         } catch (e) {
           console.warn('Could not save favOrder to localStorage:', e);
         }
@@ -2954,7 +2954,7 @@ var MP3_TRACKS = [
         return {
           movies: sanitizedMovies,
           lists: sanitizedLists,
-          favOrder: Array.isArray(favOrder) ? favOrder.slice(0, 5) : [],
+          favOrder: Array.isArray(favOrder) ? favOrder.slice(0, 4) : [],
           showWatchlist: Array.isArray(showWatchlist) ? showWatchlist.slice() : [],
           appearance: {
             theme: currentTheme,
@@ -3043,7 +3043,7 @@ var MP3_TRACKS = [
               };
             });
           }
-          if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder.slice(0, 5);
+          if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder.slice(0, 4);
           if (Array.isArray(remote.showWatchlist)) showWatchlist = remote.showWatchlist.slice();
 
           if (remote.appearance && typeof remote.appearance === 'object') {
@@ -3243,7 +3243,7 @@ var MP3_TRACKS = [
           var raw = localStorage.getItem(FAV_ORDER_STORAGE_KEY);
           if (!raw) return [];
           var parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+          return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
         } catch (e) {
           return [];
         }
@@ -5149,12 +5149,12 @@ var MP3_TRACKS = [
         return copy;
       }
 
-      function getOrderedTopFiveFavorites(onlyMovies) {
+      function getOrderedTopFourFavorites(onlyMovies) {
         var favs = onlyMovies.filter(function(m) { return Boolean(m.favorite); });
         var favIds = favs.map(function(m) { return m.id; });
         var validSavedOrder = favOrder.filter(function(id) { return favIds.indexOf(id) !== -1; });
         var remainingIds = favIds.filter(function(id) { return validSavedOrder.indexOf(id) === -1; });
-        var mergedIds = validSavedOrder.concat(remainingIds).slice(0, 5);
+        var mergedIds = validSavedOrder.concat(remainingIds).slice(0, 4);
         favOrder = mergedIds;
         saveFavOrder(favOrder);
         return mergedIds.map(function(id) { return favs.find(function(m) { return m.id === id; }); }).filter(Boolean);
@@ -5184,7 +5184,7 @@ var MP3_TRACKS = [
         if (watchedShowsGrid) watchedShowsGrid.innerHTML = '';
 
         var onlyShows = movies.filter(function(m) { return m.type === 'show'; });
-        var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 5);
+        var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 4);
         if (favShows.length === 0) {
           if (favShowsGrid) favShowsGrid.innerHTML = '<p class="empty-note">No favorite shows yet.</p>';
         } else {
@@ -5673,7 +5673,7 @@ var MP3_TRACKS = [
         if (likedGrid) likedGrid.innerHTML = '';
 
         var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
-        var favs = getOrderedTopFiveFavorites(onlyMovies);
+        var favs = getOrderedTopFourFavorites(onlyMovies);
 
         if (favs.length === 0) {
           if (favGrid) favGrid.innerHTML = '<p class="empty-note">No favorite films selected yet.</p>';
