@@ -4537,13 +4537,9 @@ var MP3_TRACKS = [
       else { field += ch; }
     } else if (ch === '"') {
       inQuotes = true;
-    } else if (ch === '
-' && next === '
-') {
-      row.push(field); rows.push(row); row = []; field = ''; i++;
-    } else if (ch === '
-' || ch === '
-') {
+   } else if (ch === '\r' && next === '\n') {
+  row.push(field); rows.push(row); row = []; field = ''; i++;
+} else if (ch === '\r' || ch === '\n') {
       row.push(field); rows.push(row); row = []; field = '';
     } else if (ch === ',') {
       row.push(field); field = '';
