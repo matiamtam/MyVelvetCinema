@@ -2687,15 +2687,23 @@ var MP3_TRACKS = [
         }
       }
 
-      var SUPABASE_URL = 'https://alwgjanegbekyrljvfhx.supabase.co';
-      var SUPABASE_ANON_KEY = 'sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr';
+      const SUPABASE_URL = "https://alwgjanegbekyrljvfhx.supabase.co";
+      const SUPABASE_PUBLIC_KEY = "sb_publishable_vZGOmkIWHk4bX2Nbq2SsGw_dVSZOIOr";
+      var SUPABASE_ANON_KEY = SUPABASE_PUBLIC_KEY;
       var SYNC_KEY_STORAGE = 'mvc_cloud_sync_key_v1';
       var LAST_SYNC_TS_STORAGE = 'mvc_last_local_sync_ts';
       var SYNC_PROMPTED_STORAGE = 'mvc_sync_prompted_v1';
       var isApplyingCloudPull = false;
       var cloudPushTimer = null;
       var cloudClient = (window.supabase && SUPABASE_URL.indexOf('https://') === 0 && SUPABASE_URL !== 'YOUR_SUPABASE_URL')
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
+            global: {
+              headers: {
+                apikey: SUPABASE_PUBLIC_KEY,
+                Authorization: 'Bearer ' + SUPABASE_PUBLIC_KEY
+              }
+            }
+          })
         : null;
 
       function getSyncKey() {
@@ -2719,7 +2727,7 @@ var MP3_TRACKS = [
           return;
         }
         if (!cloudClient) {
-          statusEl.textContent = 'Add SUPABASE_URL & ANON_KEY in index.html';
+          statusEl.textContent = 'Add SUPABASE_URL & PUBLIC_KEY in index.html';
         } else if (!key) {
           statusEl.textContent = 'No sync key set';
         } else {
@@ -3012,7 +3020,7 @@ var MP3_TRACKS = [
         var bannerEl = document.getElementById('castle-banner');
         if (bannerEl) {
           if (panelMedia.banner) {
-            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '\"') + '")';
+            bannerEl.style.backgroundImage = 'url("' + panelMedia.banner.replace(/"/g, '"') + '")';
             bannerEl.classList.add('has-banner-img');
           } else {
             bannerEl.style.backgroundImage = '';
@@ -4529,9 +4537,13 @@ var MP3_TRACKS = [
       else { field += ch; }
     } else if (ch === '"') {
       inQuotes = true;
-    } else if (ch === '\r' && next === '\n') {
+    } else if (ch === '
+' && next === '
+') {
       row.push(field); rows.push(row); row = []; field = ''; i++;
-    } else if (ch === '\n' || ch === '\r') {
+    } else if (ch === '
+' || ch === '
+') {
       row.push(field); rows.push(row); row = []; field = '';
     } else if (ch === ',') {
       row.push(field); field = '';
@@ -4917,7 +4929,7 @@ var MP3_TRACKS = [
           var heroBox = document.getElementById('list-detail-hero-box');
           if (heroBox) {
             if (currentList.bannerSrc) {
-              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '\"') + '")';
+              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '"') + '")';
               heroBox.classList.add('has-banner');
             } else {
               heroBox.style.backgroundImage = '';
@@ -5145,10 +5157,12 @@ var MP3_TRACKS = [
             return;
           }
           var choice = prompt(
-  'Type the number of the entry to add:\n' +
+  'Type the number of the entry to add:
+' +
   candidates.map(function(entry, index) {
     return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-  }).join('\n')
+  }).join('
+')
 );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
