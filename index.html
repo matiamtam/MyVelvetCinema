@@ -3160,6 +3160,10 @@ var MP3_TRACKS = [
         updateCloudSyncStatusUi();
         if (clean) smartSyncOnce(true);
       }
+
+      function loadShowWatchlist() {
+  return false; // or true if the watchlist should be visible by default
+}
       
       function loadLists() {
   return [];
