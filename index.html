@@ -5152,13 +5152,11 @@ var MP3_TRACKS = [
             alert('There are no unlisted diary entries to add.');
             return;
           }
-          var choice = prompt(
-  'Type the number of the entry to add:
-' +
+var choice = prompt(
+  'Type the number of the entry to add:\n' +
   candidates.map(function(entry, index) {
     return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-  }).join('
-')
+  }).join('\n')
 );
           if (choice === null) return;
           var selectedIndex = Number(choice) - 1;
