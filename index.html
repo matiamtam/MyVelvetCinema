@@ -190,6 +190,10 @@
     }
 
     .gothic-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       text-align: center;
       font-family: "Georgia", serif;
       font-size: 0.92rem;
@@ -199,7 +203,21 @@
       user-select: none;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .gothic-divider::before,
+    .gothic-divider::after {
+      content: "";
+      flex: 1 1 0;
+      min-width: 12px;
+      height: 1px;
+      background: var(--ink-rule);
+      opacity: 0.65;
+    }
+
+    .mobile-only-btn {
+      display: none;
     }
 
     /* Outer Castle Page Frame */
@@ -1615,38 +1633,113 @@
 
     @media (max-width: 768px) {
       body {
-        height: auto;
+        height: 100dvh;
         min-height: 100dvh;
-        overflow-y: auto;
+        overflow: hidden;
         -webkit-text-size-adjust: 100%;
       }
 
       .castle-page {
         margin: 0;
+        height: 100dvh;
+        min-height: 100dvh;
         border-left: none;
         border-right: none;
         border-top: none;
-        min-height: 100dvh;
+        overflow: hidden;
+      }
+
+      .main-window-view {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .castle-grid {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .center-column {
+        order: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 10px 28px;
+        border-bottom: 1.5px solid var(--ink-rule);
+      }
+
+      .left-column {
+        display: none;
+      }
+
+      .right-column {
+        order: 2;
+        flex: 0 0 auto;
+        position: static;
+        height: auto;
+        overflow: visible;
+        border-left: none;
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .right-column .side-panel-card,
+      .right-column .mp3-widget {
+        display: none;
+      }
+
+      .right-column .quote-box {
+        padding: 8px 10px;
+      }
+
+      .right-column .quote-box-text {
+        font-size: 0.8rem;
+        line-height: 1.35;
+      }
+
+      .right-column .quote-box-source {
+        margin-top: 3px;
+        font-size: 0.62rem;
+      }
+
+      .right-column .status-note-box {
+        padding: 6px 8px;
+        font-size: 0.68rem;
+      }
+
+      .page-footer-strip {
+        display: none;
+      }
+
+      .mobile-only-btn {
+        display: inline-flex;
+      }
+
+      .desktop-only-btn {
+        display: none;
       }
 
       .castle-banner {
-        height: 76px;
+        height: 62px;
       }
 
       .castle-banner-title {
-        font-size: 2.15rem;
-        padding: 2px 16px 4px;
+        font-size: 1.85rem;
+        padding: 1px 14px 3px;
+      }
+
+      .nav-brand-cell {
+        display: none;
       }
 
       .top-nav-strip {
         flex-direction: column;
-      }
-
-      .nav-brand-cell {
-        border-right: none;
-        border-bottom: 1px solid var(--ink-rule);
-        justify-content: center;
-        padding: 8px 12px;
       }
 
       .nav-links-group {
@@ -1657,23 +1750,40 @@
       }
 
       .nav-tab-btn {
-        padding: 9px 4px;
-        font-size: 0.76rem;
-        min-height: 38px;
+        padding: 8px 3px;
+        font-size: 0.72rem;
+        min-height: 36px;
         text-align: center;
       }
 
       .nav-right-controls {
         border-left: none;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: center;
         justify-content: space-between;
-        padding: 8px 10px;
+        padding: 6px 8px;
         gap: 6px;
       }
 
+      #mobile-sidebar-btn {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+
       .top-search-wrap {
-        width: 100%;
-        order: 10;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+        order: 0;
+      }
+
+      #open-log-btn {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: 0.72rem;
       }
 
       input[type="text"],
@@ -1688,77 +1798,64 @@
       .picker-select,
       .mp3-track-select {
         font-size: 16px !important;
-        min-height: 38px;
-      }
-
-      .retro-btn {
         min-height: 36px;
-        padding: 6px 10px;
-        font-size: 0.76rem;
-      }
-
-      .mp3-btn {
-        width: 42px;
-        height: 36px;
-      }
-
-      .mp3-btn.is-play {
-        width: 54px;
-      }
-
-      .center-column {
-        padding: 14px 12px 24px;
       }
 
       .center-hero-title {
-        font-size: 2.15rem;
+        font-size: 1.9rem;
+      }
+
+      .section-heading {
+        font-size: 1.65rem;
       }
 
       .gothic-divider {
         margin: 4px 0 12px;
-        font-size: 0.78rem;
+        font-size: 0.72rem;
       }
 
       .center-section {
-        margin-bottom: 18px;
+        margin-bottom: 16px;
       }
 
-      .side-column {
-        padding: 12px;
-        gap: 10px;
-      }
-
-      /* Compact mobile mini-calendar & side cards so films come first and widgets stay tidy */
-      .mini-cal-box {
-        padding: 7px 8px;
-      }
-
-      .mini-cal-title {
-        font-size: 0.72rem;
-        margin-bottom: 4px;
-      }
-
-      .mini-cal-day {
-        padding: 2px 1px;
-        font-size: 0.65rem;
-      }
-
-      .side-panel-card {
-        padding: 7px 8px;
-      }
-
-      .side-panel-placeholder {
-        padding: 10px 8px;
-      }
-
-      .side-panel-img {
-        max-height: 130px;
-      }
-
+      .favorites-grid,
       .poster-wall-grid,
       .lists-grid {
-        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+
+      .movie-card,
+      .list-cover-card {
+        padding: 3px;
+      }
+
+      .card-body,
+      .list-card-footer {
+        padding-top: 4px;
+        gap: 1px;
+      }
+
+      .movie-title,
+      .list-box-title,
+      .fallback-title {
+        font-size: 0.72rem;
+        line-height: 1.1;
+      }
+
+      .movie-meta,
+      .fallback-meta {
+        font-size: 0.56rem;
+      }
+
+      .rating-row {
+        font-size: 0.58rem;
+        padding-top: 2px;
+      }
+
+      .media-badge {
+        font-size: 0.48rem;
+        padding: 0 2px;
       }
 
       .modal-backdrop {
@@ -1787,9 +1884,6 @@
     }
 
     @media (max-width: 640px) {
-      .favorites-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
       .review-panel,
       .form-grid {
         grid-template-columns: 1fr;
@@ -1820,6 +1914,7 @@
       </div>
 
       <div class="nav-right-controls">
+        <button id="mobile-sidebar-btn" class="retro-btn mobile-only-btn" type="button" aria-expanded="false">side bar</button>
         <div class="top-search-wrap">
           <input
             id="top-browse-search"
@@ -1830,8 +1925,8 @@
             autocomplete="off"
           />
         </div>
-        <button id="data-drawer-btn" class="retro-btn" type="button" aria-expanded="false">data</button>
-        <button id="appearance-drawer-btn" class="retro-btn" type="button" aria-expanded="false">appearance</button>
+        <button id="data-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">data</button>
+        <button id="appearance-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">appearance</button>
         <button id="open-log-btn" class="retro-btn retro-btn-primary" type="button">+ log</button>
       </div>
     </nav>
@@ -2014,15 +2109,6 @@
 
         <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Random Film Picker) -->
         <aside class="side-column left-column" aria-label="Left panel">
-          <div class="mini-cal-box">
-            <div id="mini-cal-title" class="mini-cal-title">12 / 2026</div>
-            <div class="mini-cal-grid" id="mini-cal-grid"></div>
-            <div class="mini-cal-nav">
-              <button id="mini-cal-prev" type="button">&lt;--- prev</button>
-              <button id="mini-cal-next" type="button">next ---&gt;</button>
-            </div>
-          </div>
-
           <div class="side-panel-card" id="side-panel-1-box">
             <span class="side-panel-label">featured image</span>
             <div id="side-panel-1-media">
@@ -2094,6 +2180,25 @@
       <span>c. velvet archive</span>
     </footer>
   </div>
+
+  <!-- MOBILE SIDEBAR DRAWER -->
+  <aside id="mobile-sidebar-drawer" class="side-drawer mobile-sidebar-drawer" aria-label="Mobile sidebar">
+    <div class="drawer-head">
+      <h2 class="drawer-title">Side Bar</h2>
+      <button id="mobile-sidebar-close" class="modal-close" style="position:static;" type="button" aria-label="Close Side Bar">&times;</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="drawer-block-label">Tools</span>
+      <div style="display:flex; gap:6px;">
+        <button id="mobile-open-data-btn" class="retro-btn" style="flex:1;" type="button">data</button>
+        <button id="mobile-open-appearance-btn" class="retro-btn" style="flex:1;" type="button">appearance</button>
+      </div>
+    </div>
+
+    <div id="mobile-sidebar-picker-slot"></div>
+    <div id="mobile-sidebar-mp3-slot"></div>
+  </aside>
 
   <!-- Drawer Backdrop -->
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
@@ -2818,12 +2923,17 @@ var MP3_TRACKS = [
       var dataDrawerBtn = document.getElementById('data-drawer-btn');
       var appearanceDrawerBtn = document.getElementById('appearance-drawer-btn');
 
+      var mobileSidebarDrawer = document.getElementById('mobile-sidebar-drawer');
+      var mobileSidebarBtn = document.getElementById('mobile-sidebar-btn');
+
       function closeAllDrawers() {
         if (drawerBackdrop) drawerBackdrop.classList.remove('is-open');
         if (dataDrawer) dataDrawer.classList.remove('is-open');
         if (appearanceDrawer) appearanceDrawer.classList.remove('is-open');
+        if (mobileSidebarDrawer) mobileSidebarDrawer.classList.remove('is-open');
         if (dataDrawerBtn) dataDrawerBtn.setAttribute('aria-expanded', 'false');
         if (appearanceDrawerBtn) appearanceDrawerBtn.setAttribute('aria-expanded', 'false');
+        if (mobileSidebarBtn) mobileSidebarBtn.setAttribute('aria-expanded', 'false');
       }
 
       function openDrawer(drawerEl, triggerBtn) {
@@ -2849,6 +2959,58 @@ var MP3_TRACKS = [
           }
         });
       }
+
+      if (mobileSidebarBtn) {
+        mobileSidebarBtn.addEventListener('click', function() {
+          if (mobileSidebarDrawer && mobileSidebarDrawer.classList.contains('is-open')) closeAllDrawers();
+          else openDrawer(mobileSidebarDrawer, mobileSidebarBtn);
+        });
+      }
+      if (document.getElementById('mobile-sidebar-close')) {
+        document.getElementById('mobile-sidebar-close').addEventListener('click', closeAllDrawers);
+      }
+      if (document.getElementById('mobile-open-data-btn')) {
+        document.getElementById('mobile-open-data-btn').addEventListener('click', function() {
+          openDrawer(dataDrawer, dataDrawerBtn);
+        });
+      }
+      if (document.getElementById('mobile-open-appearance-btn')) {
+        document.getElementById('mobile-open-appearance-btn').addEventListener('click', function() {
+          renderBgSlots();
+          openDrawer(appearanceDrawer, appearanceDrawerBtn);
+        });
+      }
+
+      var pickerCardEl = randomPickerSelect ? randomPickerSelect.closest('.side-panel-card') : null;
+      var pickerHomeParent = pickerCardEl ? pickerCardEl.parentNode : null;
+      var pickerHomeNext = pickerCardEl ? pickerCardEl.nextSibling : null;
+      var mobilePickerSlot = document.getElementById('mobile-sidebar-picker-slot');
+
+      var mp3WidgetEl = document.querySelector('.mp3-widget');
+      var mp3HomeParent = mp3WidgetEl ? mp3WidgetEl.parentNode : null;
+      var mp3HomeNext = mp3WidgetEl ? mp3WidgetEl.nextSibling : null;
+      var mobileMp3Slot = document.getElementById('mobile-sidebar-mp3-slot');
+
+      function syncSidebarWidgetsForViewport() {
+        var isMobile = window.matchMedia('(max-width: 768px)').matches;
+        if (pickerCardEl && pickerHomeParent && mobilePickerSlot) {
+          if (isMobile) {
+            if (pickerCardEl.parentNode !== mobilePickerSlot) mobilePickerSlot.appendChild(pickerCardEl);
+          } else {
+            if (pickerCardEl.parentNode !== pickerHomeParent) pickerHomeParent.insertBefore(pickerCardEl, pickerHomeNext);
+          }
+        }
+        if (mp3WidgetEl && mp3HomeParent && mobileMp3Slot) {
+          if (isMobile) {
+            if (mp3WidgetEl.parentNode !== mobileMp3Slot) mobileMp3Slot.appendChild(mp3WidgetEl);
+          } else {
+            if (mp3WidgetEl.parentNode !== mp3HomeParent) mp3HomeParent.insertBefore(mp3WidgetEl, mp3HomeNext);
+          }
+        }
+      }
+
+      syncSidebarWidgetsForViewport();
+      window.addEventListener('resize', syncSidebarWidgetsForViewport);
 
       if (document.getElementById('data-drawer-close')) {
         document.getElementById('data-drawer-close').addEventListener('click', closeAllDrawers);
@@ -2993,66 +3155,6 @@ var MP3_TRACKS = [
 
       applyAppearance();
       renderBgSlots();
-
-      // ===== LEFT SIDEBAR MINI CALENDAR =====
-      var miniCalDate = new Date(2026, 11, 1);
-      function renderMiniCalendar() {
-        var titleEl = document.getElementById('mini-cal-title');
-        var gridEl = document.getElementById('mini-cal-grid');
-        if (!titleEl || !gridEl) return;
-        var year = miniCalDate.getFullYear();
-        var month = miniCalDate.getMonth();
-        titleEl.textContent = (month + 1) + ' / ' + year;
-        gridEl.innerHTML = '';
-        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function(w) {
-          var wd = document.createElement('div');
-          wd.className = 'mini-cal-wd';
-          wd.textContent = w;
-          gridEl.appendChild(wd);
-        });
-        var firstWeekday = new Date(year, month, 1).getDay();
-        var daysInMonth = new Date(year, month + 1, 0).getDate();
-        var prevMonthDays = new Date(year, month, 0).getDate();
-        var now = new Date();
-
-        for (var i = firstWeekday - 1; i >= 0; i--) {
-          var prevCell = document.createElement('div');
-          prevCell.className = 'mini-cal-day is-other';
-          prevCell.textContent = String(prevMonthDays - i);
-          gridEl.appendChild(prevCell);
-        }
-
-        for (var d = 1; d <= daysInMonth; d++) {
-          var cell = document.createElement('div');
-          var isToday = now.getFullYear() === year && now.getMonth() === month && now.getDate() === d;
-          cell.className = 'mini-cal-day' + (isToday ? ' is-today' : '');
-          cell.textContent = String(d);
-          gridEl.appendChild(cell);
-        }
-
-        var totalCells = gridEl.children.length - 7;
-        var trailing = (7 - (totalCells % 7)) % 7;
-        for (var t = 1; t <= trailing; t++) {
-          var nextCell = document.createElement('div');
-          nextCell.className = 'mini-cal-day is-other';
-          nextCell.textContent = String(t);
-          gridEl.appendChild(nextCell);
-        }
-      }
-
-      if (document.getElementById('mini-cal-prev')) {
-        document.getElementById('mini-cal-prev').addEventListener('click', function() {
-          miniCalDate.setMonth(miniCalDate.getMonth() - 1);
-          renderMiniCalendar();
-        });
-      }
-      if (document.getElementById('mini-cal-next')) {
-        document.getElementById('mini-cal-next').addEventListener('click', function() {
-          miniCalDate.setMonth(miniCalDate.getMonth() + 1);
-          renderMiniCalendar();
-        });
-      }
-      renderMiniCalendar();
 
       // ===== RANDOM FILM PICKER =====
       var randomPickerSelect = document.getElementById('random-picker-list-select');
