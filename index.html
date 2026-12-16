@@ -1891,6 +1891,291 @@
         grid-template-columns: 1fr;
       }
     }
+  
+    /* Inline Detail View (Replaces Review & Browse Detail Popups) */
+    .detail-view-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-floating-back-btn {
+      position: fixed;
+      bottom: 26px;
+      left: 252px;
+      z-index: 95;
+      padding: 6px 12px;
+      border: 1.5px solid var(--ink-rule);
+      background: var(--paper-card);
+      color: var(--ink-dark);
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(38, 34, 30, 0.22);
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-floating-back-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .detail-floating-back-btn:hover {
+      background: var(--ink-dark);
+      color: var(--paper-card);
+    }
+
+    .detail-hero-wrapper {
+      position: relative;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+    }
+
+    .detail-banner-slot {
+      width: 100%;
+      height: 170px;
+      background: #4e4d4b;
+      border-bottom: 1px solid var(--ink-rule);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-banner-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-banner-placeholder {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .detail-hero-body {
+      display: grid;
+      grid-template-columns: 162px minmax(0, 1fr);
+      gap: 18px;
+      padding: 14px 18px 18px;
+      align-items: start;
+    }
+
+    .detail-poster-col {
+      margin-top: -86px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .detail-poster-frame {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      border: 1.5px solid var(--ink-rule);
+      background: #0d0d0d;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .detail-poster-frame img.poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .detail-main-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink-dark);
+    }
+
+    .detail-subline {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .detail-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .detail-tagline {
+      font-style: italic;
+      font-size: 0.78rem;
+      color: var(--ink-dark);
+      margin-top: 2px;
+    }
+
+    .detail-synopsis {
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--ink-dark);
+      margin-top: 2px;
+    }
+
+    .detail-genres-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .detail-genre-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      color: var(--ink-dark);
+      font-size: 0.68rem;
+      border-radius: 3px;
+      text-transform: lowercase;
+    }
+
+    .detail-actions-bar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .detail-user-review-box {
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-input);
+      padding: 14px 16px;
+    }
+
+    .detail-user-review-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .detail-user-review-heading {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .detail-user-review-date {
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+
+    .detail-user-review-text {
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-line;
+      color: var(--ink-dark);
+    }
+
+    .detail-popular-section {
+      margin-top: 4px;
+    }
+
+    .detail-popular-heading {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--ink-rule);
+      margin-bottom: 10px;
+    }
+
+    .popular-review-item {
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--ink-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .popular-review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .popular-review-user {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .popular-review-stars {
+      font-size: 0.78rem;
+      color: var(--ink-dark);
+      letter-spacing: 0.04em;
+    }
+
+    .popular-review-body {
+      font-size: 0.78rem;
+      line-height: 1.52;
+      color: var(--ink-dark);
+      white-space: pre-line;
+    }
+
+    .popular-review-likes {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .detail-floating-back-btn {
+        left: 16px;
+        bottom: 18px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .detail-floating-back-btn {
+        left: 12px;
+        bottom: 54px;
+      }
+      .detail-banner-slot {
+        height: 120px;
+      }
+      .detail-hero-body {
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 12px;
+        padding: 10px 12px 14px;
+      }
+      .detail-poster-col {
+        margin-top: -54px;
+      }
+      .detail-main-title {
+        font-size: 1.45rem;
+      }
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1956,6 +2241,48 @@
             </div>
             <div id="browse-grid" class="poster-wall-grid"></div>
           </section>
+
+          <!-- Inline Movie / Show Detail View -->
+          <section id="detail-view" class="view-panel is-hidden" aria-label="Entry details">
+            <button id="detail-floating-back-btn" class="detail-floating-back-btn" type="button">← back</button>
+            <div class="detail-view-panel">
+              <div class="detail-hero-wrapper">
+                <div id="dv-banner-slot" class="detail-banner-slot">
+                  <span class="detail-banner-placeholder">BANNER</span>
+                </div>
+                <div class="detail-hero-body">
+                  <div class="detail-poster-col">
+                    <div id="dv-poster-slot" class="detail-poster-frame"></div>
+                  </div>
+                  <div class="detail-meta-col">
+                    <h2 id="dv-title" class="detail-main-title"></h2>
+                    <div id="dv-subline" class="detail-subline"></div>
+                    <div id="dv-rating-row" class="detail-rating-row" style="display:none;"></div>
+                    <div id="dv-tagline" class="detail-tagline" style="display:none;"></div>
+                    <p id="dv-synopsis" class="detail-synopsis"></p>
+                    <div id="dv-genres" class="detail-genres-row"></div>
+                    <div id="dv-actions" class="detail-actions-bar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="dv-user-review-box" class="detail-user-review-box" style="display:none;">
+                <div class="detail-user-review-head">
+                  <span class="detail-user-review-heading">Your review</span>
+                  <span id="dv-watched-date" class="detail-user-review-date"></span>
+                </div>
+                <div id="dv-user-review-text" class="detail-user-review-text"></div>
+              </div>
+
+              <div class="detail-popular-section">
+                <h3 class="detail-popular-heading">Popular Reviews</h3>
+                <div id="dv-popular-reviews-list">
+                  <p class="empty-note">Loading reviews...</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
 
           <!-- 1. Movie View (Default Main View: Favorite Films, Liked Films, Watched Films) -->
           <div id="home-view" class="view-panel">
@@ -2355,57 +2682,7 @@
     </div>
   </div>
 
-  <!-- Entry Review Modal -->
-  <div id="review-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-panel view-popup-panel">
-      <button id="review-close" class="modal-close" type="button" aria-label="Close popup">&times;</button>
-      <img id="modal-banner-img" class="view-banner-img" alt="" style="display:none;" />
-      <div class="review-panel">
-        <div id="modal-poster" class="modal-poster"></div>
-        <div class="modal-details">
-          <h3 id="modal-title" class="modal-title"></h3>
-          <p id="modal-sub" class="modal-sub"></p>
-          <div class="modal-rating-line">
-            <span id="modal-rating"></span>
-            <span id="modal-liked-badge" class="pink-heart"></span>
-          </div>
-          <p id="modal-synopsis" class="modal-sub"></p>
-          <div id="modal-review" class="modal-review"></div>
-          <div id="modal-actions" class="modal-actions">
-            <button id="edit-movie-btn" class="retro-btn retro-btn-primary" type="button">Edit Entry</button>
-            <button id="remove-from-list-modal-btn" class="retro-btn" type="button" style="display:none;">Remove from List</button>
-            <button id="delete-movie-btn" class="retro-btn retro-btn-danger" type="button">Remove Entry</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Browse Item Detail Modal -->
-  <div id="browse-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bd-title">
-    <div class="modal-panel view-popup-panel">
-      <button id="bd-close" class="modal-close" type="button" aria-label="Close details">&times;</button>
-      <img id="bd-banner" class="view-banner-img" alt="" style="display:none;" />
-      <div class="review-panel">
-        <div id="bd-poster" class="modal-poster"></div>
-        <div class="modal-details">
-          <div class="title-line">
-            <h3 id="bd-title" class="modal-title"></h3>
-            <span id="bd-badge" class="media-badge"></span>
-          </div>
-          <p id="bd-meta" class="modal-sub"></p>
-          <p id="bd-director" class="modal-sub"></p>
-          <div id="bd-desc" class="modal-review" style="border-top:none; padding-top:4px; margin-top:0;"></div>
-          <div class="modal-actions">
-            <button id="bd-log-btn" class="retro-btn retro-btn-primary" type="button">Log</button>
-            <button id="bd-watchlist-btn" class="retro-btn" type="button">Add to Watchlist</button>
-            <button id="bd-add-list-btn" class="retro-btn" type="button">Add to Lists</button>
-            <button id="bd-remove-list-btn" class="retro-btn retro-btn-danger" type="button" style="display:none;">Remove from List</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Add to List Picker Modal -->
   <div id="add-to-list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="atl-title">
@@ -2570,6 +2847,7 @@
           </div>
         </div>
         <div class="form-submit-row">
+          <button id="delete-movie-btn" class="retro-btn retro-btn-danger" type="button" style="margin-right:auto; display:none;">Remove Entry</button>
           <button id="cancel-log-btn" class="retro-btn" type="button">Cancel</button>
           <button id="submit-movie-btn" class="retro-btn retro-btn-primary" type="submit">Save Entry</button>
         </div>
@@ -3386,13 +3664,18 @@ var MP3_TRACKS = [
 
       // ===== CENTER PANEL VIEW SWITCHING =====
       var centerHeading = document.getElementById('center-main-heading');
+      var centerHeroDivider = document.getElementById('center-hero-divider');
+      var currentActiveView = 'home';
+      var detailOpenedFromSearch = false;
+
       var viewSections = {
         home: document.getElementById('home-view'),
         shows: document.getElementById('shows-view'),
         lists: document.getElementById('lists-view'),
         calendar: document.getElementById('calendar-view'),
         guide: document.getElementById('guide-view'),
-        browse: document.getElementById('browse-view')
+        browse: document.getElementById('browse-view'),
+        detail: document.getElementById('detail-view')
       };
 
       var navTabButtons = {
@@ -3409,10 +3692,12 @@ var MP3_TRACKS = [
         lists: 'Lists',
         calendar: 'Watch Calendar',
         guide: 'Archive Guide',
-        browse: 'Search Results'
+        browse: 'Search Results',
+        detail: ''
       };
 
       function switchView(viewName) {
+        currentActiveView = viewName;
         Object.keys(viewSections).forEach(function(key) {
           var el = viewSections[key];
           if (el) el.classList.toggle('is-hidden', key !== viewName);
@@ -3423,9 +3708,24 @@ var MP3_TRACKS = [
           if (btn) btn.classList.toggle('is-active', key === viewName);
         });
 
-        if (centerHeading && viewTitles[viewName]) {
-          centerHeading.textContent = viewTitles[viewName];
+        var isDetail = viewName === 'detail';
+        if (centerHeading) {
+          centerHeading.style.display = isDetail ? 'none' : '';
+          if (!isDetail && viewTitles[viewName]) {
+            centerHeading.textContent = viewTitles[viewName];
+          }
         }
+        if (centerHeroDivider) {
+          centerHeroDivider.style.display = isDetail ? 'none' : '';
+        }
+
+        var floatingBackBtn = document.getElementById('detail-floating-back-btn');
+        if (floatingBackBtn) {
+          floatingBackBtn.classList.toggle('is-visible', isDetail && detailOpenedFromSearch);
+        }
+
+        var centerPanelEl = document.getElementById('center-panel');
+        if (centerPanelEl) centerPanelEl.scrollTop = 0;
 
         if (viewName === 'calendar') renderCalendarView();
         if (viewName === 'lists') renderListsView();
@@ -3945,7 +4245,25 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== TRAKT SEARCH =====
+      // ===== TRAKT API HELPERS (SEARCH, PEOPLE, SEASONS, REVIEWS) =====
+      function traktHeaders() {
+        return {
+          'Content-Type': 'application/json',
+          'trakt-api-version': '2',
+          'trakt-api-key': TRAKT_CLIENT_ID
+        };
+      }
+
+      function formatRuntimeMinutes(mins) {
+        var n = Number(mins) || 0;
+        if (n <= 0) return '';
+        var h = Math.floor(n / 60);
+        var m = n % 60;
+        if (h > 0 && m > 0) return h + 'h' + (m < 10 ? '0' : '') + m + 'm';
+        if (h > 0) return h + 'h';
+        return m + 'm';
+      }
+
       async function fetchTraktSearch(query, mediaType) {
         if (!TRAKT_CLIENT_ID || !query.trim()) return [];
         var endpoint = mediaType === 'show' ? 'show' : 'movie';
@@ -3953,11 +4271,7 @@ var MP3_TRACKS = [
         try {
           var response = await fetch(url, {
             method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'trakt-api-version': '2',
-              'trakt-api-key': TRAKT_CLIENT_ID
-            }
+            headers: traktHeaders()
           });
           if (!response.ok) return [];
           var data = await response.json();
@@ -3966,12 +4280,20 @@ var MP3_TRACKS = [
             var item = entry[endpoint] || entry.movie || entry.show || {};
             var posterList = item.images && item.images.poster ? item.images.poster : [];
             var fanartList = item.images && item.images.fanart ? item.images.fanart : [];
+            var ids = item.ids || {};
             return {
               type: endpoint,
+              traktId: ids.slug || ids.trakt || '',
               title: item.title || '',
               year: Number(item.year) || '',
+              tagline: item.tagline || '',
               description: item.overview || '',
+              genres: Array.isArray(item.genres) ? item.genres : [],
+              runtime: Number(item.runtime) || 0,
+              airedEpisodes: Number(item.aired_episodes) || 0,
               director: '',
+              seasonsCount: 0,
+              episodesCount: Number(item.aired_episodes) || 0,
               posterUrl: normalizeTraktUrl(posterList[0] || ''),
               bannerUrl: normalizeTraktUrl(fanartList[0] || '')
             };
@@ -3981,166 +4303,569 @@ var MP3_TRACKS = [
         }
       }
 
-      // ===== BROWSE DETAIL MODAL =====
-      var browseDetailModal = document.getElementById('browse-detail-modal');
-      var activeBrowseCandidate = null;
+      async function fetchTraktExtraDetails(traktId, mediaType) {
+        if (!TRAKT_CLIENT_ID || !traktId) return {};
+        var plural = mediaType === 'show' ? 'shows' : 'movies';
+        var result = { director: '', seasonsCount: 0, episodesCount: 0 };
 
-      function openBrowseDetail(item) {
-        if (!browseDetailModal) return;
-        activeBrowseCandidate = item;
-
-        var titleEl = document.getElementById('bd-title');
-        if (titleEl) titleEl.textContent = item.title;
-
-        var badge = document.getElementById('bd-badge');
-        if (badge) {
-          badge.textContent = item.type === 'show' ? 'Show' : 'Movie';
-          badge.className = 'media-badge';
-        }
-
-        var metaEl = document.getElementById('bd-meta');
-        if (metaEl) metaEl.textContent = item.year ? 'Year: ' + item.year : '';
-
-        var directorEl = document.getElementById('bd-director');
-        if (directorEl) directorEl.textContent = item.director ? 'Director / Creator: ' + item.director : '';
-
-        var descEl = document.getElementById('bd-desc');
-        if (descEl) descEl.textContent = item.description || 'No description available.';
-
-        var bannerEl = document.getElementById('bd-banner');
-        if (bannerEl) {
-          if (item.bannerUrl) {
-            bannerEl.src = item.bannerUrl;
-            bannerEl.alt = item.title + ' banner';
-            bannerEl.style.display = 'block';
-            bannerEl.onerror = function() { bannerEl.style.display = 'none'; };
-          } else {
-            bannerEl.removeAttribute('src');
-            bannerEl.style.display = 'none';
-          }
-        }
-
-        var posterEl = document.getElementById('bd-poster');
-        if (posterEl) {
-          posterEl.innerHTML = '';
-          if (item.posterUrl) {
-            var img = document.createElement('img');
-            img.className = 'poster-img';
-            img.src = item.posterUrl;
-            img.alt = item.title + ' poster';
-            img.onerror = function() {
-              posterEl.innerHTML = '';
-              posterEl.appendChild(createFallbackPoster(item));
-            };
-            posterEl.appendChild(img);
-          } else {
-            posterEl.appendChild(createFallbackPoster(item));
-          }
-        }
-
-        var bdRemoveListBtn = document.getElementById('bd-remove-list-btn');
-        if (bdRemoveListBtn) {
-          bdRemoveListBtn.style.display = (item.listRef && typeof item.listItemIndex === 'number') ? 'inline-flex' : 'none';
-        }
-
-        browseDetailModal.classList.add('is-open');
-      }
-
-      function closeBrowseDetail() {
-        if (browseDetailModal) browseDetailModal.classList.remove('is-open');
-      }
-
-      if (document.getElementById('bd-remove-list-btn')) {
-        document.getElementById('bd-remove-list-btn').addEventListener('click', function() {
-          if (!activeBrowseCandidate || !activeBrowseCandidate.listRef) return;
-          var cand = activeBrowseCandidate;
-          askConfirm(
-            'Remove from List?',
-            'Remove "' + cand.title + '" from "' + cand.listRef.name + '"?',
-            function() {
-              cand.listRef.items.splice(cand.listItemIndex, 1);
-              saveLists(lists);
-              closeBrowseDetail();
-              renderListsView();
-              refreshRandomPickerOptions();
-            }
-          );
-        });
-      }
-
-      if (document.getElementById('bd-close')) document.getElementById('bd-close').addEventListener('click', closeBrowseDetail);
-      if (browseDetailModal) {
-        browseDetailModal.addEventListener('click', function(e) {
-          if (e.target === browseDetailModal) closeBrowseDetail();
-        });
-      }
-
-      if (document.getElementById('bd-log-btn')) {
-        document.getElementById('bd-log-btn').addEventListener('click', function() {
-          if (!activeBrowseCandidate) return;
-          var cand = activeBrowseCandidate;
-          closeBrowseDetail();
-          openLogModal(null);
-          if (document.getElementById('media-type-input')) document.getElementById('media-type-input').value = cand.type === 'show' ? 'show' : 'movie';
-          if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = cand.title;
-          if (document.getElementById('year-input') && cand.year) document.getElementById('year-input').value = cand.year;
-          if (document.getElementById('poster-name-input') && cand.posterUrl) document.getElementById('poster-name-input').value = cand.posterUrl;
-          if (document.getElementById('banner-url-input') && cand.bannerUrl) document.getElementById('banner-url-input').value = cand.bannerUrl;
-          if (document.getElementById('description-input') && cand.description) document.getElementById('description-input').value = cand.description;
-        });
-      }
-
-      if (document.getElementById('bd-watchlist-btn')) {
-        document.getElementById('bd-watchlist-btn').addEventListener('click', function() {
-          if (!activeBrowseCandidate) return;
-          var cand = activeBrowseCandidate;
-
-          if (cand.type === 'show') {
-            var existsShow = showWatchlist.some(function(x) {
-              return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title);
-            });
-            if (!existsShow) {
-              showWatchlist.push({
-                id: 'show-wl-' + Date.now(),
-                type: 'show',
-                title: cand.title,
-                year: cand.year || '',
-                posterSrc: cand.posterUrl || '',
-                bannerSrc: cand.bannerUrl || '',
-                description: cand.description || '',
-                director: cand.director || ''
+        try {
+          var peopleRes = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/people', {
+            method: 'GET',
+            headers: traktHeaders()
+          });
+          if (peopleRes.ok) {
+            var peopleData = await peopleRes.json();
+            var crew = peopleData && peopleData.crew ? peopleData.crew : {};
+            var directors = [];
+            if (Array.isArray(crew.directing)) {
+              crew.directing.forEach(function(p) {
+                if (p && p.person && p.person.name && (!p.job || /director/i.test(p.job))) {
+                  if (directors.indexOf(p.person.name) === -1) directors.push(p.person.name);
+                }
               });
-              saveShowWatchlist(showWatchlist);
-              renderShowsView();
-              alert('Added "' + cand.title + '" to Shows Watchlist.');
-            } else {
-              alert('"' + cand.title + '" is already in your Shows Watchlist.');
             }
-            return;
+            if (directors.length === 0 && mediaType === 'show' && Array.isArray(crew.creating)) {
+              crew.creating.forEach(function(p) {
+                if (p && p.person && p.person.name && directors.indexOf(p.person.name) === -1) {
+                  directors.push(p.person.name);
+                }
+              });
+            }
+            if (directors.length > 0) {
+              result.director = directors.slice(0, 2).join(', ');
+            }
           }
+        } catch (e) {}
 
-          var watchlist = lists.find(function(l) { return l.name.toLowerCase() === 'watchlist'; });
-          if (!watchlist) {
-            watchlist = { id: 'list-' + Date.now(), name: 'Watchlist', coverSrc: '', bannerSrc: '', items: [] };
-            lists.unshift(watchlist);
-          }
-          var exists = watchlist.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
-          if (!exists) {
-            watchlist.items.push({
+        if (mediaType === 'show') {
+          try {
+            var seasonsRes = await fetch('https://api.trakt.tv/shows/' + encodeURIComponent(traktId) + '/seasons?extended=full', {
+              method: 'GET',
+              headers: traktHeaders()
+            });
+            if (seasonsRes.ok) {
+              var seasonsData = await seasonsRes.json();
+              if (Array.isArray(seasonsData)) {
+                var regularSeasons = seasonsData.filter(function(s) { return Number(s.number) > 0; });
+                result.seasonsCount = regularSeasons.length;
+                var epSum = 0;
+                regularSeasons.forEach(function(s) {
+                  epSum += Number(s.aired_episodes || s.episode_count || 0);
+                });
+                if (epSum > 0) result.episodesCount = epSum;
+              }
+            }
+          } catch (e) {}
+        }
+
+        return result;
+      }
+
+      async function fetchTraktPopularReviews(traktId, mediaType) {
+        if (!TRAKT_CLIENT_ID || !traktId) return [];
+        var plural = mediaType === 'show' ? 'shows' : 'movies';
+        try {
+          var res = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/comments/likes?limit=8', {
+            method: 'GET',
+            headers: traktHeaders()
+          });
+          if (!res.ok) return [];
+          var data = await res.json();
+          if (!Array.isArray(data)) return [];
+          return data.map(function(c) {
+            var user = c.user || {};
+            var rating10 = Number(c.user_rating || (user && user.rating) || 0);
+            var stars5 = rating10 > 0 ? Math.round(rating10) / 2 : 0;
+            return {
+              username: user.username || user.name || 'trakt_user',
+              comment: c.comment || '',
+              likes: Number(c.likes) || 0,
+              stars: stars5
+            };
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      // ===== INLINE DETAIL VIEW (LOGGED ENTRIES & SEARCH RESULTS) =====
+      var activeBrowseCandidate = null;
+      var activeDetailToken = 0;
+
+      function addCandidateToWatchlist(cand) {
+        if (!cand) return;
+        if (cand.type === 'show') {
+          var existsShow = showWatchlist.some(function(x) {
+            return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title);
+          });
+          if (!existsShow) {
+            showWatchlist.push({
+              id: 'show-wl-' + Date.now(),
+              type: 'show',
               title: cand.title,
               year: cand.year || '',
-              type: 'movie',
               posterSrc: cand.posterUrl || '',
               bannerSrc: cand.bannerUrl || '',
-              description: cand.description || ''
+              description: cand.description || '',
+              director: cand.director || '',
+              tagline: cand.tagline || '',
+              genres: cand.genres || [],
+              seasonsCount: cand.seasonsCount || 0,
+              episodesCount: cand.episodesCount || 0,
+              traktId: cand.traktId || ''
             });
-            saveLists(lists);
-            renderListsView();
-            refreshRandomPickerOptions();
-            alert('Added "' + cand.title + '" to Watchlist.');
+            saveShowWatchlist(showWatchlist);
+            renderShowsView();
+            alert('Added "' + cand.title + '" to Shows Watchlist.');
           } else {
-            alert('"' + cand.title + '" is already in your Watchlist.');
+            alert('"' + cand.title + '" is already in your Shows Watchlist.');
           }
+          return;
+        }
+
+        var watchlist = lists.find(function(l) { return l.name.toLowerCase() === 'watchlist'; });
+        if (!watchlist) {
+          watchlist = { id: 'list-' + Date.now(), name: 'Watchlist', coverSrc: '', bannerSrc: '', items: [] };
+          lists.unshift(watchlist);
+        }
+        var exists = watchlist.items.some(function(x) { return normalizeTitleKey(x.title) === normalizeTitleKey(cand.title); });
+        if (!exists) {
+          watchlist.items.push({
+            title: cand.title,
+            year: cand.year || '',
+            type: 'movie',
+            posterSrc: cand.posterUrl || '',
+            bannerSrc: cand.bannerUrl || '',
+            description: cand.description || ''
+          });
+          saveLists(lists);
+          renderListsView();
+          refreshRandomPickerOptions();
+          alert('Added "' + cand.title + '" to Watchlist.');
+        } else {
+          alert('"' + cand.title + '" is already in your Watchlist.');
+        }
+      }
+
+      function buildDetailSublineText(data) {
+        var parts = [];
+        if (data.year) parts.push(String(data.year));
+        if (data.director) parts.push('Directed by ' + data.director);
+        if (data.type === 'show') {
+          var showParts = [];
+          if (Number(data.seasonsCount) > 0) {
+            showParts.push(data.seasonsCount + (Number(data.seasonsCount) === 1 ? ' Season' : ' Seasons'));
+          }
+          if (Number(data.episodesCount) > 0) {
+            showParts.push(data.episodesCount + (Number(data.episodesCount) === 1 ? ' Episode' : ' Episodes'));
+          }
+          if (showParts.length > 0) parts.push(showParts.join(' · '));
+        } else {
+          var rt = formatRuntimeMinutes(data.runtime);
+          if (rt) parts.push(rt);
+        }
+        return parts.join(' - ');
+      }
+
+      function renderPopularReviewsIntoContainer(reviewsList) {
+        var container = document.getElementById('dv-popular-reviews-list');
+        if (!container) return;
+        if (!Array.isArray(reviewsList) || reviewsList.length === 0) {
+          container.innerHTML = '<p class="empty-note">No public Trakt reviews found for this title yet.</p>';
+          return;
+        }
+        container.innerHTML = '';
+        reviewsList.forEach(function(rev) {
+          var itemEl = document.createElement('div');
+          itemEl.className = 'popular-review-item';
+          var starsHtml = rev.stars > 0 ? '<span class="popular-review-stars">' + escapeHtml(formatStars(rev.stars)) + '</span>' : '';
+          itemEl.innerHTML =
+            '<div class="popular-review-top">' +
+              '<span class="popular-review-user">@' + escapeHtml(rev.username) + '</span>' +
+              starsHtml +
+            '</div>' +
+            '<div class="popular-review-body">' + escapeHtml(rev.comment) + '</div>' +
+            '<div class="popular-review-likes">╰┈➤ ♡ ' + escapeHtml(String(rev.likes)) + '</div>';
+          container.appendChild(itemEl);
+        });
+      }
+
+      async function openInlineDetailView(options) {
+        var token = ++activeDetailToken;
+        var isLogged = Boolean(options.isLogged && options.movie);
+        var movie = options.movie || null;
+        var item = options.item || null;
+        var listContext = options.listContext || (item && item.listRef ? { listRef: item.listRef, listItemIndex: item.listItemIndex } : null);
+        detailOpenedFromSearch = Boolean(options.fromSearch);
+
+        var data = isLogged ? {
+          type: movie.type === 'show' ? 'show' : 'movie',
+          title: movie.title || '',
+          year: movie.year || '',
+          director: movie.director || '',
+          tagline: movie.tagline || '',
+          description: movie.description || '',
+          genres: Array.isArray(movie.genres) ? movie.genres : [],
+          runtime: Number(movie.runtime) || 0,
+          seasonsCount: Number(movie.seasonsCount) || 0,
+          episodesCount: Number(movie.episodesCount) || 0,
+          posterUrl: movie.posterSrc || movie.fileName || '',
+          bannerUrl: movie.bannerSrc || '',
+          traktId: movie.traktId || ''
+        } : {
+          type: item.type === 'show' ? 'show' : 'movie',
+          title: item.title || '',
+          year: item.year || '',
+          director: item.director || '',
+          tagline: item.tagline || '',
+          description: item.description || '',
+          genres: Array.isArray(item.genres) ? item.genres : [],
+          runtime: Number(item.runtime) || 0,
+          seasonsCount: Number(item.seasonsCount) || 0,
+          episodesCount: Number(item.episodesCount) || 0,
+          posterUrl: item.posterUrl || item.posterSrc || '',
+          bannerUrl: item.bannerUrl || item.bannerSrc || '',
+          traktId: item.traktId || ''
+        };
+
+        activeMovieId = isLogged ? movie.id : null;
+        activeBrowseCandidate = isLogged ? null : {
+          type: data.type,
+          title: data.title,
+          year: data.year,
+          director: data.director,
+          tagline: data.tagline,
+          description: data.description,
+          genres: data.genres,
+          runtime: data.runtime,
+          seasonsCount: data.seasonsCount,
+          episodesCount: data.episodesCount,
+          posterUrl: data.posterUrl,
+          bannerUrl: data.bannerUrl,
+          traktId: data.traktId,
+          listRef: listContext ? listContext.listRef : null,
+          listItemIndex: listContext ? listContext.listItemIndex : undefined
+        };
+
+        // Banner
+        var bannerSlot = document.getElementById('dv-banner-slot');
+        if (bannerSlot) {
+          bannerSlot.innerHTML = '';
+          if (data.bannerUrl) {
+            var bImg = document.createElement('img');
+            bImg.src = data.bannerUrl;
+            bImg.alt = data.title + ' banner';
+            bImg.onerror = function() {
+              bannerSlot.innerHTML = '<span class="detail-banner-placeholder">BANNER</span>';
+            };
+            bannerSlot.appendChild(bImg);
+          } else {
+            bannerSlot.innerHTML = '<span class="detail-banner-placeholder">BANNER</span>';
+          }
+        }
+
+        // Poster
+        var posterSlot = document.getElementById('dv-poster-slot');
+        if (posterSlot) {
+          posterSlot.innerHTML = '';
+          if (data.posterUrl) {
+            var pImg = document.createElement('img');
+            pImg.className = 'poster-img';
+            pImg.src = data.posterUrl;
+            pImg.alt = data.title + ' poster';
+            pImg.onerror = function() {
+              posterSlot.innerHTML = '';
+              posterSlot.appendChild(createFallbackPoster({ title: data.title, year: data.year }));
+            };
+            posterSlot.appendChild(pImg);
+          } else {
+            posterSlot.appendChild(createFallbackPoster({ title: data.title, year: data.year }));
+          }
+          appendPosterOverlayFrame(posterSlot);
+        }
+
+        // Title & Subline
+        var titleEl = document.getElementById('dv-title');
+        if (titleEl) titleEl.textContent = data.title;
+        var sublineEl = document.getElementById('dv-subline');
+        if (sublineEl) sublineEl.textContent = buildDetailSublineText(data);
+
+        // User Rating Row (logged only)
+        var ratingRow = document.getElementById('dv-rating-row');
+        if (ratingRow) {
+          if (isLogged) {
+            var rNum = Number(movie.rating) || 0;
+            var rParts = [];
+            if (rNum > 0) rParts.push(escapeHtml(formatStars(rNum)) + ' (' + rNum + ' / 5)');
+            if (movie.liked) rParts.push('<span class="pink-heart">♥</span>');
+            if (rParts.length > 0) {
+              ratingRow.innerHTML = rParts.join(' ');
+              ratingRow.style.display = 'flex';
+            } else {
+              ratingRow.style.display = 'none';
+            }
+          } else {
+            ratingRow.style.display = 'none';
+          }
+        }
+
+        // Tagline, Synopsis, Genres
+        var taglineEl = document.getElementById('dv-tagline');
+        if (taglineEl) {
+          if (data.tagline) {
+            taglineEl.textContent = data.tagline;
+            taglineEl.style.display = 'block';
+          } else {
+            taglineEl.style.display = 'none';
+          }
+        }
+
+        var synopsisEl = document.getElementById('dv-synopsis');
+        if (synopsisEl) synopsisEl.textContent = data.description || '';
+
+        var genresEl = document.getElementById('dv-genres');
+        if (genresEl) {
+          genresEl.innerHTML = '';
+          (data.genres || []).forEach(function(g) {
+            var pill = document.createElement('span');
+            pill.className = 'detail-genre-pill';
+            pill.textContent = g;
+            genresEl.appendChild(pill);
+          });
+        }
+
+        // Action Buttons (Image 1 vs Image 3)
+        var actionsEl = document.getElementById('dv-actions');
+        if (actionsEl) {
+          actionsEl.innerHTML = '';
+          if (isLogged) {
+            var editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'retro-btn';
+            editBtn.textContent = 'Edit Entry';
+            editBtn.addEventListener('click', function() {
+              var target = movies.find(function(m) { return m.id === movie.id; });
+              if (target) openLogModal(target);
+            });
+            actionsEl.appendChild(editBtn);
+
+            if (listContext && listContext.listRef) {
+              var remListBtn = document.createElement('button');
+              remListBtn.type = 'button';
+              remListBtn.className = 'retro-btn';
+              remListBtn.textContent = 'Remove from List';
+              remListBtn.addEventListener('click', function() {
+                var removedTitle = (listContext.listRef.items[listContext.listItemIndex] && listContext.listRef.items[listContext.listItemIndex].title) || 'this item';
+                askConfirm(
+                  'Remove from List?',
+                  'Remove "' + removedTitle + '" from "' + listContext.listRef.name + '"?',
+                  function() {
+                    listContext.listRef.items.splice(listContext.listItemIndex, 1);
+                    saveLists(lists);
+                    refreshRandomPickerOptions();
+                    switchView('lists');
+                  }
+                );
+              });
+              actionsEl.appendChild(remListBtn);
+            }
+          } else {
+            var logBtn = document.createElement('button');
+            logBtn.type = 'button';
+            logBtn.className = 'retro-btn';
+            logBtn.textContent = 'log';
+            logBtn.addEventListener('click', function() {
+              if (!activeBrowseCandidate) return;
+              var cand = activeBrowseCandidate;
+              openLogModal(null, cand);
+              if (document.getElementById('media-type-input')) document.getElementById('media-type-input').value = cand.type === 'show' ? 'show' : 'movie';
+              if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = cand.title;
+              if (document.getElementById('year-input') && cand.year) document.getElementById('year-input').value = cand.year;
+              if (document.getElementById('director-input') && cand.director) document.getElementById('director-input').value = cand.director;
+              if (document.getElementById('poster-name-input') && cand.posterUrl) document.getElementById('poster-name-input').value = cand.posterUrl;
+              if (document.getElementById('banner-url-input') && cand.bannerUrl) document.getElementById('banner-url-input').value = cand.bannerUrl;
+              if (document.getElementById('description-input') && cand.description) document.getElementById('description-input').value = cand.description;
+              syncEntryBannerPreview(cand.bannerUrl || '');
+            });
+            actionsEl.appendChild(logBtn);
+
+            var wlBtn = document.createElement('button');
+            wlBtn.type = 'button';
+            wlBtn.className = 'retro-btn';
+            wlBtn.textContent = 'add to watchlist';
+            wlBtn.addEventListener('click', function() {
+              if (activeBrowseCandidate) addCandidateToWatchlist(activeBrowseCandidate);
+            });
+            actionsEl.appendChild(wlBtn);
+
+            var addListBtn = document.createElement('button');
+            addListBtn.type = 'button';
+            addListBtn.className = 'retro-btn';
+            addListBtn.textContent = 'add to lists';
+            addListBtn.addEventListener('click', function() {
+              if (activeBrowseCandidate) openAddToListPicker(activeBrowseCandidate);
+            });
+            actionsEl.appendChild(addListBtn);
+
+            if (listContext && listContext.listRef) {
+              var remBtn = document.createElement('button');
+              remBtn.type = 'button';
+              remBtn.className = 'retro-btn retro-btn-danger';
+              remBtn.textContent = 'remove from list';
+              remBtn.addEventListener('click', function() {
+                askConfirm(
+                  'Remove from List?',
+                  'Remove "' + data.title + '" from "' + listContext.listRef.name + '"?',
+                  function() {
+                    listContext.listRef.items.splice(listContext.listItemIndex, 1);
+                    saveLists(lists);
+                    refreshRandomPickerOptions();
+                    switchView('lists');
+                  }
+                );
+              });
+              actionsEl.appendChild(remBtn);
+            }
+          }
+        }
+
+        // User Review Box (logged entries only)
+        var userReviewBox = document.getElementById('dv-user-review-box');
+        if (userReviewBox) {
+          if (isLogged) {
+            userReviewBox.style.display = 'block';
+            var dateEl = document.getElementById('dv-watched-date');
+            if (dateEl) dateEl.textContent = movie.watchedDate ? 'Watched ' + movie.watchedDate : '';
+            var textEl = document.getElementById('dv-user-review-text');
+            if (textEl) textEl.textContent = movie.review || 'No written thoughts yet.';
+          } else {
+            userReviewBox.style.display = 'none';
+          }
+        }
+
+        // Reset Popular Reviews placeholder & show view immediately
+        var popContainer = document.getElementById('dv-popular-reviews-list');
+        if (popContainer) popContainer.innerHTML = '<p class="empty-note">Loading reviews...</p>';
+        switchView('detail');
+
+        // Background enrichment from Trakt (director, tagline, genres, runtime/seasons, banner, popular reviews)
+        var resolvedTraktId = data.traktId;
+        var needsMeta = !data.director || !data.tagline || !(data.genres && data.genres.length) ||
+          (data.type === 'show' ? !data.seasonsCount : !data.runtime) || !data.bannerUrl;
+
+        if (!resolvedTraktId || needsMeta) {
+          var matches = await fetchTraktSearch(data.title, data.type);
+          if (token !== activeDetailToken) return;
+          var best = matches.find(function(r) {
+            return r.title.toLowerCase() === data.title.toLowerCase() && (!data.year || String(r.year) === String(data.year));
+          }) || matches[0];
+
+          if (best) {
+            if (!resolvedTraktId) resolvedTraktId = best.traktId;
+            if (!data.tagline && best.tagline) data.tagline = best.tagline;
+            if (!data.description && best.description) data.description = best.description;
+            if ((!data.genres || data.genres.length === 0) && best.genres && best.genres.length) data.genres = best.genres;
+            if (!data.runtime && best.runtime) data.runtime = best.runtime;
+            if (!data.episodesCount && best.episodesCount) data.episodesCount = best.episodesCount;
+            if (!data.bannerUrl && best.bannerUrl) {
+              data.bannerUrl = best.bannerUrl;
+              if (bannerSlot) {
+                bannerSlot.innerHTML = '<img src="' + escapeHtml(data.bannerUrl) + '" alt="' + escapeHtml(data.title) + ' banner" />';
+              }
+            }
+            if (!data.posterUrl && best.posterUrl) {
+              data.posterUrl = best.posterUrl;
+              if (posterSlot) {
+                posterSlot.innerHTML = '<img class="poster-img" src="' + escapeHtml(data.posterUrl) + '" alt="' + escapeHtml(data.title) + ' poster" />';
+                appendPosterOverlayFrame(posterSlot);
+              }
+            }
+          }
+        }
+
+        if (resolvedTraktId && (!data.director || (data.type === 'show' && !data.seasonsCount))) {
+          var extra = await fetchTraktExtraDetails(resolvedTraktId, data.type);
+          if (token !== activeDetailToken) return;
+          if (!data.director && extra.director) data.director = extra.director;
+          if (!data.seasonsCount && extra.seasonsCount) data.seasonsCount = extra.seasonsCount;
+          if (!data.episodesCount && extra.episodesCount) data.episodesCount = extra.episodesCount;
+        }
+
+        // Persist enriched fields back to logged movie if applicable
+        if (isLogged && movie) {
+          var changed = false;
+          if (resolvedTraktId && !movie.traktId) { movie.traktId = resolvedTraktId; changed = true; }
+          if (data.director && !movie.director) { movie.director = data.director; changed = true; }
+          if (data.tagline && !movie.tagline) { movie.tagline = data.tagline; changed = true; }
+          if (data.description && !movie.description) { movie.description = data.description; changed = true; }
+          if (data.genres && data.genres.length && (!movie.genres || !movie.genres.length)) { movie.genres = data.genres; changed = true; }
+          if (data.runtime && !movie.runtime) { movie.runtime = data.runtime; changed = true; }
+          if (data.seasonsCount && !movie.seasonsCount) { movie.seasonsCount = data.seasonsCount; changed = true; }
+          if (data.episodesCount && !movie.episodesCount) { movie.episodesCount = data.episodesCount; changed = true; }
+          if (data.bannerUrl && !movie.bannerSrc) { movie.bannerSrc = data.bannerUrl; changed = true; }
+          if (changed) saveMovies(movies);
+        } else if (activeBrowseCandidate) {
+          activeBrowseCandidate.traktId = resolvedTraktId;
+          activeBrowseCandidate.director = data.director;
+          activeBrowseCandidate.tagline = data.tagline;
+          activeBrowseCandidate.description = data.description;
+          activeBrowseCandidate.genres = data.genres;
+          activeBrowseCandidate.runtime = data.runtime;
+          activeBrowseCandidate.seasonsCount = data.seasonsCount;
+          activeBrowseCandidate.episodesCount = data.episodesCount;
+          activeBrowseCandidate.bannerUrl = data.bannerUrl;
+          activeBrowseCandidate.posterUrl = data.posterUrl;
+        }
+
+        // Re-render enriched metadata
+        if (sublineEl) sublineEl.textContent = buildDetailSublineText(data);
+        if (taglineEl && data.tagline) {
+          taglineEl.textContent = data.tagline;
+          taglineEl.style.display = 'block';
+        }
+        if (synopsisEl && data.description) synopsisEl.textContent = data.description;
+        if (genresEl && data.genres && data.genres.length) {
+          genresEl.innerHTML = '';
+          data.genres.forEach(function(g) {
+            var pill = document.createElement('span');
+            pill.className = 'detail-genre-pill';
+            pill.textContent = g;
+            genresEl.appendChild(pill);
+          });
+        }
+
+        // Fetch Popular Reviews
+        if (resolvedTraktId) {
+          var reviews = await fetchTraktPopularReviews(resolvedTraktId, data.type);
+          if (token !== activeDetailToken) return;
+          renderPopularReviewsIntoContainer(reviews);
+        } else {
+          renderPopularReviewsIntoContainer([]);
+        }
+      }
+
+      function openBrowseDetail(item, opts) {
+        openInlineDetailView({
+          isLogged: false,
+          item: item,
+          fromSearch: Boolean(opts && opts.fromSearch)
+        });
+      }
+
+      function openReviewModal(movie, listContext) {
+        openInlineDetailView({
+          isLogged: true,
+          movie: movie,
+          listContext: listContext || null,
+          fromSearch: false
+        });
+      }
+
+      var detailFloatingBackBtn = document.getElementById('detail-floating-back-btn');
+      if (detailFloatingBackBtn) {
+        detailFloatingBackBtn.addEventListener('click', function() {
+          detailOpenedFromSearch = false;
+          switchView('browse');
         });
       }
 
@@ -4264,7 +4989,7 @@ var MP3_TRACKS = [
             body.className = 'card-body';
             var badgeText = item.type === 'show' ? 'Show' : 'Movie';
             body.innerHTML = '<div class="title-line"><div class="movie-title">' + escapeHtml(item.title) + '</div><span class="media-badge">' + badgeText + '</span></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
-            card.addEventListener('click', function() { openBrowseDetail(item); });
+            card.addEventListener('click', function() { openBrowseDetail(item, { fromSearch: true }); });
             card.appendChild(body);
             browseGrid.appendChild(card);
           });
@@ -4329,6 +5054,7 @@ var MP3_TRACKS = [
       var bannerUrlInput = document.getElementById('banner-url-input');
       var entryBannerPreviewWrap = document.getElementById('entry-banner-preview-wrap');
       var entryBannerPreview = document.getElementById('entry-banner-preview');
+      var pendingTraktMeta = null;
 
       function syncEntryBannerPreview(src) {
         if (!entryBannerPreviewWrap || !entryBannerPreview) return;
@@ -4384,16 +5110,19 @@ var MP3_TRACKS = [
         });
       }
 
-      function openLogModal(entryToEdit) {
+      function openLogModal(entryToEdit, prefillMeta) {
         if (!logModal) return;
         uploadedPosterDataUrl = '';
         uploadedBannerDataUrl = '';
+        pendingTraktMeta = prefillMeta || null;
         if (posterFileInput) posterFileInput.value = '';
         if (bannerFileInput) bannerFileInput.value = '';
+        var delBtn = document.getElementById('delete-movie-btn');
 
         if (entryToEdit) {
           editingMovieId = entryToEdit.id;
           if (logTitle) logTitle.textContent = 'Edit Entry';
+          if (delBtn) delBtn.style.display = 'inline-flex';
           if (mediaTypeInput) mediaTypeInput.value = entryToEdit.type === 'show' ? 'show' : 'movie';
           if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = entryToEdit.title || '';
           if (document.getElementById('year-input')) document.getElementById('year-input').value = entryToEdit.year || '';
@@ -4410,6 +5139,7 @@ var MP3_TRACKS = [
         } else {
           editingMovieId = null;
           if (logTitle) logTitle.textContent = 'Log Entry';
+          if (delBtn) delBtn.style.display = 'none';
           if (movieForm) movieForm.reset();
           if (document.getElementById('watch-date-input')) document.getElementById('watch-date-input').valueAsDate = new Date();
           syncEntryBannerPreview('');
@@ -4474,13 +5204,35 @@ var MP3_TRACKS = [
               var info = document.createElement('div');
               info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
               btn.appendChild(info);
-              btn.addEventListener('click', function() {
+              btn.addEventListener('click', async function() {
                 if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = item.title;
                 if (document.getElementById('year-input') && item.year) document.getElementById('year-input').value = item.year;
                 if (document.getElementById('poster-name-input') && item.posterUrl) document.getElementById('poster-name-input').value = item.posterUrl;
-                if (document.getElementById('banner-url-input') && item.bannerUrl) document.getElementById('banner-url-input').value = item.bannerUrl;
+                if (document.getElementById('banner-url-input') && item.bannerUrl) {
+                  document.getElementById('banner-url-input').value = item.bannerUrl;
+                  syncEntryBannerPreview(item.bannerUrl);
+                }
                 if (document.getElementById('description-input') && item.description) document.getElementById('description-input').value = item.description;
+                pendingTraktMeta = {
+                  traktId: item.traktId || '',
+                  tagline: item.tagline || '',
+                  genres: item.genres || [],
+                  runtime: item.runtime || 0,
+                  seasonsCount: item.seasonsCount || 0,
+                  episodesCount: item.episodesCount || 0
+                };
                 traktResultsBox.classList.remove('is-open');
+                if (traktStatus) traktStatus.textContent = 'Fetching credits...';
+                if (item.traktId) {
+                  var extra = await fetchTraktExtraDetails(item.traktId, item.type);
+                  if (extra.director && document.getElementById('director-input')) {
+                    document.getElementById('director-input').value = extra.director;
+                  }
+                  if (pendingTraktMeta) {
+                    if (extra.seasonsCount) pendingTraktMeta.seasonsCount = extra.seasonsCount;
+                    if (extra.episodesCount) pendingTraktMeta.episodesCount = extra.episodesCount;
+                  }
+                }
                 if (traktStatus) traktStatus.textContent = 'Filled';
               });
               traktResultsBox.appendChild(btn);
@@ -4490,127 +5242,24 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== ENTRY REVIEW MODAL =====
-      var reviewModal = document.getElementById('review-modal');
-      var activeReviewListContext = null;
-      var removeFromListModalBtn = document.getElementById('remove-from-list-modal-btn');
-
-      if (removeFromListModalBtn) {
-        removeFromListModalBtn.addEventListener('click', function() {
-          if (!activeReviewListContext || !activeReviewListContext.listRef) return;
-          var ctx = activeReviewListContext;
-          var removedTitle = (ctx.listRef.items[ctx.listItemIndex] && ctx.listRef.items[ctx.listItemIndex].title) || 'this item';
-          askConfirm(
-            'Remove from List?',
-            'Remove "' + removedTitle + '" from "' + ctx.listRef.name + '"?',
-            function() {
-              ctx.listRef.items.splice(ctx.listItemIndex, 1);
-              saveLists(lists);
-              activeReviewListContext = null;
-              closeReviewModal();
-              renderListsView();
-              refreshRandomPickerOptions();
-            }
-          );
-        });
-      }
-
-      function openReviewModal(movie, listContext) {
-        if (!reviewModal) return;
-        activeMovieId = movie.id;
-        activeReviewListContext = listContext || null;
-        if (removeFromListModalBtn) {
-          removeFromListModalBtn.style.display = (listContext && listContext.listRef) ? 'inline-flex' : 'none';
-        }
-        if (document.getElementById('modal-title')) document.getElementById('modal-title').textContent = movie.title;
-        if (document.getElementById('modal-sub')) {
-          var metaParts = [];
-          if (movie.year) metaParts.push(movie.year);
-          if (movie.director) metaParts.push(movie.director);
-          if (movie.watchedDate) metaParts.push('Watched ' + movie.watchedDate);
-          document.getElementById('modal-sub').textContent = metaParts.join(' · ');
-        }
-        if (document.getElementById('modal-rating')) {
-          var ratingNum = Number(movie.rating) || 0;
-          document.getElementById('modal-rating').textContent = ratingNum > 0 ? formatStars(ratingNum) + ' (' + ratingNum + ' / 5)' : '';
-        }
-        if (document.getElementById('modal-liked-badge')) document.getElementById('modal-liked-badge').textContent = movie.liked ? '♥' : '';
-        if (document.getElementById('modal-synopsis')) document.getElementById('modal-synopsis').textContent = movie.description || '';
-        if (document.getElementById('modal-review')) document.getElementById('modal-review').textContent = movie.review || 'No written thoughts yet.';
-
-        var bannerImg = document.getElementById('modal-banner-img');
-        if (bannerImg) {
-          if (movie.bannerSrc) {
-            bannerImg.src = movie.bannerSrc;
-            bannerImg.alt = movie.title + ' banner';
-            bannerImg.style.display = 'block';
-          } else {
-            bannerImg.removeAttribute('src');
-            bannerImg.style.display = 'none';
-          }
-        }
-
-        var posterBox = document.getElementById('modal-poster');
-        if (posterBox) {
-          posterBox.innerHTML = '';
-          var src = movie.posterSrc || movie.fileName || '';
-          if (src) {
-            var img = document.createElement('img');
-            img.className = 'poster-img';
-            img.src = src;
-            img.alt = movie.title + ' poster';
-            img.onerror = function() {
-              posterBox.innerHTML = '';
-              posterBox.appendChild(createFallbackPoster(movie));
-            };
-            posterBox.appendChild(img);
-          } else {
-            posterBox.appendChild(createFallbackPoster(movie));
-          }
-        }
-
-        reviewModal.classList.add('is-open');
-      }
-
-      function closeReviewModal() {
-        if (reviewModal) reviewModal.classList.remove('is-open');
-      }
-
-      if (document.getElementById('review-close')) {
-        document.getElementById('review-close').addEventListener('click', function() {
-          activeMovieId = null;
-          closeReviewModal();
-        });
-      }
-      if (reviewModal) {
-        reviewModal.addEventListener('click', function(e) {
-          if (e.target === reviewModal) {
-            activeMovieId = null;
-            closeReviewModal();
-          }
-        });
-      }
-      if (document.getElementById('edit-movie-btn')) {
-        document.getElementById('edit-movie-btn').addEventListener('click', function() {
-          if (!activeMovieId) return;
-          var target = movies.find(function(m) { return m.id === activeMovieId; });
-          if (!target) return;
-          closeReviewModal();
-          openLogModal(target);
-        });
-      }
+      // ===== REMOVE ENTRY INSIDE EDIT ENTRY MODAL =====
       if (document.getElementById('delete-movie-btn')) {
         document.getElementById('delete-movie-btn').addEventListener('click', function() {
-          if (!activeMovieId) return;
-          var target = movies.find(function(m) { return m.id === activeMovieId; });
-          askConfirm('Delete Entry?', target ? 'Delete "' + target.title + '"?' : 'Delete this entry?', function() {
-            movies = movies.filter(function(m) { return m.id !== activeMovieId; });
-            favOrder = favOrder.filter(function(id) { return id !== activeMovieId; });
+          var targetId = editingMovieId || activeMovieId;
+          if (!targetId) return;
+          var target = movies.find(function(m) { return m.id === targetId; });
+          var returnView = (target && target.type === 'show') ? 'shows' : 'home';
+          askConfirm('Remove Entry?', target ? 'Remove "' + target.title + '" from your archive?' : 'Remove this entry?', function() {
+            movies = movies.filter(function(m) { return m.id !== targetId; });
+            favOrder = favOrder.filter(function(id) { return id !== targetId; });
             saveFavOrder(favOrder);
             saveMovies(movies);
             activeMovieId = null;
-            closeReviewModal();
+            closeLogModal();
             renderAll();
+            if (currentActiveView === 'detail') {
+              switchView(returnView);
+            }
           });
         });
       }
@@ -4635,6 +5284,8 @@ var MP3_TRACKS = [
           var finalPoster = uploadedPosterDataUrl || posterVal;
           var finalBanner = uploadedBannerDataUrl || bannerVal;
 
+          var savedEntryRef = null;
+          var extraMeta = pendingTraktMeta || {};
           if (editingMovieId) {
             var idx = movies.findIndex(function(m) { return m.id === editingMovieId; });
             if (idx !== -1) {
@@ -4651,13 +5302,20 @@ var MP3_TRACKS = [
                 fileName: posterVal,
                 bannerSrc: finalBanner,
                 description: descVal,
+                tagline: extraMeta.tagline || existing.tagline || '',
+                genres: (extraMeta.genres && extraMeta.genres.length) ? extraMeta.genres : (existing.genres || []),
+                runtime: extraMeta.runtime || existing.runtime || 0,
+                seasonsCount: extraMeta.seasonsCount || existing.seasonsCount || 0,
+                episodesCount: extraMeta.episodesCount || existing.episodesCount || 0,
+                traktId: extraMeta.traktId || existing.traktId || '',
                 liked: formLikedState,
                 favorite: formFavoriteState,
                 review: reviewVal
               };
+              savedEntryRef = movies[idx];
             }
           } else {
-            movies.unshift({
+            savedEntryRef = {
               id: typeVal + '-' + Date.now(),
               type: typeVal,
               title: title,
@@ -4669,15 +5327,26 @@ var MP3_TRACKS = [
               fileName: posterVal,
               bannerSrc: finalBanner,
               description: descVal,
+              tagline: extraMeta.tagline || '',
+              genres: extraMeta.genres || [],
+              runtime: extraMeta.runtime || 0,
+              seasonsCount: extraMeta.seasonsCount || 0,
+              episodesCount: extraMeta.episodesCount || 0,
+              traktId: extraMeta.traktId || '',
               liked: formLikedState,
               favorite: formFavoriteState,
               review: reviewVal
-            });
+            };
+            movies.unshift(savedEntryRef);
           }
 
+          pendingTraktMeta = null;
           saveMovies(movies);
           closeLogModal();
           renderAll();
+          if (savedEntryRef && currentActiveView === 'detail') {
+            openReviewModal(savedEntryRef);
+          }
         });
       }
 
