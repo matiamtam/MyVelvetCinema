@@ -879,9 +879,12 @@
       background: var(--paper-input);
       border: 1px solid var(--ink-rule);
       overflow: hidden;
+      transition: padding 0.15s ease, aspect-ratio 0.15s ease;
     }
 
     .poster-frame img.poster-img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -895,7 +898,37 @@
       height: 100%;
       object-fit: fill;
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
+    }
+
+    /* When an outer decorative frame is active, expand the frame box slightly and pad the poster inward so the frame sits around the poster without covering it */
+    .poster-frame.has-outer-frame {
+      aspect-ratio: auto;
+      padding: clamp(10px, 9%, 18px);
+      overflow: visible;
+    }
+
+    .poster-frame.has-outer-frame img.poster-img,
+    .poster-frame.has-outer-frame .poster-fallback {
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--ink-rule);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Detail view poster stays clean at 2:3 with subtle outer border padding when framed */
+    .detail-poster-frame.has-outer-frame {
+      aspect-ratio: 2 / 3;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .detail-poster-frame.has-outer-frame img.poster-img,
+    .detail-poster-frame.has-outer-frame .poster-fallback {
+      aspect-ratio: auto;
+      width: 100%;
+      height: 100%;
     }
 
     .poster-fallback {
@@ -5808,12 +5841,19 @@ var MP3_TRACKS = [
       }
 
       function appendPosterOverlayFrame(container) {
-        if (!currentPosterFrame || currentPosterFrame === 'none') return;
+        if (!currentPosterFrame || currentPosterFrame === 'none') {
+          container.classList.remove('has-outer-frame');
+          return;
+        }
+        container.classList.add('has-outer-frame');
         var overlay = document.createElement('img');
         overlay.src = currentPosterFrame;
         overlay.alt = '';
         overlay.className = 'poster-overlay-frame';
-        overlay.addEventListener('error', function() { overlay.remove(); });
+        overlay.addEventListener('error', function() {
+          overlay.remove();
+          container.classList.remove('has-outer-frame');
+        });
         container.appendChild(overlay);
       }
 
