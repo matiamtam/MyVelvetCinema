@@ -1916,21 +1916,86 @@
     }
   
 
-    /* Focus Timer View (Center Panel) */
-    .focus-timer-panel {
-      position: relative;
+    /* Reading Log & Session Cards */
+    .reading-log-card {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      background: var(--paper-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      text-align: left;
+      color: var(--ink-dark);
+    }
+
+    .reading-log-cover {
+      width: 76px;
+      aspect-ratio: 2 / 3;
+      background: #0d0d0d;
+      border: 1px solid var(--ink-rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #f4f1ea;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .reading-log-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reading-log-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .reading-log-author {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .reading-log-meta {
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+
+    .reading-log-notes {
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      white-space: pre-line;
+    }
+
+    .reading-log-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    /* Reading Timer View */
+    .reading-timer-panel {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      min-height: 440px;
-      padding: 16px 20px 24px;
-      border: 1.5px solid var(--ink-rule);
-      background: var(--paper-bg);
-      gap: 20px;
+      gap: 18px;
+      padding: 8px 0 18px;
+      text-align: center;
     }
 
-    .focus-timer-top-bar {
+    .timer-top-bar {
       width: 100%;
       display: flex;
       align-items: center;
@@ -1938,93 +2003,50 @@
       gap: 10px;
     }
 
-    .focus-timer-clock-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-    }
-
-    .focus-timer-clock {
+    .timer-clock-display {
       font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(3.2rem, 7vw, 4.8rem);
+      font-size: clamp(3rem, 8vw, 4.6rem);
       font-weight: 700;
       line-height: 1;
       letter-spacing: 0.04em;
       color: var(--ink-dark);
+      padding: 10px 24px;
+      border: 1.5px solid var(--ink-rule);
+      background: var(--paper-bg);
     }
 
-    .focus-timer-preset-label {
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      letter-spacing: 0.03em;
-    }
-
-    .focus-timer-gif-box {
-      width: 100%;
-      max-width: 300px;
+    .timer-gif-frame {
+      width: 240px;
+      max-width: 100%;
       aspect-ratio: 4 / 3;
-      border: 1px solid var(--ink-rule);
-      background: var(--paper-card);
+      border: 1.5px solid var(--ink-rule);
+      background: var(--paper-input);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
     }
 
-    .focus-timer-gif-img {
+    .timer-gif-frame img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
 
-    .focus-timer-gif-fallback {
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      text-align: center;
-      padding: 12px;
-      line-height: 1.5;
-    }
-
-    .focus-timer-bottom-controls {
-      width: 100%;
+    .timer-preset-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .focus-timer-action-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .focus-timer-custom-bar {
-      display: none;
-      align-items: center;
       justify-content: center;
       gap: 6px;
-      flex-wrap: wrap;
-      padding: 8px 10px;
-      border: 1px solid var(--ink-rule);
-      background: var(--paper-card);
     }
 
-    .focus-timer-custom-bar.is-open {
+    .timer-controls-row {
       display: flex;
-    }
-
-    .focus-timer-mins-input {
-      width: 78px !important;
-      text-align: center;
-      padding: 5px 7px !important;
-      font-size: 0.76rem !important;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
     }
 
     /* Inline Detail View (Replaces Review & Browse Detail Popups) */
@@ -2323,17 +2345,13 @@
 
     <!-- Top Navigation Bar -->
     <nav class="top-nav-strip" aria-label="Primary navigation">
-      <button id="home-nav-btn" class="nav-brand-cell is-active" type="button" data-view="home" title="Home">
-        <img src="velvetcake.jpg" alt="Velvet" onerror="this.style.display='none'" />
-        <span>the archive</span>
-      </button>
-
       <div class="nav-links-group">
+        <button id="guide-nav-btn" class="nav-tab-btn" type="button" data-view="guide">guide</button>
+        <button id="books-nav-btn" class="nav-tab-btn" type="button" data-view="books">books</button>
         <button id="movies-nav-btn" class="nav-tab-btn is-active" type="button" data-view="home">movie</button>
-        <button id="shows-nav-btn" class="nav-tab-btn" type="button" data-view="shows">show</button>
+        <button id="shows-nav-btn" class="nav-tab-btn" type="button" data-view="shows">shows</button>
         <button id="lists-nav-btn" class="nav-tab-btn" type="button" data-view="lists">lists</button>
         <button id="calendar-nav-btn" class="nav-tab-btn" type="button" data-view="calendar">calendar</button>
-        <button id="guide-nav-btn" class="nav-tab-btn" type="button" data-view="guide">guide</button>
       </div>
 
       <div class="nav-right-controls">
@@ -2355,7 +2373,6 @@
         </div>
         <button id="data-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">data</button>
         <button id="appearance-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">appearance</button>
-        <button id="open-timer-btn" class="retro-btn" type="button" title="Focus Timer">timer</button>
         <button id="open-log-btn" class="retro-btn retro-btn-primary" type="button">+ log</button>
       </div>
     </nav>
@@ -2420,50 +2437,44 @@
           </section>
 
 
-          <!-- Focus Timer View -->
-          <section id="timer-view" class="view-panel is-hidden" aria-label="Focus timer">
-            <div class="focus-timer-panel">
-              <div class="focus-timer-top-bar">
-                <button id="timer-back-btn" class="retro-btn" type="button">← back</button>
-                <span id="timer-state-badge" class="movie-meta">ready</span>
+          <!-- Books ("Reading Log") View -->
+          <section id="books-view" class="view-panel is-hidden" aria-label="Reading Log">
+            <div class="section-header">
+              <h2 class="section-heading">Reading Log</h2>
+              <div class="section-controls">
+                <button id="open-reading-timer-btn" class="retro-btn" type="button">timer</button>
+                <button id="open-reading-log-modal-btn" class="retro-btn retro-btn-primary" type="button">log</button>
+              </div>
+            </div>
+            <div id="reading-logs-list"></div>
+          </section>
+
+          <!-- Customizable Reading Timer View -->
+          <section id="reading-timer-view" class="view-panel is-hidden" aria-label="Reading Timer">
+            <div class="reading-timer-panel">
+              <div class="timer-top-bar">
+                <button id="timer-back-btn" class="retro-btn" type="button">&larr; back</button>
+                <span id="timer-preset-label" class="movie-meta">25 min session</span>
               </div>
 
-              <div class="focus-timer-clock-wrap">
-                <div id="focus-timer-display" class="focus-timer-clock">25:00</div>
-                <div id="focus-timer-preset-info" class="focus-timer-preset-label">25 min session</div>
+              <div id="timer-clock-display" class="timer-clock-display">25:00</div>
+
+              <div class="timer-gif-frame">
+                <img id="reading-timer-gif" src="reading-timer.gif" alt="Reading animation" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <span class="side-panel-placeholder" style="display:none; border:none; background:none;">Place your GIF as <code>reading-timer.gif</code></span>
               </div>
 
-              <div class="focus-timer-gif-box">
-                <img
-                  id="focus-timer-gif"
-                  class="focus-timer-gif-img"
-                  src="./timer-animation.gif"
-                  alt="Timer animation"
-                />
+              <div class="timer-preset-row" aria-label="Preset durations">
+                <button type="button" class="retro-btn timer-preset-btn is-active" data-minutes="15">15m</button>
+                <button type="button" class="retro-btn timer-preset-btn is-active" data-minutes="25">25m</button>
+                <button type="button" class="retro-btn timer-preset-btn" data-minutes="45">45m</button>
+                <button type="button" class="retro-btn timer-preset-btn" data-minutes="60">60m</button>
               </div>
 
-              <div class="focus-timer-bottom-controls">
-                <div id="focus-timer-custom-bar" class="focus-timer-custom-bar" role="group" aria-label="Change timer duration">
-                  <button type="button" class="retro-btn timer-preset-btn" data-mins="25">25m</button>
-                  <button type="button" class="retro-btn timer-preset-btn" data-mins="45">45m</button>
-                  <button type="button" class="retro-btn timer-preset-btn" data-mins="60">60m</button>
-                  <input
-                    id="focus-timer-custom-mins"
-                    class="focus-timer-mins-input"
-                    type="number"
-                    min="1"
-                    max="999"
-                    value="25"
-                    aria-label="Custom minutes"
-                  />
-                  <button id="focus-timer-apply-mins-btn" class="retro-btn retro-btn-primary" type="button">Set</button>
-                </div>
-
-                <div class="focus-timer-action-row">
-                  <button id="focus-timer-start-btn" class="retro-btn retro-btn-primary" type="button">Start</button>
-                  <button id="focus-timer-change-btn" class="retro-btn" type="button">Change Time</button>
-                  <button id="focus-timer-pause-btn" class="retro-btn" type="button">Pause</button>
-                </div>
+              <div class="timer-controls-row">
+                <button id="timer-start-btn" class="retro-btn retro-btn-primary" type="button">start</button>
+                <button id="timer-change-time-btn" class="retro-btn" type="button">change time</button>
+                <button id="timer-pause-btn" class="retro-btn" type="button">pause</button>
               </div>
             </div>
           </section>
@@ -2642,7 +2653,7 @@
             </div>
           </div>
 
-          <div class="side-panel-card" id="side-panel-3-box" aria-label="Side panel 3">
+          <div class="side-panel-card" id="side-panel-3-box">
             <div id="side-panel-3-media">
               <div class="side-panel-placeholder">Upload an image for Side Panel 3 under Appearance.</div>
             </div>
@@ -2934,22 +2945,91 @@
     </div>
   </div>
 
+  <!-- Reading Session Log Modal (Open Library Search + Session Details) -->
+  <div id="reading-log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rl-title">
+    <div class="modal-panel">
+      <button id="rl-close" class="modal-close" type="button" aria-label="Close reading session log">&times;</button>
+      <h3 id="rl-title" class="form-title">Log Reading Session</h3>
+      <p class="form-hint">Search Open Library to pick a book, or enter details manually and log your reading session.</p>
+
+      <div class="trakt-search-box">
+        <div class="trakt-search-label">
+          <span>Search Book via Open Library</span>
+          <span id="openlib-status" class="movie-meta"></span>
+        </div>
+        <input
+          id="openlib-search-input"
+          type="search"
+          placeholder="Search book title or author on Open Library..."
+          autocomplete="off"
+        />
+        <div id="openlib-results" class="trakt-results"></div>
+      </div>
+
+      <form id="reading-session-form">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="rl-book-title">Book Title *</label>
+            <input id="rl-book-title" type="text" required placeholder="e.g., The Phantom of the Opera" />
+          </div>
+          <div class="field">
+            <label for="rl-book-author">Author</label>
+            <input id="rl-book-author" type="text" placeholder="e.g., Gaston Leroux" />
+          </div>
+          <div class="field">
+            <label for="rl-date">Session Date</label>
+            <input id="rl-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="rl-duration">Duration (minutes)</label>
+            <input id="rl-duration" type="number" min="1" max="1440" value="25" />
+          </div>
+          <div class="field">
+            <label for="rl-total-pages">Total Pages (optional)</label>
+            <input id="rl-total-pages" type="number" min="1" placeholder="e.g., 267" />
+          </div>
+          <div class="field">
+            <label for="rl-start-page">Start Page</label>
+            <input id="rl-start-page" type="number" min="0" placeholder="e.g., 34" />
+          </div>
+          <div class="field">
+            <label for="rl-end-page">End Page</label>
+            <input id="rl-end-page" type="number" min="0" placeholder="e.g., 65" />
+          </div>
+          <div class="field full">
+            <label for="rl-cover-url">Cover Image URL (optional)</label>
+            <input id="rl-cover-url" type="text" placeholder="Auto-filled from Open Library or custom URL" />
+          </div>
+          <div class="field full">
+            <label for="rl-notes">Thoughts / Notes (optional)</label>
+            <textarea id="rl-notes" placeholder="Reflections, quotes, or notes from this session..."></textarea>
+          </div>
+        </div>
+        <div class="form-submit-row">
+          <button id="rl-delete-btn" class="retro-btn retro-btn-danger" type="button" style="margin-right:auto; display:none;">Delete Session</button>
+          <button id="rl-cancel-btn" class="retro-btn" type="button">Cancel</button>
+          <button id="rl-submit-btn" class="retro-btn retro-btn-primary" type="submit">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Log / Edit Modal -->
   <div id="log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-title">
     <div class="modal-panel">
       <button id="log-close" class="modal-close" type="button" aria-label="Close form">&times;</button>
       <h3 id="log-title" class="form-title">Log Entry</h3>
-      <p class="form-hint">Search Open Library to auto-fill title, year, author/director, cover &amp; description, or enter manually.</p>
+      <p class="form-hint">Search Trakt to auto-fill title, year, poster, banner &amp; description, or enter manually.</p>
 
       <div class="trakt-search-box">
         <div class="trakt-search-label">
-          <span>Auto-Fill via Open Library</span>
+          <span>Auto-Fill via Trakt</span>
           <span id="trakt-status" class="movie-meta"></span>
         </div>
         <input
           id="trakt-search-input"
           type="search"
-          placeholder="Search on Open Library..."
+          placeholder="Search movie or show on Trakt..."
           autocomplete="off"
         />
         <div id="trakt-results" class="trakt-results"></div>
@@ -3080,6 +3160,7 @@ var MP3_TRACKS = [
       var LISTS_STORAGE_KEY = 'mvc_lists_v1';
       var FAV_ORDER_STORAGE_KEY = 'mvc_fav_order_v1';
       var SHOW_WATCHLIST_STORAGE_KEY = 'mvc_show_watchlist_v1';
+      var READING_LOGS_STORAGE_KEY = 'mvc_reading_logs_v1';
 
       // ===== HELPERS =====
       function escapeHtml(str) {
@@ -3408,7 +3489,6 @@ var MP3_TRACKS = [
         var sanitizedPanels = {
           side1: await resolveImageForSync(panelMedia.side1 || '', syncKey, 'panel-side1', 540, 720),
           side2: await resolveImageForSync(panelMedia.side2 || '', syncKey, 'panel-side2', 540, 720),
-          side3: await resolveImageForSync(panelMedia.side3 || '', syncKey, 'panel-side3', 540, 720),
           banner: await resolveImageForSync(panelMedia.banner || '', syncKey, 'panel-banner', 1120, 360)
         };
 
@@ -3537,7 +3617,6 @@ var MP3_TRACKS = [
               panelMedia = {
                 side1: remote.appearance.panelMedia.side1 || '',
                 side2: remote.appearance.panelMedia.side2 || '',
-                side3: remote.appearance.panelMedia.side3 || '',
                 banner: remote.appearance.panelMedia.banner || ''
               };
               try { localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia)); } catch (e) {}
@@ -3563,7 +3642,373 @@ var MP3_TRACKS = [
         applyTheme(currentTheme);
         applyAppearance();
         renderBgSlots();
-        renderAll();
+  
+      // ===== READING LOGS (OPEN LIBRARY + SESSION LOGS, NO SEPARATE BOOKSHELF) =====
+      var readingLogs = [];
+      try {
+        var rawLogs = localStorage.getItem(READING_LOGS_STORAGE_KEY);
+        if (rawLogs) {
+          var parsedLogs = JSON.parse(rawLogs);
+          if (Array.isArray(parsedLogs)) readingLogs = parsedLogs;
+        }
+      } catch (e) {}
+
+      function saveReadingLogs() {
+        try {
+          localStorage.setItem(READING_LOGS_STORAGE_KEY, JSON.stringify(readingLogs));
+          scheduleCloudPush();
+        } catch (e) {}
+      }
+
+      var editingReadingLogId = null;
+      var readingLogsListEl = document.getElementById('reading-logs-list');
+      var readingLogModal = document.getElementById('reading-log-modal');
+      var readingSessionForm = document.getElementById('reading-session-form');
+      var openlibSearchInput = document.getElementById('openlib-search-input');
+      var openlibResultsEl = document.getElementById('openlib-results');
+      var openlibStatusEl = document.getElementById('openlib-status');
+      var openlibTimer = null;
+
+      function renderReadingLogs() {
+        if (!readingLogsListEl) return;
+        readingLogsListEl.innerHTML = '';
+        if (!Array.isArray(readingLogs) || readingLogs.length === 0) {
+          readingLogsListEl.innerHTML = '<p class="empty-note">No reading sessions logged yet. Click "log" to search Open Library and record a session.</p>';
+          return;
+        }
+        var sortedLogs = readingLogs.slice().sort(function(a, b) {
+          return (b.date || '').localeCompare(a.date || '');
+        });
+        sortedLogs.forEach(function(sess) {
+          var card = document.createElement('div');
+          card.className = 'reading-log-card';
+
+          var coverBox = document.createElement('div');
+          coverBox.className = 'reading-log-cover';
+          if (sess.coverUrl) {
+            var cImg = document.createElement('img');
+            cImg.src = sess.coverUrl;
+            cImg.alt = (sess.title || 'Book') + ' cover';
+            cImg.onerror = function() { cImg.replaceWith(document.createTextNode('cover')); };
+            coverBox.appendChild(cImg);
+          } else {
+            coverBox.textContent = 'cover';
+          }
+
+          var infoCol = document.createElement('div');
+          var pageStr = '';
+          if (sess.startPage !== '' && sess.startPage !== undefined && sess.endPage !== '' && sess.endPage !== undefined) {
+            pageStr = 'page ' + sess.startPage + ' to ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
+          } else if (sess.endPage !== '' && sess.endPage !== undefined) {
+            pageStr = 'page ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
+          }
+          var durStr = sess.duration ? (sess.duration + 'm') : '';
+          var metaLine = [durStr, pageStr].filter(Boolean).join(' - ');
+
+          infoCol.innerHTML =
+            '<div class="reading-log-title">' + escapeHtml(sess.title || 'Untitled Book') + '</div>' +
+            '<div class="reading-log-author">' + escapeHtml(sess.author || 'author') + '</div>' +
+            (metaLine ? '<div class="reading-log-meta">' + escapeHtml(metaLine) + '</div>' : '') +
+            (sess.notes ? '<div class="reading-log-notes">' + escapeHtml(sess.notes) + '</div>' : '');
+
+          var rightCol = document.createElement('div');
+          rightCol.className = 'reading-log-right';
+          var dateSpan = document.createElement('span');
+          dateSpan.textContent = sess.date || '';
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'retro-btn';
+          editBtn.textContent = 'edit';
+          editBtn.addEventListener('click', function() { openReadingLogModal(sess); });
+          rightCol.appendChild(dateSpan);
+          rightCol.appendChild(editBtn);
+
+          card.appendChild(coverBox);
+          card.appendChild(infoCol);
+          card.appendChild(rightCol);
+          readingLogsListEl.appendChild(card);
+        });
+      }
+
+      function openReadingLogModal(existingSession) {
+        if (!readingLogModal || !readingSessionForm) return;
+        readingSessionForm.reset();
+        if (openlibResultsEl) {
+          openlibResultsEl.classList.remove('is-open');
+          openlibResultsEl.innerHTML = '';
+        }
+        if (openlibStatusEl) openlibStatusEl.textContent = '';
+        var delBtn = document.getElementById('rl-delete-btn');
+
+        if (existingSession) {
+          editingReadingLogId = existingSession.id;
+          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Edit Reading Session';
+          if (delBtn) delBtn.style.display = 'inline-flex';
+          if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = existingSession.title || '';
+          if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = existingSession.author || '';
+          if (document.getElementById('rl-date')) document.getElementById('rl-date').value = existingSession.date || '';
+          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = existingSession.duration || 25;
+          if (document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = existingSession.totalPages || '';
+          if (document.getElementById('rl-start-page')) document.getElementById('rl-start-page').value = existingSession.startPage !== undefined ? existingSession.startPage : '';
+          if (document.getElementById('rl-end-page')) document.getElementById('rl-end-page').value = existingSession.endPage !== undefined ? existingSession.endPage : '';
+          if (document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = existingSession.coverUrl || '';
+          if (document.getElementById('rl-notes')) document.getElementById('rl-notes').value = existingSession.notes || '';
+        } else {
+          editingReadingLogId = null;
+          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Log Reading Session';
+          if (delBtn) delBtn.style.display = 'none';
+          if (document.getElementById('rl-date')) document.getElementById('rl-date').valueAsDate = new Date();
+          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = 25;
+        }
+        readingLogModal.classList.add('is-open');
+      }
+
+      function closeReadingLogModal() {
+        editingReadingLogId = null;
+        if (readingLogModal) readingLogModal.classList.remove('is-open');
+      }
+
+      if (document.getElementById('open-reading-log-modal-btn')) {
+        document.getElementById('open-reading-log-modal-btn').addEventListener('click', function() {
+          openReadingLogModal(null);
+        });
+      }
+      if (document.getElementById('rl-close')) document.getElementById('rl-close').addEventListener('click', closeReadingLogModal);
+      if (document.getElementById('rl-cancel-btn')) document.getElementById('rl-cancel-btn').addEventListener('click', closeReadingLogModal);
+      if (readingLogModal) {
+        readingLogModal.addEventListener('click', function(e) {
+          if (e.target === readingLogModal) closeReadingLogModal();
+        });
+      }
+
+      if (openlibSearchInput) {
+        openlibSearchInput.addEventListener('input', function() {
+          clearTimeout(openlibTimer);
+          openlibTimer = setTimeout(async function() {
+            var q = openlibSearchInput.value.trim();
+            if (!q) {
+              if (openlibResultsEl) {
+                openlibResultsEl.classList.remove('is-open');
+                openlibResultsEl.innerHTML = '';
+              }
+              if (openlibStatusEl) openlibStatusEl.textContent = '';
+              return;
+            }
+            if (openlibStatusEl) openlibStatusEl.textContent = 'Searching Open Library...';
+            try {
+              var res = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=6');
+              if (!res.ok) throw new Error('Network error');
+              var data = await res.json();
+              var docs = Array.isArray(data.docs) ? data.docs : [];
+              if (!openlibResultsEl) return;
+              openlibResultsEl.innerHTML = '';
+              if (docs.length === 0) {
+                if (openlibStatusEl) openlibStatusEl.textContent = 'No books found';
+                openlibResultsEl.classList.remove('is-open');
+                return;
+              }
+              if (openlibStatusEl) openlibStatusEl.textContent = docs.length + ' match(es)';
+              docs.forEach(function(doc) {
+                var bookTitle = doc.title || '';
+                var authorName = Array.isArray(doc.author_name) && doc.author_name.length ? doc.author_name.slice(0, 2).join(', ') : '';
+                var yearNum = doc.first_publish_year || '';
+                var pagesNum = doc.number_of_pages_median || '';
+                var coverUrl = doc.cover_i ? ('https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg') : '';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'trakt-result-btn';
+                if (coverUrl) {
+                  var img = document.createElement('img');
+                  img.src = coverUrl;
+                  img.alt = '';
+                  img.className = 'trakt-thumb';
+                  btn.appendChild(img);
+                }
+                var info = document.createElement('div');
+                info.innerHTML = '<div><strong>' + escapeHtml(bookTitle) + '</strong></div><div class="movie-meta">' + escapeHtml([authorName, yearNum].filter(Boolean).join(' · ')) + '</div>';
+                btn.appendChild(info);
+                btn.addEventListener('click', function() {
+                  if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = bookTitle;
+                  if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = authorName;
+                  if (pagesNum && document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = pagesNum;
+                  if (coverUrl && document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = coverUrl;
+                  openlibResultsEl.classList.remove('is-open');
+                  if (openlibStatusEl) openlibStatusEl.textContent = 'Selected';
+                });
+                openlibResultsEl.appendChild(btn);
+              });
+              openlibResultsEl.classList.add('is-open');
+            } catch (err) {
+              if (openlibStatusEl) openlibStatusEl.textContent = 'Open Library unavailable';
+            }
+          }, 320);
+        });
+      }
+
+      if (readingSessionForm) {
+        readingSessionForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var bTitle = document.getElementById('rl-book-title') ? document.getElementById('rl-book-title').value.trim() : '';
+          if (!bTitle) return;
+          var bAuthor = document.getElementById('rl-book-author') ? document.getElementById('rl-book-author').value.trim() : '';
+          var sDate = document.getElementById('rl-date') ? document.getElementById('rl-date').value : '';
+          var sDur = document.getElementById('rl-duration') ? Number(document.getElementById('rl-duration').value) || 0 : 0;
+          var sTotal = document.getElementById('rl-total-pages') && document.getElementById('rl-total-pages').value !== '' ? Number(document.getElementById('rl-total-pages').value) : '';
+          var sStart = document.getElementById('rl-start-page') && document.getElementById('rl-start-page').value !== '' ? Number(document.getElementById('rl-start-page').value) : '';
+          var sEnd = document.getElementById('rl-end-page') && document.getElementById('rl-end-page').value !== '' ? Number(document.getElementById('rl-end-page').value) : '';
+          var sCover = document.getElementById('rl-cover-url') ? document.getElementById('rl-cover-url').value.trim() : '';
+          var sNotes = document.getElementById('rl-notes') ? document.getElementById('rl-notes').value.trim() : '';
+
+          if (editingReadingLogId) {
+            var idx = readingLogs.findIndex(function(item) { return item.id === editingReadingLogId; });
+            if (idx !== -1) {
+              readingLogs[idx] = {
+                ...readingLogs[idx],
+                title: bTitle,
+                author: bAuthor,
+                date: sDate,
+                duration: sDur,
+                totalPages: sTotal,
+                startPage: sStart,
+                endPage: sEnd,
+                coverUrl: sCover,
+                notes: sNotes
+              };
+            }
+          } else {
+            readingLogs.unshift({
+              id: 'rl-' + Date.now(),
+              title: bTitle,
+              author: bAuthor,
+              date: sDate,
+              duration: sDur,
+              totalPages: sTotal,
+              startPage: sStart,
+              endPage: sEnd,
+              coverUrl: sCover,
+              notes: sNotes
+            });
+          }
+
+          saveReadingLogs();
+          closeReadingLogModal();
+          renderReadingLogs();
+        });
+      }
+
+      if (document.getElementById('rl-delete-btn')) {
+        document.getElementById('rl-delete-btn').addEventListener('click', function() {
+          if (!editingReadingLogId) return;
+          var delId = editingReadingLogId;
+          askConfirm('Delete Reading Session?', 'Remove this reading session from your log?', function() {
+            readingLogs = readingLogs.filter(function(item) { return item.id !== delId; });
+            saveReadingLogs();
+            closeReadingLogModal();
+            renderReadingLogs();
+          });
+        });
+      }
+
+      renderReadingLogs();
+
+      // ===== CUSTOMIZABLE READING TIMER =====
+      var timerMinutes = 25;
+      var timerSecondsLeft = 25 * 60;
+      var timerIntervalId = null;
+      var timerClockEl = document.getElementById('timer-clock-display');
+      var timerPresetLabelEl = document.getElementById('timer-preset-label');
+
+      function formatClock(totalSec) {
+        var safe = Math.max(0, Number(totalSec) || 0);
+        var mins = Math.floor(safe / 60);
+        var secs = safe % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function updateTimerDisplay() {
+        if (timerClockEl) timerClockEl.textContent = formatClock(timerSecondsLeft);
+        if (timerPresetLabelEl) timerPresetLabelEl.textContent = timerMinutes + ' min session';
+        document.querySelectorAll('.timer-preset-btn').forEach(function(b) {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === timerMinutes);
+        });
+      }
+
+      function pauseReadingTimer() {
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      }
+
+      function setTimerDurationMinutes(mins) {
+        var parsed = Number(mins);
+        if (!parsed || parsed <= 0 || isNaN(parsed)) return;
+        pauseReadingTimer();
+        timerMinutes = Math.round(parsed);
+        timerSecondsLeft = timerMinutes * 60;
+        updateTimerDisplay();
+      }
+
+      if (document.getElementById('open-reading-timer-btn')) {
+        document.getElementById('open-reading-timer-btn').addEventListener('click', function() {
+          updateTimerDisplay();
+          switchView('reading-timer');
+        });
+      }
+
+      if (document.getElementById('timer-back-btn')) {
+        document.getElementById('timer-back-btn').addEventListener('click', function() {
+          pauseReadingTimer();
+          renderReadingLogs();
+          switchView('books');
+        });
+      }
+
+      document.querySelectorAll('.timer-preset-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          setTimerDurationMinutes(btn.getAttribute('data-minutes'));
+        });
+      });
+
+      if (document.getElementById('timer-start-btn')) {
+        document.getElementById('timer-start-btn').addEventListener('click', function() {
+          if (timerIntervalId) return;
+          if (timerSecondsLeft <= 0) timerSecondsLeft = timerMinutes * 60;
+          timerIntervalId = setInterval(function() {
+            if (timerSecondsLeft > 0) {
+              timerSecondsLeft -= 1;
+              updateTimerDisplay();
+            } else {
+              pauseReadingTimer();
+              alert('Reading session finished!');
+            }
+          }, 1000);
+        });
+      }
+
+      if (document.getElementById('timer-change-time-btn')) {
+        document.getElementById('timer-change-time-btn').addEventListener('click', function() {
+          var inputVal = window.prompt('Enter timer duration in minutes (e.g., 25, 45):', String(timerMinutes));
+          if (inputVal === null) return;
+          var num = Number(inputVal);
+          if (!num || num <= 0 || isNaN(num)) {
+            alert('Please enter a valid positive number of minutes.');
+            return;
+          }
+          setTimerDurationMinutes(num);
+        });
+      }
+
+      if (document.getElementById('timer-pause-btn')) {
+        document.getElementById('timer-pause-btn').addEventListener('click', function() {
+          pauseReadingTimer();
+        });
+      }
+
+      updateTimerDisplay();
+
+      renderAll();
       }
 
       async function pullCloudSnapshot(forcePull) {
@@ -3881,17 +4326,19 @@ var MP3_TRACKS = [
 
       var viewSections = {
         home: document.getElementById('home-view'),
+        books: document.getElementById('books-view'),
+        'reading-timer': document.getElementById('reading-timer-view'),
         shows: document.getElementById('shows-view'),
         lists: document.getElementById('lists-view'),
         calendar: document.getElementById('calendar-view'),
         guide: document.getElementById('guide-view'),
-        timer: document.getElementById('timer-view'),
         browse: document.getElementById('browse-view'),
         detail: document.getElementById('detail-view')
       };
 
       var navTabButtons = {
         home: document.getElementById('movies-nav-btn'),
+        books: document.getElementById('books-nav-btn'),
         shows: document.getElementById('shows-nav-btn'),
         lists: document.getElementById('lists-nav-btn'),
         calendar: document.getElementById('calendar-nav-btn'),
@@ -3900,11 +4347,12 @@ var MP3_TRACKS = [
 
       var viewTitles = {
         home: 'Movies Archive',
+        books: 'Reading Log',
+        'reading-timer': 'Reading Timer',
         shows: 'Shows Archive',
         lists: 'Lists',
         calendar: 'Watch Calendar',
         guide: 'Archive Guide',
-        timer: 'Focus Timer',
         browse: 'Search Results',
         detail: ''
       };
@@ -3921,15 +4369,15 @@ var MP3_TRACKS = [
           if (btn) btn.classList.toggle('is-active', key === viewName);
         });
 
-        var hideCenterChrome = viewName === 'detail' || viewName === 'timer';
+        var isDetail = viewName === 'detail';
         if (centerHeading) {
-          centerHeading.style.display = hideCenterChrome ? 'none' : '';
-          if (!hideCenterChrome && viewTitles[viewName]) {
+          centerHeading.style.display = isDetail ? 'none' : '';
+          if (!isDetail && viewTitles[viewName]) {
             centerHeading.textContent = viewTitles[viewName];
           }
         }
         if (centerHeroDivider) {
-          centerHeroDivider.style.display = hideCenterChrome ? 'none' : '';
+          centerHeroDivider.style.display = isDetail ? 'none' : '';
         }
 
         var floatingBackBtn = document.getElementById('detail-floating-back-btn');
@@ -3948,6 +4396,7 @@ var MP3_TRACKS = [
       var homeBrandBtn = document.getElementById('home-nav-btn');
       if (homeBrandBtn) homeBrandBtn.addEventListener('click', function() { switchView('home'); });
       if (navTabButtons.home) navTabButtons.home.addEventListener('click', function() { switchView('home'); });
+      if (navTabButtons.books) navTabButtons.books.addEventListener('click', function() { renderReadingLogs(); switchView('books'); });
       if (navTabButtons.shows) navTabButtons.shows.addEventListener('click', function() { switchView('shows'); });
       if (navTabButtons.lists) navTabButtons.lists.addEventListener('click', function() { activeListId = null; switchView('lists'); });
       if (navTabButtons.calendar) navTabButtons.calendar.addEventListener('click', function() { switchView('calendar'); });
@@ -4027,7 +4476,7 @@ var MP3_TRACKS = [
 
       var navLinksGroup = document.querySelector('.nav-links-group');
       var mobileBottomNav = document.getElementById('mobile-bottom-nav');
-      var bottomTabIds = ['movies-nav-btn', 'shows-nav-btn', 'lists-nav-btn', 'calendar-nav-btn'];
+      var bottomTabIds = ['books-nav-btn', 'movies-nav-btn', 'lists-nav-btn', 'calendar-nav-btn'];
       var bottomTabHomeSlots = bottomTabIds.map(function(id) {
         var el = document.getElementById(id);
         return { el: el, parent: el ? el.parentNode : null, next: el ? el.nextSibling : null };
@@ -4459,40 +4908,57 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== OPEN LIBRARY API HELPERS =====
-      function buildOpenLibraryCoverUrl(coverId) {
-        if (!coverId) return '';
-        return 'https://covers.openlibrary.org/b/id/' + encodeURIComponent(String(coverId)) + '-L.jpg';
+      // ===== TRAKT API HELPERS (SEARCH, PEOPLE, SEASONS, REVIEWS) =====
+      function traktHeaders() {
+        return {
+          'Content-Type': 'application/json',
+          'trakt-api-version': '2',
+          'trakt-api-key': TRAKT_CLIENT_ID
+        };
       }
 
-      async function fetchOpenLibrarySearch(query, mediaType) {
-        var clean = String(query || '').trim();
-        if (!clean) return [];
-        var url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(clean) + '&limit=12';
+      function formatRuntimeMinutes(mins) {
+        var n = Number(mins) || 0;
+        if (n <= 0) return '';
+        var h = Math.floor(n / 60);
+        var m = n % 60;
+        if (h > 0 && m > 0) return h + 'h' + (m < 10 ? '0' : '') + m + 'm';
+        if (h > 0) return h + 'h';
+        return m + 'm';
+      }
+
+      async function fetchTraktSearch(query, mediaType) {
+        if (!TRAKT_CLIENT_ID || !query.trim()) return [];
+        var endpoint = mediaType === 'show' ? 'show' : 'movie';
+        var url = 'https://api.trakt.tv/search/' + endpoint + '?query=' + encodeURIComponent(query.trim()) + '&extended=full';
         try {
-          var response = await fetch(url);
+          var response = await fetch(url, {
+            method: 'GET',
+            headers: traktHeaders()
+          });
           if (!response.ok) return [];
           var data = await response.json();
-          var docs = Array.isArray(data && data.docs) ? data.docs : [];
-          return docs.map(function(doc) {
-            var authors = Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : '';
-            var subjects = Array.isArray(doc.subject) ? doc.subject.slice(0, 5) : [];
-            var pages = Number(doc.number_of_pages_median) || 0;
+          if (!Array.isArray(data)) return [];
+          return data.map(function(entry) {
+            var item = entry[endpoint] || entry.movie || entry.show || {};
+            var posterList = item.images && item.images.poster ? item.images.poster : [];
+            var fanartList = item.images && item.images.fanart ? item.images.fanart : [];
+            var ids = item.ids || {};
             return {
-              type: mediaType === 'show' ? 'show' : 'movie',
-              olKey: doc.key || '',
-              title: doc.title || '',
-              year: Number(doc.first_publish_year) || '',
-              tagline: '',
-              description: Array.isArray(doc.first_sentence) && doc.first_sentence.length ? String(doc.first_sentence[0]) : '',
-              genres: subjects,
-              runtime: 0,
-              pagesCount: pages,
+              type: endpoint,
+              traktId: ids.slug || ids.trakt || '',
+              title: item.title || '',
+              year: Number(item.year) || '',
+              tagline: item.tagline || '',
+              description: item.overview || '',
+              genres: Array.isArray(item.genres) ? item.genres : [],
+              runtime: Number(item.runtime) || 0,
+              airedEpisodes: Number(item.aired_episodes) || 0,
+              director: '',
               seasonsCount: 0,
-              episodesCount: 0,
-              director: authors,
-              posterUrl: buildOpenLibraryCoverUrl(doc.cover_i),
-              bannerUrl: ''
+              episodesCount: Number(item.aired_episodes) || 0,
+              posterUrl: normalizeTraktUrl(posterList[0] || ''),
+              bannerUrl: normalizeTraktUrl(fanartList[0] || '')
             };
           });
         } catch (e) {
@@ -4500,24 +4966,126 @@ var MP3_TRACKS = [
         }
       }
 
-      async function fetchOpenLibraryWorkDetails(olKey) {
-        if (!olKey) return { description: '', subjects: [] };
-        var cleanKey = String(olKey).startsWith('/') ? String(olKey) : ('/works/' + String(olKey));
+      async function fetchTraktExtraDetails(traktId, mediaType) {
+        if (!TRAKT_CLIENT_ID || !traktId) return {};
+        var plural = mediaType === 'show' ? 'shows' : 'movies';
+        var result = { director: '', seasonsCount: 0, episodesCount: 0 };
+
         try {
-          var res = await fetch('https://openlibrary.org' + cleanKey + '.json');
-          if (!res.ok) return { description: '', subjects: [] };
-          var workData = await res.json();
-          var rawDesc = workData && workData.description;
-          var descText = '';
-          if (typeof rawDesc === 'string') {
-            descText = rawDesc;
-          } else if (rawDesc && typeof rawDesc.value === 'string') {
-            descText = rawDesc.value;
+          var peopleRes = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/people', {
+            method: 'GET',
+            headers: traktHeaders()
+          });
+          if (peopleRes.ok) {
+            var peopleData = await peopleRes.json();
+            var crew = peopleData && peopleData.crew ? peopleData.crew : {};
+            var directors = [];
+            if (Array.isArray(crew.directing)) {
+              crew.directing.forEach(function(p) {
+                if (p && p.person && p.person.name && (!p.job || /director/i.test(p.job))) {
+                  if (directors.indexOf(p.person.name) === -1) directors.push(p.person.name);
+                }
+              });
+            }
+            if (directors.length === 0 && mediaType === 'show' && Array.isArray(crew.creating)) {
+              crew.creating.forEach(function(p) {
+                if (p && p.person && p.person.name && directors.indexOf(p.person.name) === -1) {
+                  directors.push(p.person.name);
+                }
+              });
+            }
+            if (directors.length > 0) {
+              result.director = directors.slice(0, 2).join(', ');
+            }
           }
-          var subj = Array.isArray(workData && workData.subjects) ? workData.subjects.slice(0, 6) : [];
-          return { description: descText.trim(), subjects: subj };
+        } catch (e) {}
+
+        if (mediaType === 'show') {
+          try {
+            var seasonsRes = await fetch('https://api.trakt.tv/shows/' + encodeURIComponent(traktId) + '/seasons?extended=full', {
+              method: 'GET',
+              headers: traktHeaders()
+            });
+            if (seasonsRes.ok) {
+              var seasonsData = await seasonsRes.json();
+              if (Array.isArray(seasonsData)) {
+                var regularSeasons = seasonsData.filter(function(s) { return Number(s.number) > 0; });
+                result.seasonsCount = regularSeasons.length;
+                var epSum = 0;
+                regularSeasons.forEach(function(s) {
+                  epSum += Number(s.aired_episodes || s.episode_count || 0);
+                });
+                if (epSum > 0) result.episodesCount = epSum;
+              }
+            }
+          } catch (e) {}
+        }
+
+        return result;
+      }
+
+      async function fetchTrueCommentLikes(commentId, fallbackCount) {
+        if (!commentId) return fallbackCount;
+        try {
+          var res = await fetch('https://api.trakt.tv/comments/' + encodeURIComponent(commentId) + '/likes?limit=1', {
+            method: 'GET',
+            headers: traktHeaders()
+          });
+          if (!res.ok) return fallbackCount;
+          var totalHeader = res.headers.get('X-Pagination-Item-Count');
+          if (totalHeader !== null && totalHeader !== '') {
+            var parsed = Number(totalHeader);
+            if (!isNaN(parsed)) return parsed;
+          }
+          var arr = await res.json();
+          return Array.isArray(arr) ? arr.length : fallbackCount;
         } catch (e) {
-          return { description: '', subjects: [] };
+          return fallbackCount;
+        }
+      }
+
+      async function fetchTraktPopularReviews(traktId, mediaType) {
+        if (!TRAKT_CLIENT_ID || !traktId) return [];
+        var plural = mediaType === 'show' ? 'shows' : 'movies';
+        try {
+          var res = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/comments/likes?limit=15', {
+            method: 'GET',
+            headers: traktHeaders()
+          });
+          if (!res.ok) return [];
+          var data = await res.json();
+          if (!Array.isArray(data)) return [];
+
+          var enriched = await Promise.all(data.map(async function(c) {
+            var user = c.user || {};
+            var rating10 = Number(c.user_rating || (user && user.rating) || 0);
+            var stars5 = rating10 > 0 ? Math.round(rating10) / 2 : 0;
+            var totalReactions = Number(c.likes) || 0;
+            var trueLikes = c.id ? await fetchTrueCommentLikes(c.id, totalReactions) : totalReactions;
+            var dislikes = Math.max(0, totalReactions - trueLikes);
+            return {
+              username: user.username || user.name || 'trakt_user',
+              comment: c.comment || '',
+              likes: trueLikes,
+              dislikes: dislikes,
+              stars: stars5
+            };
+          }));
+
+          // Block specific usernames and hide low-rated (<= 1 star) hate comments
+          var blockedUsers = ['oyoy'];
+
+          return enriched
+            .filter(function(item) {
+              var uname = (item.username || '').toLowerCase().trim();
+              if (blockedUsers.indexOf(uname) !== -1) return false;
+              if (item.stars > 0 && item.stars <= 1) return false;
+              return item.likes > 0;
+            })
+            .sort(function(a, b) { return b.likes - a.likes; })
+            .slice(0, 8);
+        } catch (e) {
+          return [];
         }
       }
 
@@ -4881,22 +5449,31 @@ var MP3_TRACKS = [
         if (popContainer) popContainer.innerHTML = '<p class="empty-note">Loading reviews...</p>';
         switchView('detail');
 
-        // Background enrichment from Open Library
-        var resolvedOlKey = data.olKey || '';
-        var needsMeta = !data.director || !data.description || !(data.genres && data.genres.length) || !data.posterUrl;
+        // Background enrichment from Trakt (director, tagline, genres, runtime/seasons, banner, popular reviews)
+        var resolvedTraktId = data.traktId;
+        var needsMeta = !data.director || !data.tagline || !(data.genres && data.genres.length) ||
+          (data.type === 'show' ? !data.seasonsCount : !data.runtime) || !data.bannerUrl;
 
-        if (!resolvedOlKey || needsMeta) {
-          var matches = await fetchOpenLibrarySearch(data.title, data.type);
+        if (!resolvedTraktId || needsMeta) {
+          var matches = await fetchTraktSearch(data.title, data.type);
           if (token !== activeDetailToken) return;
           var best = matches.find(function(r) {
             return r.title.toLowerCase() === data.title.toLowerCase() && (!data.year || String(r.year) === String(data.year));
           }) || matches[0];
 
           if (best) {
-            if (!resolvedOlKey && best.olKey) resolvedOlKey = best.olKey;
-            if (!data.director && best.director) data.director = best.director;
+            if (!resolvedTraktId) resolvedTraktId = best.traktId;
+            if (!data.tagline && best.tagline) data.tagline = best.tagline;
             if (!data.description && best.description) data.description = best.description;
             if ((!data.genres || data.genres.length === 0) && best.genres && best.genres.length) data.genres = best.genres;
+            if (!data.runtime && best.runtime) data.runtime = best.runtime;
+            if (!data.episodesCount && best.episodesCount) data.episodesCount = best.episodesCount;
+            if (!data.bannerUrl && best.bannerUrl) {
+              data.bannerUrl = best.bannerUrl;
+              if (bannerSlot) {
+                bannerSlot.innerHTML = '<img src="' + escapeHtml(data.bannerUrl) + '" alt="' + escapeHtml(data.title) + ' banner" />';
+              }
+            }
             if (!data.posterUrl && best.posterUrl) {
               data.posterUrl = best.posterUrl;
               if (posterSlot) {
@@ -4907,34 +5484,46 @@ var MP3_TRACKS = [
           }
         }
 
-        if (resolvedOlKey && (!data.description || !(data.genres && data.genres.length))) {
-          var workExtra = await fetchOpenLibraryWorkDetails(resolvedOlKey);
+        if (resolvedTraktId && (!data.director || (data.type === 'show' && !data.seasonsCount))) {
+          var extra = await fetchTraktExtraDetails(resolvedTraktId, data.type);
           if (token !== activeDetailToken) return;
-          if (!data.description && workExtra.description) data.description = workExtra.description;
-          if ((!data.genres || data.genres.length === 0) && workExtra.subjects && workExtra.subjects.length) {
-            data.genres = workExtra.subjects;
-          }
+          if (!data.director && extra.director) data.director = extra.director;
+          if (!data.seasonsCount && extra.seasonsCount) data.seasonsCount = extra.seasonsCount;
+          if (!data.episodesCount && extra.episodesCount) data.episodesCount = extra.episodesCount;
         }
 
         // Persist enriched fields back to logged movie if applicable
         if (isLogged && movie) {
           var changed = false;
-          if (resolvedOlKey && !movie.olKey) { movie.olKey = resolvedOlKey; changed = true; }
+          if (resolvedTraktId && !movie.traktId) { movie.traktId = resolvedTraktId; changed = true; }
           if (data.director && !movie.director) { movie.director = data.director; changed = true; }
+          if (data.tagline && !movie.tagline) { movie.tagline = data.tagline; changed = true; }
           if (data.description && !movie.description) { movie.description = data.description; changed = true; }
           if (data.genres && data.genres.length && (!movie.genres || !movie.genres.length)) { movie.genres = data.genres; changed = true; }
-          if (data.posterUrl && !movie.posterSrc && !movie.fileName) { movie.posterSrc = data.posterUrl; changed = true; }
+          if (data.runtime && !movie.runtime) { movie.runtime = data.runtime; changed = true; }
+          if (data.seasonsCount && !movie.seasonsCount) { movie.seasonsCount = data.seasonsCount; changed = true; }
+          if (data.episodesCount && !movie.episodesCount) { movie.episodesCount = data.episodesCount; changed = true; }
+          if (data.bannerUrl && !movie.bannerSrc) { movie.bannerSrc = data.bannerUrl; changed = true; }
           if (changed) saveMovies(movies);
         } else if (activeBrowseCandidate) {
-          activeBrowseCandidate.olKey = resolvedOlKey;
+          activeBrowseCandidate.traktId = resolvedTraktId;
           activeBrowseCandidate.director = data.director;
+          activeBrowseCandidate.tagline = data.tagline;
           activeBrowseCandidate.description = data.description;
           activeBrowseCandidate.genres = data.genres;
+          activeBrowseCandidate.runtime = data.runtime;
+          activeBrowseCandidate.seasonsCount = data.seasonsCount;
+          activeBrowseCandidate.episodesCount = data.episodesCount;
+          activeBrowseCandidate.bannerUrl = data.bannerUrl;
           activeBrowseCandidate.posterUrl = data.posterUrl;
         }
 
         // Re-render enriched metadata
         if (sublineEl) sublineEl.textContent = buildDetailSublineText(data);
+        if (taglineEl && data.tagline) {
+          taglineEl.textContent = data.tagline;
+          taglineEl.style.display = 'block';
+        }
         if (synopsisEl && data.description) synopsisEl.textContent = data.description;
         if (genresEl && data.genres && data.genres.length) {
           genresEl.innerHTML = '';
@@ -4946,7 +5535,14 @@ var MP3_TRACKS = [
           });
         }
 
-        renderPopularReviewsIntoContainer([]);
+        // Fetch Popular Reviews
+        if (resolvedTraktId) {
+          var reviews = await fetchTraktPopularReviews(resolvedTraktId, data.type);
+          if (token !== activeDetailToken) return;
+          renderPopularReviewsIntoContainer(reviews);
+        } else {
+          renderPopularReviewsIntoContainer([]);
+        }
       }
 
       function openBrowseDetail(item, opts) {
@@ -5075,9 +5671,10 @@ var MP3_TRACKS = [
         if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Searching...</p>';
 
         try {
-          var olMatches = await fetchOpenLibrarySearch(q, 'movie');
+          var movieMatches = await fetchTraktSearch(q, 'movie');
+          var showMatches = await fetchTraktSearch(q, 'show');
           if (requestToken !== browseRequestToken) return;
-          var combined = olMatches.slice(0, 12);
+          var combined = movieMatches.slice(0, 8).concat(showMatches.slice(0, 8));
           if (!browseGrid) return;
           browseGrid.innerHTML = '';
           if (combined.length === 0) {
@@ -5285,7 +5882,7 @@ var MP3_TRACKS = [
             }
             if (traktStatus) traktStatus.textContent = 'Searching...';
             var mediaType = mediaTypeInput ? mediaTypeInput.value : 'movie';
-            var items = (await fetchOpenLibrarySearch(clean, mediaType)).slice(0, 6);
+            var items = (await fetchTraktSearch(clean, mediaType)).slice(0, 6);
             if (!traktResultsBox) return;
             traktResultsBox.innerHTML = '';
             if (items.length === 0) {
@@ -5306,31 +5903,35 @@ var MP3_TRACKS = [
                 btn.appendChild(img);
               }
               var info = document.createElement('div');
-              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + (item.director ? ' · ' + escapeHtml(item.director) : '') + '</div>';
+              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
               btn.appendChild(info);
               btn.addEventListener('click', async function() {
                 if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = item.title;
                 if (document.getElementById('year-input') && item.year) document.getElementById('year-input').value = item.year;
-                if (document.getElementById('director-input') && item.director) document.getElementById('director-input').value = item.director;
                 if (document.getElementById('poster-name-input') && item.posterUrl) document.getElementById('poster-name-input').value = item.posterUrl;
+                if (document.getElementById('banner-url-input') && item.bannerUrl) {
+                  document.getElementById('banner-url-input').value = item.bannerUrl;
+                  syncEntryBannerPreview(item.bannerUrl);
+                }
                 if (document.getElementById('description-input') && item.description) document.getElementById('description-input').value = item.description;
                 pendingTraktMeta = {
-                  olKey: item.olKey || '',
-                  tagline: '',
+                  traktId: item.traktId || '',
+                  tagline: item.tagline || '',
                   genres: item.genres || [],
-                  runtime: 0,
-                  seasonsCount: 0,
-                  episodesCount: 0
+                  runtime: item.runtime || 0,
+                  seasonsCount: item.seasonsCount || 0,
+                  episodesCount: item.episodesCount || 0
                 };
                 traktResultsBox.classList.remove('is-open');
-                if (item.olKey && (!item.description || !(item.genres && item.genres.length))) {
-                  if (traktStatus) traktStatus.textContent = 'Fetching details...';
-                  var workInfo = await fetchOpenLibraryWorkDetails(item.olKey);
-                  if (workInfo.description && document.getElementById('description-input') && !document.getElementById('description-input').value) {
-                    document.getElementById('description-input').value = workInfo.description;
+                if (traktStatus) traktStatus.textContent = 'Fetching credits...';
+                if (item.traktId) {
+                  var extra = await fetchTraktExtraDetails(item.traktId, item.type);
+                  if (extra.director && document.getElementById('director-input')) {
+                    document.getElementById('director-input').value = extra.director;
                   }
-                  if (pendingTraktMeta && workInfo.subjects && workInfo.subjects.length) {
-                    pendingTraktMeta.genres = workInfo.subjects;
+                  if (pendingTraktMeta) {
+                    if (extra.seasonsCount) pendingTraktMeta.seasonsCount = extra.seasonsCount;
+                    if (extra.episodesCount) pendingTraktMeta.episodesCount = extra.episodesCount;
                   }
                 }
                 if (traktStatus) traktStatus.textContent = 'Filled';
@@ -5475,13 +6076,13 @@ var MP3_TRACKS = [
           for (var i = 0; i < missingMovies.length; i++) {
             var entry = missingMovies[i];
             try {
-              var results = await fetchOpenLibrarySearch(entry.title, entry.type === 'show' ? 'show' : 'movie');
+              var results = await fetchTraktSearch(entry.title, entry.type === 'show' ? 'show' : 'movie');
               var match = results.find(function(r) {
                 return r.title.toLowerCase() === entry.title.toLowerCase() && (!entry.year || String(r.year) === String(entry.year));
               }) || results[0];
               if (match && match.posterUrl) {
                 entry.posterSrc = match.posterUrl;
-                if (!entry.director && match.director) entry.director = match.director;
+                if (!entry.bannerSrc && match.bannerUrl) entry.bannerSrc = match.bannerUrl;
                 if (!entry.description && match.description) entry.description = match.description;
                 loaded++;
               }
@@ -5502,12 +6103,13 @@ var MP3_TRACKS = [
               continue;
             }
             try {
-              var listResults = await fetchOpenLibrarySearch(it.title, it.type === 'show' ? 'show' : 'movie');
+              var listResults = await fetchTraktSearch(it.title, it.type === 'show' ? 'show' : 'movie');
               var listMatch = listResults.find(function(r) {
                 return r.title.toLowerCase() === it.title.toLowerCase() && (!it.year || String(r.year) === String(it.year));
               }) || listResults[0];
               if (listMatch && listMatch.posterUrl) {
                 it.posterSrc = listMatch.posterUrl;
+                if (!it.bannerSrc && listMatch.bannerUrl) it.bannerSrc = listMatch.bannerUrl;
                 if (!it.description && listMatch.description) it.description = listMatch.description;
                 if (ref.matchedMovie && !ref.matchedMovie.posterSrc) ref.matchedMovie.posterSrc = listMatch.posterUrl;
                 loaded++;
@@ -6621,151 +7223,6 @@ var MP3_TRACKS = [
       } else if (cloudClient && getSyncKey()) {
         pullCloudSnapshot(false);
       }
-
-
-      // ===== FOCUS TIMER VIEW =====
-      var timerDurationMins = 25;
-      var timerRemainingSeconds = 25 * 60;
-      var timerIntervalId = null;
-      var timerIsRunning = false;
-      var previousViewBeforeTimer = 'home';
-
-      var openTimerBtn = document.getElementById('open-timer-btn');
-      var timerBackBtn = document.getElementById('timer-back-btn');
-      var timerDisplayEl = document.getElementById('focus-timer-display');
-      var timerPresetInfoEl = document.getElementById('focus-timer-preset-info');
-      var timerStateBadgeEl = document.getElementById('timer-state-badge');
-      var timerStartBtn = document.getElementById('focus-timer-start-btn');
-      var timerChangeBtn = document.getElementById('focus-timer-change-btn');
-      var timerPauseBtn = document.getElementById('focus-timer-pause-btn');
-      var timerCustomBar = document.getElementById('focus-timer-custom-bar');
-      var timerCustomMinsInput = document.getElementById('focus-timer-custom-mins');
-      var timerApplyMinsBtn = document.getElementById('focus-timer-apply-mins-btn');
-      var timerGifEl = document.getElementById('focus-timer-gif');
-
-      function formatClockMMSS(totalSec) {
-        var safe = Math.max(0, Math.floor(Number(totalSec) || 0));
-        var mins = Math.floor(safe / 60);
-        var secs = safe % 60;
-        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-      }
-
-      function renderTimerUi() {
-        if (timerDisplayEl) timerDisplayEl.textContent = formatClockMMSS(timerRemainingSeconds);
-        if (timerPresetInfoEl) timerPresetInfoEl.textContent = timerDurationMins + ' min session';
-        if (timerStateBadgeEl) {
-          if (timerRemainingSeconds === 0) timerStateBadgeEl.textContent = 'completed';
-          else if (timerIsRunning) timerStateBadgeEl.textContent = 'running';
-          else if (timerRemainingSeconds < timerDurationMins * 60) timerStateBadgeEl.textContent = 'paused';
-          else timerStateBadgeEl.textContent = 'ready';
-        }
-      }
-
-      function stopTimerInterval() {
-        if (timerIntervalId !== null) {
-          clearInterval(timerIntervalId);
-          timerIntervalId = null;
-        }
-        timerIsRunning = false;
-      }
-
-      function startFocusTimer() {
-        if (timerRemainingSeconds <= 0) {
-          timerRemainingSeconds = timerDurationMins * 60;
-        }
-        if (timerIsRunning) return;
-        stopTimerInterval();
-        timerIsRunning = true;
-        renderTimerUi();
-        timerIntervalId = setInterval(function() {
-          if (timerRemainingSeconds > 0) {
-            timerRemainingSeconds -= 1;
-            renderTimerUi();
-            if (timerRemainingSeconds <= 0) {
-              stopTimerInterval();
-              renderTimerUi();
-            }
-          } else {
-            stopTimerInterval();
-            renderTimerUi();
-          }
-        }, 1000);
-      }
-
-      function pauseFocusTimer() {
-        stopTimerInterval();
-        renderTimerUi();
-      }
-
-      function applyTimerMinutes(newMins) {
-        var parsed = Math.max(1, Math.min(999, Math.round(Number(newMins) || 25)));
-        stopTimerInterval();
-        timerDurationMins = parsed;
-        timerRemainingSeconds = parsed * 60;
-        if (timerCustomMinsInput) timerCustomMinsInput.value = String(parsed);
-        renderTimerUi();
-      }
-
-      if (timerGifEl) {
-        timerGifEl.addEventListener('error', function() {
-          if (timerGifEl && timerGifEl.parentNode) {
-            timerGifEl.outerHTML = '<div class="focus-timer-gif-fallback">Upload your GIF as <strong>timer-animation.gif</strong> in the project folder to display your animation here.</div>';
-          }
-        }, { once: true });
-      }
-
-      if (openTimerBtn) {
-        openTimerBtn.addEventListener('click', function() {
-          closeAllDrawers();
-          if (currentActiveView !== 'timer') {
-            previousViewBeforeTimer = currentActiveView || 'home';
-          }
-          renderTimerUi();
-          switchView('timer');
-        });
-      }
-
-      if (timerBackBtn) {
-        timerBackBtn.addEventListener('click', function() {
-          var target = previousViewBeforeTimer && previousViewBeforeTimer !== 'timer' ? previousViewBeforeTimer : 'home';
-          switchView(target);
-        });
-      }
-
-      if (timerStartBtn) {
-        timerStartBtn.addEventListener('click', startFocusTimer);
-      }
-
-      if (timerPauseBtn) {
-        timerPauseBtn.addEventListener('click', pauseFocusTimer);
-      }
-
-      if (timerChangeBtn) {
-        timerChangeBtn.addEventListener('click', function() {
-          if (timerCustomBar) timerCustomBar.classList.toggle('is-open');
-          if (timerCustomMinsInput) {
-            timerCustomMinsInput.value = String(timerDurationMins);
-            timerCustomMinsInput.focus();
-          }
-        });
-      }
-
-      document.querySelectorAll('.timer-preset-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var mins = Number(btn.getAttribute('data-mins'));
-          applyTimerMinutes(mins);
-          if (timerCustomBar) timerCustomBar.classList.remove('is-open');
-        });
-      });
-
-      if (timerApplyMinsBtn && timerCustomMinsInput) {
-        timerApplyMinsBtn.addEventListener('click', function() {
-          applyTimerMinutes(timerCustomMinsInput.value);
-          if (timerCustomBar) timerCustomBar.classList.remove('is-open');
-        });
-      }
-
-      renderTimerUi();
 
       window.addEventListener('focus', function() {
         if (cloudClient && getSyncKey()) pullCloudSnapshot(false);
