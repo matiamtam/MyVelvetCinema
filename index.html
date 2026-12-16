@@ -32,6 +32,8 @@
       --ink-rule: #3a342e;
       --accent-rose: #b9385a;
       --custom-bg-image: none;
+      --site-theme-bg: url('bg-light.jpg');
+      --site-theme-scrim: linear-gradient(rgba(244, 241, 234, 0.55), rgba(244, 241, 234, 0.65));
     }
 
     * {
@@ -48,11 +50,11 @@
       line-height: 1.55;
       color: var(--ink-dark);
       background-color: var(--paper-bg);
-      background-image:
-        radial-gradient(rgba(38, 34, 30, 0.06) 1px, transparent 0),
-        radial-gradient(rgba(38, 34, 30, 0.04) 1px, transparent 0);
-      background-size: 16px 16px;
-      background-position: 0 0, 8px 8px;
+      background-image: var(--site-theme-scrim), var(--site-theme-bg);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -77,10 +79,14 @@
       --ink-faint: #6c6266;
       --ink-rule: #463c44;
       --accent-rose: #c93b5b;
+      --site-theme-bg: url('bg-dark.jpg');
+      --site-theme-scrim: linear-gradient(rgba(11, 10, 12, 0.62), rgba(11, 10, 12, 0.72));
       background-color: var(--paper-bg);
-      background-image:
-        radial-gradient(rgba(235, 228, 216, 0.05) 1px, transparent 0),
-        radial-gradient(rgba(160, 40, 65, 0.05) 1px, transparent 0);
+      background-image: var(--site-theme-scrim), var(--site-theme-bg);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed, fixed;
     }
 
     body.theme-gothic.has-custom-bg {
@@ -237,7 +243,7 @@
       overflow: hidden;
     }
 
-    /* Main window view supporting custom background images */
+    /* Main window view supporting custom background images (keeps solid surface over outer site background) */
     .main-window-view {
       position: relative;
       flex: 1 1 auto;
@@ -3556,6 +3562,10 @@ var MP3_TRACKS = [
       function applyTheme(themeName) {
         currentTheme = themeName === 'gothic' ? 'gothic' : 'light';
         document.body.classList.toggle('theme-gothic', currentTheme === 'gothic');
+        document.body.style.setProperty(
+          '--site-theme-bg',
+          currentTheme === 'gothic' ? "url('bg-dark.jpg')" : "url('bg-light.jpg')"
+        );
         var cursorLink = document.getElementById('theme-cursor-link');
         if (cursorLink) {
           cursorLink.setAttribute('href', currentTheme === 'gothic' ? DARK_CURSOR_CSS : LIGHT_CURSOR_CSS);
