@@ -1915,6 +1915,118 @@
       }
     }
   
+
+    /* Focus Timer View (Center Panel) */
+    .focus-timer-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 440px;
+      padding: 16px 20px 24px;
+      border: 1.5px solid var(--ink-rule);
+      background: var(--paper-bg);
+      gap: 20px;
+    }
+
+    .focus-timer-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .focus-timer-clock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .focus-timer-clock {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(3.2rem, 7vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--ink-dark);
+    }
+
+    .focus-timer-preset-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .focus-timer-gif-box {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .focus-timer-gif-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .focus-timer-gif-fallback {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    .focus-timer-bottom-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .focus-timer-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .focus-timer-custom-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-card);
+    }
+
+    .focus-timer-custom-bar.is-open {
+      display: flex;
+    }
+
+    .focus-timer-mins-input {
+      width: 78px !important;
+      text-align: center;
+      padding: 5px 7px !important;
+      font-size: 0.76rem !important;
+    }
+
     /* Inline Detail View (Replaces Review & Browse Detail Popups) */
     .detail-view-panel {
       position: relative;
@@ -2243,6 +2355,7 @@
         </div>
         <button id="data-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">data</button>
         <button id="appearance-drawer-btn" class="retro-btn desktop-only-btn" type="button" aria-expanded="false">appearance</button>
+        <button id="open-timer-btn" class="retro-btn" type="button" title="Focus Timer">timer</button>
         <button id="open-log-btn" class="retro-btn retro-btn-primary" type="button">+ log</button>
       </div>
     </nav>
@@ -2306,6 +2419,54 @@
             </div>
           </section>
 
+
+          <!-- Focus Timer View -->
+          <section id="timer-view" class="view-panel is-hidden" aria-label="Focus timer">
+            <div class="focus-timer-panel">
+              <div class="focus-timer-top-bar">
+                <button id="timer-back-btn" class="retro-btn" type="button">← back</button>
+                <span id="timer-state-badge" class="movie-meta">ready</span>
+              </div>
+
+              <div class="focus-timer-clock-wrap">
+                <div id="focus-timer-display" class="focus-timer-clock">25:00</div>
+                <div id="focus-timer-preset-info" class="focus-timer-preset-label">25 min session</div>
+              </div>
+
+              <div class="focus-timer-gif-box">
+                <img
+                  id="focus-timer-gif"
+                  class="focus-timer-gif-img"
+                  src="./timer-animation.gif"
+                  alt="Timer animation"
+                />
+              </div>
+
+              <div class="focus-timer-bottom-controls">
+                <div id="focus-timer-custom-bar" class="focus-timer-custom-bar" role="group" aria-label="Change timer duration">
+                  <button type="button" class="retro-btn timer-preset-btn" data-mins="25">25m</button>
+                  <button type="button" class="retro-btn timer-preset-btn" data-mins="45">45m</button>
+                  <button type="button" class="retro-btn timer-preset-btn" data-mins="60">60m</button>
+                  <input
+                    id="focus-timer-custom-mins"
+                    class="focus-timer-mins-input"
+                    type="number"
+                    min="1"
+                    max="999"
+                    value="25"
+                    aria-label="Custom minutes"
+                  />
+                  <button id="focus-timer-apply-mins-btn" class="retro-btn retro-btn-primary" type="button">Set</button>
+                </div>
+
+                <div class="focus-timer-action-row">
+                  <button id="focus-timer-start-btn" class="retro-btn retro-btn-primary" type="button">Start</button>
+                  <button id="focus-timer-change-btn" class="retro-btn" type="button">Change Time</button>
+                  <button id="focus-timer-pause-btn" class="retro-btn" type="button">Pause</button>
+                </div>
+              </div>
+            </div>
+          </section>
 
           <!-- 1. Movie View (Default Main View: Favorite Films, Liked Films, Watched Films) -->
           <div id="home-view" class="view-panel">
@@ -2465,10 +2626,9 @@
           </section>
         </main>
 
-        <!-- LEFT PANEL (Mini Calendar + Side Panel 1 + Random Film Picker) -->
+        <!-- LEFT PANEL (Side Panel 1 + Random Film Picker + Side Panel 3) -->
         <aside class="side-column left-column" aria-label="Left panel">
           <div class="side-panel-card" id="side-panel-1-box">
-            <span class="side-panel-label">featured image</span>
             <div id="side-panel-1-media">
               <div class="side-panel-placeholder">Upload an image for Side Panel 1 under Appearance.</div>
             </div>
@@ -2481,12 +2641,17 @@
               <button id="random-picker-go-btn" class="retro-btn retro-btn-primary picker-go-btn" type="button">Go</button>
             </div>
           </div>
+
+          <div class="side-panel-card" id="side-panel-3-box" aria-label="Side panel 3">
+            <div id="side-panel-3-media">
+              <div class="side-panel-placeholder">Upload an image for Side Panel 3 under Appearance.</div>
+            </div>
+          </div>
         </aside>
 
         <!-- RIGHT PANEL (Side Panel 2 above Dead Poets Society Quote + Current Reel Entries + MP3 Player) -->
         <aside class="side-column right-column" aria-label="Right panel">
           <div class="side-panel-card" id="side-panel-2-box">
-            <span class="side-panel-label">featured image</span>
             <div id="side-panel-2-media">
               <div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>
             </div>
@@ -2645,6 +2810,13 @@
     </div>
 
     <div class="drawer-block">
+      <span class="drawer-block-label">Side Panel 3 Image</span>
+      <label for="side3-upload-input" class="retro-btn" style="cursor:pointer;">Upload Side Panel 3 Image</label>
+      <input id="side3-upload-input" type="file" accept="image/*" hidden />
+      <button id="clear-side3-btn" class="retro-btn" type="button">Clear Side Panel 3</button>
+    </div>
+
+    <div class="drawer-block">
       <span class="drawer-block-label">Top Banner Image</span>
       <label for="banner-upload-input" class="retro-btn" style="cursor:pointer;">Upload Banner Image</label>
       <input id="banner-upload-input" type="file" accept="image/*" hidden />
@@ -2767,17 +2939,17 @@
     <div class="modal-panel">
       <button id="log-close" class="modal-close" type="button" aria-label="Close form">&times;</button>
       <h3 id="log-title" class="form-title">Log Entry</h3>
-      <p class="form-hint">Search Trakt to auto-fill title, year, poster, banner &amp; description, or enter manually.</p>
+      <p class="form-hint">Search Open Library to auto-fill title, year, author/director, cover &amp; description, or enter manually.</p>
 
       <div class="trakt-search-box">
         <div class="trakt-search-label">
-          <span>Auto-Fill via Trakt</span>
+          <span>Auto-Fill via Open Library</span>
           <span id="trakt-status" class="movie-meta"></span>
         </div>
         <input
           id="trakt-search-input"
           type="search"
-          placeholder="Search movie or show on Trakt..."
+          placeholder="Search on Open Library..."
           autocomplete="off"
         />
         <div id="trakt-results" class="trakt-results"></div>
@@ -3236,6 +3408,7 @@ var MP3_TRACKS = [
         var sanitizedPanels = {
           side1: await resolveImageForSync(panelMedia.side1 || '', syncKey, 'panel-side1', 540, 720),
           side2: await resolveImageForSync(panelMedia.side2 || '', syncKey, 'panel-side2', 540, 720),
+          side3: await resolveImageForSync(panelMedia.side3 || '', syncKey, 'panel-side3', 540, 720),
           banner: await resolveImageForSync(panelMedia.banner || '', syncKey, 'panel-banner', 1120, 360)
         };
 
@@ -3364,6 +3537,7 @@ var MP3_TRACKS = [
               panelMedia = {
                 side1: remote.appearance.panelMedia.side1 || '',
                 side2: remote.appearance.panelMedia.side2 || '',
+                side3: remote.appearance.panelMedia.side3 || '',
                 banner: remote.appearance.panelMedia.banner || ''
               };
               try { localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia)); } catch (e) {}
@@ -3618,13 +3792,14 @@ var MP3_TRACKS = [
         }
       } catch (e) {}
 
-      var panelMedia = { side1: '', side2: '', banner: '' };
+      var panelMedia = { side1: '', side2: '', side3: '', banner: '' };
       try {
         var savedPanels = JSON.parse(localStorage.getItem(PANEL_MEDIA_STORAGE_KEY) || 'null');
         if (savedPanels && typeof savedPanels === 'object') {
           panelMedia = {
             side1: savedPanels.side1 || '',
             side2: savedPanels.side2 || '',
+            side3: savedPanels.side3 || '',
             banner: savedPanels.banner || ''
           };
         }
@@ -3687,6 +3862,15 @@ var MP3_TRACKS = [
             side2El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 2 under Appearance.</div>';
           }
         }
+
+        var side3El = document.getElementById('side-panel-3-media');
+        if (side3El) {
+          if (panelMedia.side3) {
+            side3El.innerHTML = '<img class="side-panel-img" src="' + escapeHtml(panelMedia.side3) + '" alt="Side panel 3" />';
+          } else {
+            side3El.innerHTML = '<div class="side-panel-placeholder">Upload an image for Side Panel 3 under Appearance.</div>';
+          }
+        }
       }
 
       // ===== CENTER PANEL VIEW SWITCHING =====
@@ -3701,6 +3885,7 @@ var MP3_TRACKS = [
         lists: document.getElementById('lists-view'),
         calendar: document.getElementById('calendar-view'),
         guide: document.getElementById('guide-view'),
+        timer: document.getElementById('timer-view'),
         browse: document.getElementById('browse-view'),
         detail: document.getElementById('detail-view')
       };
@@ -3719,6 +3904,7 @@ var MP3_TRACKS = [
         lists: 'Lists',
         calendar: 'Watch Calendar',
         guide: 'Archive Guide',
+        timer: 'Focus Timer',
         browse: 'Search Results',
         detail: ''
       };
@@ -3735,15 +3921,15 @@ var MP3_TRACKS = [
           if (btn) btn.classList.toggle('is-active', key === viewName);
         });
 
-        var isDetail = viewName === 'detail';
+        var hideCenterChrome = viewName === 'detail' || viewName === 'timer';
         if (centerHeading) {
-          centerHeading.style.display = isDetail ? 'none' : '';
-          if (!isDetail && viewTitles[viewName]) {
+          centerHeading.style.display = hideCenterChrome ? 'none' : '';
+          if (!hideCenterChrome && viewTitles[viewName]) {
             centerHeading.textContent = viewTitles[viewName];
           }
         }
         if (centerHeroDivider) {
-          centerHeroDivider.style.display = isDetail ? 'none' : '';
+          centerHeroDivider.style.display = hideCenterChrome ? 'none' : '';
         }
 
         var floatingBackBtn = document.getElementById('detail-floating-back-btn');
@@ -4037,6 +4223,7 @@ var MP3_TRACKS = [
 
       bindSingleImageUpload('side1-upload-input', 'clear-side1-btn', 'side1');
       bindSingleImageUpload('side2-upload-input', 'clear-side2-btn', 'side2');
+      bindSingleImageUpload('side3-upload-input', 'clear-side3-btn', 'side3');
       bindSingleImageUpload('banner-upload-input', 'clear-banner-img-btn', 'banner');
 
       document.querySelectorAll('.frame-choice-btn').forEach(function(btn) {
@@ -4272,57 +4459,40 @@ var MP3_TRACKS = [
         });
       }
 
-      // ===== TRAKT API HELPERS (SEARCH, PEOPLE, SEASONS, REVIEWS) =====
-      function traktHeaders() {
-        return {
-          'Content-Type': 'application/json',
-          'trakt-api-version': '2',
-          'trakt-api-key': TRAKT_CLIENT_ID
-        };
+      // ===== OPEN LIBRARY API HELPERS =====
+      function buildOpenLibraryCoverUrl(coverId) {
+        if (!coverId) return '';
+        return 'https://covers.openlibrary.org/b/id/' + encodeURIComponent(String(coverId)) + '-L.jpg';
       }
 
-      function formatRuntimeMinutes(mins) {
-        var n = Number(mins) || 0;
-        if (n <= 0) return '';
-        var h = Math.floor(n / 60);
-        var m = n % 60;
-        if (h > 0 && m > 0) return h + 'h' + (m < 10 ? '0' : '') + m + 'm';
-        if (h > 0) return h + 'h';
-        return m + 'm';
-      }
-
-      async function fetchTraktSearch(query, mediaType) {
-        if (!TRAKT_CLIENT_ID || !query.trim()) return [];
-        var endpoint = mediaType === 'show' ? 'show' : 'movie';
-        var url = 'https://api.trakt.tv/search/' + endpoint + '?query=' + encodeURIComponent(query.trim()) + '&extended=full';
+      async function fetchOpenLibrarySearch(query, mediaType) {
+        var clean = String(query || '').trim();
+        if (!clean) return [];
+        var url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(clean) + '&limit=12';
         try {
-          var response = await fetch(url, {
-            method: 'GET',
-            headers: traktHeaders()
-          });
+          var response = await fetch(url);
           if (!response.ok) return [];
           var data = await response.json();
-          if (!Array.isArray(data)) return [];
-          return data.map(function(entry) {
-            var item = entry[endpoint] || entry.movie || entry.show || {};
-            var posterList = item.images && item.images.poster ? item.images.poster : [];
-            var fanartList = item.images && item.images.fanart ? item.images.fanart : [];
-            var ids = item.ids || {};
+          var docs = Array.isArray(data && data.docs) ? data.docs : [];
+          return docs.map(function(doc) {
+            var authors = Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : '';
+            var subjects = Array.isArray(doc.subject) ? doc.subject.slice(0, 5) : [];
+            var pages = Number(doc.number_of_pages_median) || 0;
             return {
-              type: endpoint,
-              traktId: ids.slug || ids.trakt || '',
-              title: item.title || '',
-              year: Number(item.year) || '',
-              tagline: item.tagline || '',
-              description: item.overview || '',
-              genres: Array.isArray(item.genres) ? item.genres : [],
-              runtime: Number(item.runtime) || 0,
-              airedEpisodes: Number(item.aired_episodes) || 0,
-              director: '',
+              type: mediaType === 'show' ? 'show' : 'movie',
+              olKey: doc.key || '',
+              title: doc.title || '',
+              year: Number(doc.first_publish_year) || '',
+              tagline: '',
+              description: Array.isArray(doc.first_sentence) && doc.first_sentence.length ? String(doc.first_sentence[0]) : '',
+              genres: subjects,
+              runtime: 0,
+              pagesCount: pages,
               seasonsCount: 0,
-              episodesCount: Number(item.aired_episodes) || 0,
-              posterUrl: normalizeTraktUrl(posterList[0] || ''),
-              bannerUrl: normalizeTraktUrl(fanartList[0] || '')
+              episodesCount: 0,
+              director: authors,
+              posterUrl: buildOpenLibraryCoverUrl(doc.cover_i),
+              bannerUrl: ''
             };
           });
         } catch (e) {
@@ -4330,126 +4500,24 @@ var MP3_TRACKS = [
         }
       }
 
-      async function fetchTraktExtraDetails(traktId, mediaType) {
-        if (!TRAKT_CLIENT_ID || !traktId) return {};
-        var plural = mediaType === 'show' ? 'shows' : 'movies';
-        var result = { director: '', seasonsCount: 0, episodesCount: 0 };
-
+      async function fetchOpenLibraryWorkDetails(olKey) {
+        if (!olKey) return { description: '', subjects: [] };
+        var cleanKey = String(olKey).startsWith('/') ? String(olKey) : ('/works/' + String(olKey));
         try {
-          var peopleRes = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/people', {
-            method: 'GET',
-            headers: traktHeaders()
-          });
-          if (peopleRes.ok) {
-            var peopleData = await peopleRes.json();
-            var crew = peopleData && peopleData.crew ? peopleData.crew : {};
-            var directors = [];
-            if (Array.isArray(crew.directing)) {
-              crew.directing.forEach(function(p) {
-                if (p && p.person && p.person.name && (!p.job || /director/i.test(p.job))) {
-                  if (directors.indexOf(p.person.name) === -1) directors.push(p.person.name);
-                }
-              });
-            }
-            if (directors.length === 0 && mediaType === 'show' && Array.isArray(crew.creating)) {
-              crew.creating.forEach(function(p) {
-                if (p && p.person && p.person.name && directors.indexOf(p.person.name) === -1) {
-                  directors.push(p.person.name);
-                }
-              });
-            }
-            if (directors.length > 0) {
-              result.director = directors.slice(0, 2).join(', ');
-            }
+          var res = await fetch('https://openlibrary.org' + cleanKey + '.json');
+          if (!res.ok) return { description: '', subjects: [] };
+          var workData = await res.json();
+          var rawDesc = workData && workData.description;
+          var descText = '';
+          if (typeof rawDesc === 'string') {
+            descText = rawDesc;
+          } else if (rawDesc && typeof rawDesc.value === 'string') {
+            descText = rawDesc.value;
           }
-        } catch (e) {}
-
-        if (mediaType === 'show') {
-          try {
-            var seasonsRes = await fetch('https://api.trakt.tv/shows/' + encodeURIComponent(traktId) + '/seasons?extended=full', {
-              method: 'GET',
-              headers: traktHeaders()
-            });
-            if (seasonsRes.ok) {
-              var seasonsData = await seasonsRes.json();
-              if (Array.isArray(seasonsData)) {
-                var regularSeasons = seasonsData.filter(function(s) { return Number(s.number) > 0; });
-                result.seasonsCount = regularSeasons.length;
-                var epSum = 0;
-                regularSeasons.forEach(function(s) {
-                  epSum += Number(s.aired_episodes || s.episode_count || 0);
-                });
-                if (epSum > 0) result.episodesCount = epSum;
-              }
-            }
-          } catch (e) {}
-        }
-
-        return result;
-      }
-
-      async function fetchTrueCommentLikes(commentId, fallbackCount) {
-        if (!commentId) return fallbackCount;
-        try {
-          var res = await fetch('https://api.trakt.tv/comments/' + encodeURIComponent(commentId) + '/likes?limit=1', {
-            method: 'GET',
-            headers: traktHeaders()
-          });
-          if (!res.ok) return fallbackCount;
-          var totalHeader = res.headers.get('X-Pagination-Item-Count');
-          if (totalHeader !== null && totalHeader !== '') {
-            var parsed = Number(totalHeader);
-            if (!isNaN(parsed)) return parsed;
-          }
-          var arr = await res.json();
-          return Array.isArray(arr) ? arr.length : fallbackCount;
+          var subj = Array.isArray(workData && workData.subjects) ? workData.subjects.slice(0, 6) : [];
+          return { description: descText.trim(), subjects: subj };
         } catch (e) {
-          return fallbackCount;
-        }
-      }
-
-      async function fetchTraktPopularReviews(traktId, mediaType) {
-        if (!TRAKT_CLIENT_ID || !traktId) return [];
-        var plural = mediaType === 'show' ? 'shows' : 'movies';
-        try {
-          var res = await fetch('https://api.trakt.tv/' + plural + '/' + encodeURIComponent(traktId) + '/comments/likes?limit=15', {
-            method: 'GET',
-            headers: traktHeaders()
-          });
-          if (!res.ok) return [];
-          var data = await res.json();
-          if (!Array.isArray(data)) return [];
-
-          var enriched = await Promise.all(data.map(async function(c) {
-            var user = c.user || {};
-            var rating10 = Number(c.user_rating || (user && user.rating) || 0);
-            var stars5 = rating10 > 0 ? Math.round(rating10) / 2 : 0;
-            var totalReactions = Number(c.likes) || 0;
-            var trueLikes = c.id ? await fetchTrueCommentLikes(c.id, totalReactions) : totalReactions;
-            var dislikes = Math.max(0, totalReactions - trueLikes);
-            return {
-              username: user.username || user.name || 'trakt_user',
-              comment: c.comment || '',
-              likes: trueLikes,
-              dislikes: dislikes,
-              stars: stars5
-            };
-          }));
-
-          // Block specific usernames and hide low-rated (<= 1 star) hate comments
-          var blockedUsers = ['oyoy'];
-
-          return enriched
-            .filter(function(item) {
-              var uname = (item.username || '').toLowerCase().trim();
-              if (blockedUsers.indexOf(uname) !== -1) return false;
-              if (item.stars > 0 && item.stars <= 1) return false;
-              return item.likes > 0;
-            })
-            .sort(function(a, b) { return b.likes - a.likes; })
-            .slice(0, 8);
-        } catch (e) {
-          return [];
+          return { description: '', subjects: [] };
         }
       }
 
@@ -4813,31 +4881,22 @@ var MP3_TRACKS = [
         if (popContainer) popContainer.innerHTML = '<p class="empty-note">Loading reviews...</p>';
         switchView('detail');
 
-        // Background enrichment from Trakt (director, tagline, genres, runtime/seasons, banner, popular reviews)
-        var resolvedTraktId = data.traktId;
-        var needsMeta = !data.director || !data.tagline || !(data.genres && data.genres.length) ||
-          (data.type === 'show' ? !data.seasonsCount : !data.runtime) || !data.bannerUrl;
+        // Background enrichment from Open Library
+        var resolvedOlKey = data.olKey || '';
+        var needsMeta = !data.director || !data.description || !(data.genres && data.genres.length) || !data.posterUrl;
 
-        if (!resolvedTraktId || needsMeta) {
-          var matches = await fetchTraktSearch(data.title, data.type);
+        if (!resolvedOlKey || needsMeta) {
+          var matches = await fetchOpenLibrarySearch(data.title, data.type);
           if (token !== activeDetailToken) return;
           var best = matches.find(function(r) {
             return r.title.toLowerCase() === data.title.toLowerCase() && (!data.year || String(r.year) === String(data.year));
           }) || matches[0];
 
           if (best) {
-            if (!resolvedTraktId) resolvedTraktId = best.traktId;
-            if (!data.tagline && best.tagline) data.tagline = best.tagline;
+            if (!resolvedOlKey && best.olKey) resolvedOlKey = best.olKey;
+            if (!data.director && best.director) data.director = best.director;
             if (!data.description && best.description) data.description = best.description;
             if ((!data.genres || data.genres.length === 0) && best.genres && best.genres.length) data.genres = best.genres;
-            if (!data.runtime && best.runtime) data.runtime = best.runtime;
-            if (!data.episodesCount && best.episodesCount) data.episodesCount = best.episodesCount;
-            if (!data.bannerUrl && best.bannerUrl) {
-              data.bannerUrl = best.bannerUrl;
-              if (bannerSlot) {
-                bannerSlot.innerHTML = '<img src="' + escapeHtml(data.bannerUrl) + '" alt="' + escapeHtml(data.title) + ' banner" />';
-              }
-            }
             if (!data.posterUrl && best.posterUrl) {
               data.posterUrl = best.posterUrl;
               if (posterSlot) {
@@ -4848,46 +4907,34 @@ var MP3_TRACKS = [
           }
         }
 
-        if (resolvedTraktId && (!data.director || (data.type === 'show' && !data.seasonsCount))) {
-          var extra = await fetchTraktExtraDetails(resolvedTraktId, data.type);
+        if (resolvedOlKey && (!data.description || !(data.genres && data.genres.length))) {
+          var workExtra = await fetchOpenLibraryWorkDetails(resolvedOlKey);
           if (token !== activeDetailToken) return;
-          if (!data.director && extra.director) data.director = extra.director;
-          if (!data.seasonsCount && extra.seasonsCount) data.seasonsCount = extra.seasonsCount;
-          if (!data.episodesCount && extra.episodesCount) data.episodesCount = extra.episodesCount;
+          if (!data.description && workExtra.description) data.description = workExtra.description;
+          if ((!data.genres || data.genres.length === 0) && workExtra.subjects && workExtra.subjects.length) {
+            data.genres = workExtra.subjects;
+          }
         }
 
         // Persist enriched fields back to logged movie if applicable
         if (isLogged && movie) {
           var changed = false;
-          if (resolvedTraktId && !movie.traktId) { movie.traktId = resolvedTraktId; changed = true; }
+          if (resolvedOlKey && !movie.olKey) { movie.olKey = resolvedOlKey; changed = true; }
           if (data.director && !movie.director) { movie.director = data.director; changed = true; }
-          if (data.tagline && !movie.tagline) { movie.tagline = data.tagline; changed = true; }
           if (data.description && !movie.description) { movie.description = data.description; changed = true; }
           if (data.genres && data.genres.length && (!movie.genres || !movie.genres.length)) { movie.genres = data.genres; changed = true; }
-          if (data.runtime && !movie.runtime) { movie.runtime = data.runtime; changed = true; }
-          if (data.seasonsCount && !movie.seasonsCount) { movie.seasonsCount = data.seasonsCount; changed = true; }
-          if (data.episodesCount && !movie.episodesCount) { movie.episodesCount = data.episodesCount; changed = true; }
-          if (data.bannerUrl && !movie.bannerSrc) { movie.bannerSrc = data.bannerUrl; changed = true; }
+          if (data.posterUrl && !movie.posterSrc && !movie.fileName) { movie.posterSrc = data.posterUrl; changed = true; }
           if (changed) saveMovies(movies);
         } else if (activeBrowseCandidate) {
-          activeBrowseCandidate.traktId = resolvedTraktId;
+          activeBrowseCandidate.olKey = resolvedOlKey;
           activeBrowseCandidate.director = data.director;
-          activeBrowseCandidate.tagline = data.tagline;
           activeBrowseCandidate.description = data.description;
           activeBrowseCandidate.genres = data.genres;
-          activeBrowseCandidate.runtime = data.runtime;
-          activeBrowseCandidate.seasonsCount = data.seasonsCount;
-          activeBrowseCandidate.episodesCount = data.episodesCount;
-          activeBrowseCandidate.bannerUrl = data.bannerUrl;
           activeBrowseCandidate.posterUrl = data.posterUrl;
         }
 
         // Re-render enriched metadata
         if (sublineEl) sublineEl.textContent = buildDetailSublineText(data);
-        if (taglineEl && data.tagline) {
-          taglineEl.textContent = data.tagline;
-          taglineEl.style.display = 'block';
-        }
         if (synopsisEl && data.description) synopsisEl.textContent = data.description;
         if (genresEl && data.genres && data.genres.length) {
           genresEl.innerHTML = '';
@@ -4899,14 +4946,7 @@ var MP3_TRACKS = [
           });
         }
 
-        // Fetch Popular Reviews
-        if (resolvedTraktId) {
-          var reviews = await fetchTraktPopularReviews(resolvedTraktId, data.type);
-          if (token !== activeDetailToken) return;
-          renderPopularReviewsIntoContainer(reviews);
-        } else {
-          renderPopularReviewsIntoContainer([]);
-        }
+        renderPopularReviewsIntoContainer([]);
       }
 
       function openBrowseDetail(item, opts) {
@@ -5035,10 +5075,9 @@ var MP3_TRACKS = [
         if (browseGrid) browseGrid.innerHTML = '<p class="empty-note">Searching...</p>';
 
         try {
-          var movieMatches = await fetchTraktSearch(q, 'movie');
-          var showMatches = await fetchTraktSearch(q, 'show');
+          var olMatches = await fetchOpenLibrarySearch(q, 'movie');
           if (requestToken !== browseRequestToken) return;
-          var combined = movieMatches.slice(0, 8).concat(showMatches.slice(0, 8));
+          var combined = olMatches.slice(0, 12);
           if (!browseGrid) return;
           browseGrid.innerHTML = '';
           if (combined.length === 0) {
@@ -5246,7 +5285,7 @@ var MP3_TRACKS = [
             }
             if (traktStatus) traktStatus.textContent = 'Searching...';
             var mediaType = mediaTypeInput ? mediaTypeInput.value : 'movie';
-            var items = (await fetchTraktSearch(clean, mediaType)).slice(0, 6);
+            var items = (await fetchOpenLibrarySearch(clean, mediaType)).slice(0, 6);
             if (!traktResultsBox) return;
             traktResultsBox.innerHTML = '';
             if (items.length === 0) {
@@ -5267,35 +5306,31 @@ var MP3_TRACKS = [
                 btn.appendChild(img);
               }
               var info = document.createElement('div');
-              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              info.innerHTML = '<div><strong>' + escapeHtml(item.title) + '</strong></div><div class="movie-meta">' + escapeHtml(item.year || '') + (item.director ? ' · ' + escapeHtml(item.director) : '') + '</div>';
               btn.appendChild(info);
               btn.addEventListener('click', async function() {
                 if (document.getElementById('movie-title-input')) document.getElementById('movie-title-input').value = item.title;
                 if (document.getElementById('year-input') && item.year) document.getElementById('year-input').value = item.year;
+                if (document.getElementById('director-input') && item.director) document.getElementById('director-input').value = item.director;
                 if (document.getElementById('poster-name-input') && item.posterUrl) document.getElementById('poster-name-input').value = item.posterUrl;
-                if (document.getElementById('banner-url-input') && item.bannerUrl) {
-                  document.getElementById('banner-url-input').value = item.bannerUrl;
-                  syncEntryBannerPreview(item.bannerUrl);
-                }
                 if (document.getElementById('description-input') && item.description) document.getElementById('description-input').value = item.description;
                 pendingTraktMeta = {
-                  traktId: item.traktId || '',
-                  tagline: item.tagline || '',
+                  olKey: item.olKey || '',
+                  tagline: '',
                   genres: item.genres || [],
-                  runtime: item.runtime || 0,
-                  seasonsCount: item.seasonsCount || 0,
-                  episodesCount: item.episodesCount || 0
+                  runtime: 0,
+                  seasonsCount: 0,
+                  episodesCount: 0
                 };
                 traktResultsBox.classList.remove('is-open');
-                if (traktStatus) traktStatus.textContent = 'Fetching credits...';
-                if (item.traktId) {
-                  var extra = await fetchTraktExtraDetails(item.traktId, item.type);
-                  if (extra.director && document.getElementById('director-input')) {
-                    document.getElementById('director-input').value = extra.director;
+                if (item.olKey && (!item.description || !(item.genres && item.genres.length))) {
+                  if (traktStatus) traktStatus.textContent = 'Fetching details...';
+                  var workInfo = await fetchOpenLibraryWorkDetails(item.olKey);
+                  if (workInfo.description && document.getElementById('description-input') && !document.getElementById('description-input').value) {
+                    document.getElementById('description-input').value = workInfo.description;
                   }
-                  if (pendingTraktMeta) {
-                    if (extra.seasonsCount) pendingTraktMeta.seasonsCount = extra.seasonsCount;
-                    if (extra.episodesCount) pendingTraktMeta.episodesCount = extra.episodesCount;
+                  if (pendingTraktMeta && workInfo.subjects && workInfo.subjects.length) {
+                    pendingTraktMeta.genres = workInfo.subjects;
                   }
                 }
                 if (traktStatus) traktStatus.textContent = 'Filled';
@@ -5440,13 +5475,13 @@ var MP3_TRACKS = [
           for (var i = 0; i < missingMovies.length; i++) {
             var entry = missingMovies[i];
             try {
-              var results = await fetchTraktSearch(entry.title, entry.type === 'show' ? 'show' : 'movie');
+              var results = await fetchOpenLibrarySearch(entry.title, entry.type === 'show' ? 'show' : 'movie');
               var match = results.find(function(r) {
                 return r.title.toLowerCase() === entry.title.toLowerCase() && (!entry.year || String(r.year) === String(entry.year));
               }) || results[0];
               if (match && match.posterUrl) {
                 entry.posterSrc = match.posterUrl;
-                if (!entry.bannerSrc && match.bannerUrl) entry.bannerSrc = match.bannerUrl;
+                if (!entry.director && match.director) entry.director = match.director;
                 if (!entry.description && match.description) entry.description = match.description;
                 loaded++;
               }
@@ -5467,13 +5502,12 @@ var MP3_TRACKS = [
               continue;
             }
             try {
-              var listResults = await fetchTraktSearch(it.title, it.type === 'show' ? 'show' : 'movie');
+              var listResults = await fetchOpenLibrarySearch(it.title, it.type === 'show' ? 'show' : 'movie');
               var listMatch = listResults.find(function(r) {
                 return r.title.toLowerCase() === it.title.toLowerCase() && (!it.year || String(r.year) === String(it.year));
               }) || listResults[0];
               if (listMatch && listMatch.posterUrl) {
                 it.posterSrc = listMatch.posterUrl;
-                if (!it.bannerSrc && listMatch.bannerUrl) it.bannerSrc = listMatch.bannerUrl;
                 if (!it.description && listMatch.description) it.description = listMatch.description;
                 if (ref.matchedMovie && !ref.matchedMovie.posterSrc) ref.matchedMovie.posterSrc = listMatch.posterUrl;
                 loaded++;
@@ -6587,6 +6621,151 @@ var MP3_TRACKS = [
       } else if (cloudClient && getSyncKey()) {
         pullCloudSnapshot(false);
       }
+
+
+      // ===== FOCUS TIMER VIEW =====
+      var timerDurationMins = 25;
+      var timerRemainingSeconds = 25 * 60;
+      var timerIntervalId = null;
+      var timerIsRunning = false;
+      var previousViewBeforeTimer = 'home';
+
+      var openTimerBtn = document.getElementById('open-timer-btn');
+      var timerBackBtn = document.getElementById('timer-back-btn');
+      var timerDisplayEl = document.getElementById('focus-timer-display');
+      var timerPresetInfoEl = document.getElementById('focus-timer-preset-info');
+      var timerStateBadgeEl = document.getElementById('timer-state-badge');
+      var timerStartBtn = document.getElementById('focus-timer-start-btn');
+      var timerChangeBtn = document.getElementById('focus-timer-change-btn');
+      var timerPauseBtn = document.getElementById('focus-timer-pause-btn');
+      var timerCustomBar = document.getElementById('focus-timer-custom-bar');
+      var timerCustomMinsInput = document.getElementById('focus-timer-custom-mins');
+      var timerApplyMinsBtn = document.getElementById('focus-timer-apply-mins-btn');
+      var timerGifEl = document.getElementById('focus-timer-gif');
+
+      function formatClockMMSS(totalSec) {
+        var safe = Math.max(0, Math.floor(Number(totalSec) || 0));
+        var mins = Math.floor(safe / 60);
+        var secs = safe % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function renderTimerUi() {
+        if (timerDisplayEl) timerDisplayEl.textContent = formatClockMMSS(timerRemainingSeconds);
+        if (timerPresetInfoEl) timerPresetInfoEl.textContent = timerDurationMins + ' min session';
+        if (timerStateBadgeEl) {
+          if (timerRemainingSeconds === 0) timerStateBadgeEl.textContent = 'completed';
+          else if (timerIsRunning) timerStateBadgeEl.textContent = 'running';
+          else if (timerRemainingSeconds < timerDurationMins * 60) timerStateBadgeEl.textContent = 'paused';
+          else timerStateBadgeEl.textContent = 'ready';
+        }
+      }
+
+      function stopTimerInterval() {
+        if (timerIntervalId !== null) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+        timerIsRunning = false;
+      }
+
+      function startFocusTimer() {
+        if (timerRemainingSeconds <= 0) {
+          timerRemainingSeconds = timerDurationMins * 60;
+        }
+        if (timerIsRunning) return;
+        stopTimerInterval();
+        timerIsRunning = true;
+        renderTimerUi();
+        timerIntervalId = setInterval(function() {
+          if (timerRemainingSeconds > 0) {
+            timerRemainingSeconds -= 1;
+            renderTimerUi();
+            if (timerRemainingSeconds <= 0) {
+              stopTimerInterval();
+              renderTimerUi();
+            }
+          } else {
+            stopTimerInterval();
+            renderTimerUi();
+          }
+        }, 1000);
+      }
+
+      function pauseFocusTimer() {
+        stopTimerInterval();
+        renderTimerUi();
+      }
+
+      function applyTimerMinutes(newMins) {
+        var parsed = Math.max(1, Math.min(999, Math.round(Number(newMins) || 25)));
+        stopTimerInterval();
+        timerDurationMins = parsed;
+        timerRemainingSeconds = parsed * 60;
+        if (timerCustomMinsInput) timerCustomMinsInput.value = String(parsed);
+        renderTimerUi();
+      }
+
+      if (timerGifEl) {
+        timerGifEl.addEventListener('error', function() {
+          if (timerGifEl && timerGifEl.parentNode) {
+            timerGifEl.outerHTML = '<div class="focus-timer-gif-fallback">Upload your GIF as <strong>timer-animation.gif</strong> in the project folder to display your animation here.</div>';
+          }
+        }, { once: true });
+      }
+
+      if (openTimerBtn) {
+        openTimerBtn.addEventListener('click', function() {
+          closeAllDrawers();
+          if (currentActiveView !== 'timer') {
+            previousViewBeforeTimer = currentActiveView || 'home';
+          }
+          renderTimerUi();
+          switchView('timer');
+        });
+      }
+
+      if (timerBackBtn) {
+        timerBackBtn.addEventListener('click', function() {
+          var target = previousViewBeforeTimer && previousViewBeforeTimer !== 'timer' ? previousViewBeforeTimer : 'home';
+          switchView(target);
+        });
+      }
+
+      if (timerStartBtn) {
+        timerStartBtn.addEventListener('click', startFocusTimer);
+      }
+
+      if (timerPauseBtn) {
+        timerPauseBtn.addEventListener('click', pauseFocusTimer);
+      }
+
+      if (timerChangeBtn) {
+        timerChangeBtn.addEventListener('click', function() {
+          if (timerCustomBar) timerCustomBar.classList.toggle('is-open');
+          if (timerCustomMinsInput) {
+            timerCustomMinsInput.value = String(timerDurationMins);
+            timerCustomMinsInput.focus();
+          }
+        });
+      }
+
+      document.querySelectorAll('.timer-preset-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var mins = Number(btn.getAttribute('data-mins'));
+          applyTimerMinutes(mins);
+          if (timerCustomBar) timerCustomBar.classList.remove('is-open');
+        });
+      });
+
+      if (timerApplyMinsBtn && timerCustomMinsInput) {
+        timerApplyMinsBtn.addEventListener('click', function() {
+          applyTimerMinutes(timerCustomMinsInput.value);
+          if (timerCustomBar) timerCustomBar.classList.remove('is-open');
+        });
+      }
+
+      renderTimerUi();
 
       window.addEventListener('focus', function() {
         if (cloudClient && getSyncKey()) pullCloudSnapshot(false);
