@@ -2004,23 +2004,23 @@
     }
 
     .timer-clock-display {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(3rem, 8vw, 4.6rem);
-      font-weight: 700;
+      font-family: "Alex Brush", cursive;
+      font-size: clamp(4.4rem, 11vw, 6.6rem);
+      font-weight: 400;
       line-height: 1;
       letter-spacing: 0.04em;
       color: var(--ink-dark);
-      padding: 10px 24px;
-      border: 1.5px solid var(--ink-rule);
-      background: var(--paper-bg);
+      padding: 6px 18px;
+      border: none;
+      background: transparent;
     }
 
     .timer-gif-frame {
       width: 240px;
       max-width: 100%;
       aspect-ratio: 4 / 3;
-      border: 1.5px solid var(--ink-rule);
-      background: var(--paper-input);
+      border: none;
+      background: transparent;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -2440,7 +2440,7 @@
           <!-- Books ("Reading Log") View -->
           <section id="books-view" class="view-panel is-hidden" aria-label="Reading Log">
             <div class="section-header">
-              <h2 class="section-heading">Reading Log</h2>
+              <h2 class="section-heading">Sessions</h2>
               <div class="section-controls">
                 <button id="open-reading-timer-btn" class="retro-btn" type="button">timer</button>
                 <button id="open-reading-log-modal-btn" class="retro-btn retro-btn-primary" type="button">log</button>
@@ -3404,6 +3404,9 @@ var MP3_TRACKS = [
         if (!val.startsWith('data:image/')) {
           return val;
         }
+        if (val.startsWith('data:image/gif')) {
+          return val;
+        }
         var blob = await compressDataUrlToBlob(val, maxW || 1000, maxH || 750, 0.72);
         if (cloudClient && syncKey && blob && !storageBucketMissing) {
           var safeKey = encodeURIComponent(syncKey).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -3911,12 +3914,18 @@ var MP3_TRACKS = [
         }
       } catch (e) {}
 
-      function savePanelMedia() {
+      function savePanelMedia(immediateSync) {
         try {
           localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia));
-          scheduleCloudPush();
         } catch (e) {
-          alert('Image is too large for browser storage.');
+          console.warn('Panel media exceeded localStorage quota; syncing to cloud directly.', e);
+        }
+        if (immediateSync && cloudClient && getSyncKey()) {
+          markLocalDirty();
+          clearTimeout(cloudPushTimer);
+          pushCloudSnapshot(false);
+        } else {
+          scheduleCloudPush();
         }
       }
 
@@ -4031,14 +4040,15 @@ var MP3_TRACKS = [
         });
 
         var isDetail = viewName === 'detail';
+        var hideMainHeader = isDetail || viewName === 'reading-timer';
         if (centerHeading) {
-          centerHeading.style.display = isDetail ? 'none' : '';
-          if (!isDetail && viewTitles[viewName]) {
+          centerHeading.style.display = hideMainHeader ? 'none' : '';
+          if (!hideMainHeader && viewTitles[viewName]) {
             centerHeading.textContent = viewTitles[viewName];
           }
         }
         if (centerHeroDivider) {
-          centerHeroDivider.style.display = isDetail ? 'none' : '';
+          centerHeroDivider.style.display = hideMainHeader ? 'none' : '';
         }
 
         var floatingBackBtn = document.getElementById('detail-floating-back-btn');
@@ -4313,10 +4323,21 @@ var MP3_TRACKS = [
             var file = e.target.files && e.target.files[0];
             if (!file) return;
             var reader = new FileReader();
-            reader.onload = function() {
-              panelMedia[key] = String(reader.result || '');
-              savePanelMedia();
+            reader.onload = async function() {
+              var rawDataUrl = String(reader.result || '');
+              var finalDataUrl = rawDataUrl;
+              if (file.type !== 'image/gif' && rawDataUrl.startsWith('data:image/')) {
+                var maxW = key === 'banner' ? 1120 : 540;
+                var maxH = key === 'banner' ? 360 : 720;
+                var blob = await compressDataUrlToBlob(rawDataUrl, maxW, maxH, 0.8);
+                if (blob) {
+                  var compact = await blobToDataUrl(blob);
+                  if (compact) finalDataUrl = compact;
+                }
+              }
+              panelMedia[key] = finalDataUrl;
               applyAppearance();
+              savePanelMedia(true);
             };
             reader.readAsDataURL(file);
             e.target.value = '';
@@ -4325,8 +4346,8 @@ var MP3_TRACKS = [
         if (clr) {
           clr.addEventListener('click', function() {
             panelMedia[key] = '';
-            savePanelMedia();
             applyAppearance();
+            savePanelMedia(true);
           });
         }
       }
@@ -7109,7 +7130,7 @@ var MP3_TRACKS = [
         if (!container) return;
         container.innerHTML = '';
 
-        for (var mIdx = 0; mIdx < 12; mIdx++) {
+        for (var mIdx = 11; mIdx >= 0; mIdx--) {
           if (!monthsWithEntries[mIdx]) continue;
           var block = document.createElement('div');
           block.className = 'calendar-month-block';
