@@ -3161,6 +3161,7 @@ var MP3_TRACKS = [
       var FAV_ORDER_STORAGE_KEY = 'mvc_fav_order_v1';
       var SHOW_WATCHLIST_STORAGE_KEY = 'mvc_show_watchlist_v1';
       var READING_LOGS_STORAGE_KEY = 'mvc_reading_logs_v1';
+      var THEME_STORAGE_KEY = 'mvc_theme_v1';
 
       // ===== HELPERS =====
       function escapeHtml(str) {
@@ -3489,6 +3490,7 @@ var MP3_TRACKS = [
         var sanitizedPanels = {
           side1: await resolveImageForSync(panelMedia.side1 || '', syncKey, 'panel-side1', 540, 720),
           side2: await resolveImageForSync(panelMedia.side2 || '', syncKey, 'panel-side2', 540, 720),
+          side3: await resolveImageForSync(panelMedia.side3 || '', syncKey, 'panel-side3', 540, 720),
           banner: await resolveImageForSync(panelMedia.banner || '', syncKey, 'panel-banner', 1120, 360)
         };
 
@@ -3505,11 +3507,24 @@ var MP3_TRACKS = [
           });
         }
 
+        var sanitizedReadingLogs = [];
+        var rawReadingLogs = Array.isArray(readingLogs) ? readingLogs : [];
+        for (var rIdx = 0; rIdx < rawReadingLogs.length; rIdx++) {
+          var rlItem = rawReadingLogs[rIdx];
+          if (!rlItem) continue;
+          var rlCover = await resolveImageForSync(rlItem.coverUrl || '', syncKey, 'reading-cover-' + rIdx, 460, 690);
+          sanitizedReadingLogs.push({
+            ...rlItem,
+            coverUrl: rlCover
+          });
+        }
+
         return {
           movies: sanitizedMovies,
           lists: sanitizedLists,
           favOrder: Array.isArray(favOrder) ? favOrder.slice(0, 4) : [],
           showWatchlist: Array.isArray(showWatchlist) ? showWatchlist.slice() : [],
+          readingLogs: sanitizedReadingLogs,
           appearance: {
             theme: currentTheme,
             bgState: {
@@ -3599,6 +3614,7 @@ var MP3_TRACKS = [
           }
           if (Array.isArray(remote.favOrder)) favOrder = remote.favOrder.slice(0, 4);
           if (Array.isArray(remote.showWatchlist)) showWatchlist = remote.showWatchlist.slice();
+          if (Array.isArray(remote.readingLogs)) readingLogs = remote.readingLogs.slice();
 
           if (remote.appearance && typeof remote.appearance === 'object') {
             if (remote.appearance.theme) {
@@ -3617,6 +3633,7 @@ var MP3_TRACKS = [
               panelMedia = {
                 side1: remote.appearance.panelMedia.side1 || '',
                 side2: remote.appearance.panelMedia.side2 || '',
+                side3: remote.appearance.panelMedia.side3 || '',
                 banner: remote.appearance.panelMedia.banner || ''
               };
               try { localStorage.setItem(PANEL_MEDIA_STORAGE_KEY, JSON.stringify(panelMedia)); } catch (e) {}
@@ -3631,6 +3648,7 @@ var MP3_TRACKS = [
           try { localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(lists)); } catch (e) {}
           try { localStorage.setItem(FAV_ORDER_STORAGE_KEY, JSON.stringify(favOrder)); } catch (e) {}
           try { localStorage.setItem(SHOW_WATCHLIST_STORAGE_KEY, JSON.stringify(showWatchlist)); } catch (e) {}
+          try { localStorage.setItem(READING_LOGS_STORAGE_KEY, JSON.stringify(readingLogs)); } catch (e) {}
 
           var effectiveStamp = Number(remote.updatedAt || fallbackStamp || Date.now());
           localStorage.setItem(LAST_SYNC_TS_STORAGE, String(effectiveStamp));
@@ -3642,373 +3660,8 @@ var MP3_TRACKS = [
         applyTheme(currentTheme);
         applyAppearance();
         renderBgSlots();
-  
-      // ===== READING LOGS (OPEN LIBRARY + SESSION LOGS, NO SEPARATE BOOKSHELF) =====
-      var readingLogs = [];
-      try {
-        var rawLogs = localStorage.getItem(READING_LOGS_STORAGE_KEY);
-        if (rawLogs) {
-          var parsedLogs = JSON.parse(rawLogs);
-          if (Array.isArray(parsedLogs)) readingLogs = parsedLogs;
-        }
-      } catch (e) {}
-
-      function saveReadingLogs() {
-        try {
-          localStorage.setItem(READING_LOGS_STORAGE_KEY, JSON.stringify(readingLogs));
-          scheduleCloudPush();
-        } catch (e) {}
-      }
-
-      var editingReadingLogId = null;
-      var readingLogsListEl = document.getElementById('reading-logs-list');
-      var readingLogModal = document.getElementById('reading-log-modal');
-      var readingSessionForm = document.getElementById('reading-session-form');
-      var openlibSearchInput = document.getElementById('openlib-search-input');
-      var openlibResultsEl = document.getElementById('openlib-results');
-      var openlibStatusEl = document.getElementById('openlib-status');
-      var openlibTimer = null;
-
-      function renderReadingLogs() {
-        if (!readingLogsListEl) return;
-        readingLogsListEl.innerHTML = '';
-        if (!Array.isArray(readingLogs) || readingLogs.length === 0) {
-          readingLogsListEl.innerHTML = '<p class="empty-note">No reading sessions logged yet. Click "log" to search Open Library and record a session.</p>';
-          return;
-        }
-        var sortedLogs = readingLogs.slice().sort(function(a, b) {
-          return (b.date || '').localeCompare(a.date || '');
-        });
-        sortedLogs.forEach(function(sess) {
-          var card = document.createElement('div');
-          card.className = 'reading-log-card';
-
-          var coverBox = document.createElement('div');
-          coverBox.className = 'reading-log-cover';
-          if (sess.coverUrl) {
-            var cImg = document.createElement('img');
-            cImg.src = sess.coverUrl;
-            cImg.alt = (sess.title || 'Book') + ' cover';
-            cImg.onerror = function() { cImg.replaceWith(document.createTextNode('cover')); };
-            coverBox.appendChild(cImg);
-          } else {
-            coverBox.textContent = 'cover';
-          }
-
-          var infoCol = document.createElement('div');
-          var pageStr = '';
-          if (sess.startPage !== '' && sess.startPage !== undefined && sess.endPage !== '' && sess.endPage !== undefined) {
-            pageStr = 'page ' + sess.startPage + ' to ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
-          } else if (sess.endPage !== '' && sess.endPage !== undefined) {
-            pageStr = 'page ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
-          }
-          var durStr = sess.duration ? (sess.duration + 'm') : '';
-          var metaLine = [durStr, pageStr].filter(Boolean).join(' - ');
-
-          infoCol.innerHTML =
-            '<div class="reading-log-title">' + escapeHtml(sess.title || 'Untitled Book') + '</div>' +
-            '<div class="reading-log-author">' + escapeHtml(sess.author || 'author') + '</div>' +
-            (metaLine ? '<div class="reading-log-meta">' + escapeHtml(metaLine) + '</div>' : '') +
-            (sess.notes ? '<div class="reading-log-notes">' + escapeHtml(sess.notes) + '</div>' : '');
-
-          var rightCol = document.createElement('div');
-          rightCol.className = 'reading-log-right';
-          var dateSpan = document.createElement('span');
-          dateSpan.textContent = sess.date || '';
-          var editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'retro-btn';
-          editBtn.textContent = 'edit';
-          editBtn.addEventListener('click', function() { openReadingLogModal(sess); });
-          rightCol.appendChild(dateSpan);
-          rightCol.appendChild(editBtn);
-
-          card.appendChild(coverBox);
-          card.appendChild(infoCol);
-          card.appendChild(rightCol);
-          readingLogsListEl.appendChild(card);
-        });
-      }
-
-      function openReadingLogModal(existingSession) {
-        if (!readingLogModal || !readingSessionForm) return;
-        readingSessionForm.reset();
-        if (openlibResultsEl) {
-          openlibResultsEl.classList.remove('is-open');
-          openlibResultsEl.innerHTML = '';
-        }
-        if (openlibStatusEl) openlibStatusEl.textContent = '';
-        var delBtn = document.getElementById('rl-delete-btn');
-
-        if (existingSession) {
-          editingReadingLogId = existingSession.id;
-          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Edit Reading Session';
-          if (delBtn) delBtn.style.display = 'inline-flex';
-          if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = existingSession.title || '';
-          if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = existingSession.author || '';
-          if (document.getElementById('rl-date')) document.getElementById('rl-date').value = existingSession.date || '';
-          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = existingSession.duration || 25;
-          if (document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = existingSession.totalPages || '';
-          if (document.getElementById('rl-start-page')) document.getElementById('rl-start-page').value = existingSession.startPage !== undefined ? existingSession.startPage : '';
-          if (document.getElementById('rl-end-page')) document.getElementById('rl-end-page').value = existingSession.endPage !== undefined ? existingSession.endPage : '';
-          if (document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = existingSession.coverUrl || '';
-          if (document.getElementById('rl-notes')) document.getElementById('rl-notes').value = existingSession.notes || '';
-        } else {
-          editingReadingLogId = null;
-          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Log Reading Session';
-          if (delBtn) delBtn.style.display = 'none';
-          if (document.getElementById('rl-date')) document.getElementById('rl-date').valueAsDate = new Date();
-          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = 25;
-        }
-        readingLogModal.classList.add('is-open');
-      }
-
-      function closeReadingLogModal() {
-        editingReadingLogId = null;
-        if (readingLogModal) readingLogModal.classList.remove('is-open');
-      }
-
-      if (document.getElementById('open-reading-log-modal-btn')) {
-        document.getElementById('open-reading-log-modal-btn').addEventListener('click', function() {
-          openReadingLogModal(null);
-        });
-      }
-      if (document.getElementById('rl-close')) document.getElementById('rl-close').addEventListener('click', closeReadingLogModal);
-      if (document.getElementById('rl-cancel-btn')) document.getElementById('rl-cancel-btn').addEventListener('click', closeReadingLogModal);
-      if (readingLogModal) {
-        readingLogModal.addEventListener('click', function(e) {
-          if (e.target === readingLogModal) closeReadingLogModal();
-        });
-      }
-
-      if (openlibSearchInput) {
-        openlibSearchInput.addEventListener('input', function() {
-          clearTimeout(openlibTimer);
-          openlibTimer = setTimeout(async function() {
-            var q = openlibSearchInput.value.trim();
-            if (!q) {
-              if (openlibResultsEl) {
-                openlibResultsEl.classList.remove('is-open');
-                openlibResultsEl.innerHTML = '';
-              }
-              if (openlibStatusEl) openlibStatusEl.textContent = '';
-              return;
-            }
-            if (openlibStatusEl) openlibStatusEl.textContent = 'Searching Open Library...';
-            try {
-              var res = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=6');
-              if (!res.ok) throw new Error('Network error');
-              var data = await res.json();
-              var docs = Array.isArray(data.docs) ? data.docs : [];
-              if (!openlibResultsEl) return;
-              openlibResultsEl.innerHTML = '';
-              if (docs.length === 0) {
-                if (openlibStatusEl) openlibStatusEl.textContent = 'No books found';
-                openlibResultsEl.classList.remove('is-open');
-                return;
-              }
-              if (openlibStatusEl) openlibStatusEl.textContent = docs.length + ' match(es)';
-              docs.forEach(function(doc) {
-                var bookTitle = doc.title || '';
-                var authorName = Array.isArray(doc.author_name) && doc.author_name.length ? doc.author_name.slice(0, 2).join(', ') : '';
-                var yearNum = doc.first_publish_year || '';
-                var pagesNum = doc.number_of_pages_median || '';
-                var coverUrl = doc.cover_i ? ('https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg') : '';
-
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'trakt-result-btn';
-                if (coverUrl) {
-                  var img = document.createElement('img');
-                  img.src = coverUrl;
-                  img.alt = '';
-                  img.className = 'trakt-thumb';
-                  btn.appendChild(img);
-                }
-                var info = document.createElement('div');
-                info.innerHTML = '<div><strong>' + escapeHtml(bookTitle) + '</strong></div><div class="movie-meta">' + escapeHtml([authorName, yearNum].filter(Boolean).join(' · ')) + '</div>';
-                btn.appendChild(info);
-                btn.addEventListener('click', function() {
-                  if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = bookTitle;
-                  if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = authorName;
-                  if (pagesNum && document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = pagesNum;
-                  if (coverUrl && document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = coverUrl;
-                  openlibResultsEl.classList.remove('is-open');
-                  if (openlibStatusEl) openlibStatusEl.textContent = 'Selected';
-                });
-                openlibResultsEl.appendChild(btn);
-              });
-              openlibResultsEl.classList.add('is-open');
-            } catch (err) {
-              if (openlibStatusEl) openlibStatusEl.textContent = 'Open Library unavailable';
-            }
-          }, 320);
-        });
-      }
-
-      if (readingSessionForm) {
-        readingSessionForm.addEventListener('submit', function(e) {
-          e.preventDefault();
-          var bTitle = document.getElementById('rl-book-title') ? document.getElementById('rl-book-title').value.trim() : '';
-          if (!bTitle) return;
-          var bAuthor = document.getElementById('rl-book-author') ? document.getElementById('rl-book-author').value.trim() : '';
-          var sDate = document.getElementById('rl-date') ? document.getElementById('rl-date').value : '';
-          var sDur = document.getElementById('rl-duration') ? Number(document.getElementById('rl-duration').value) || 0 : 0;
-          var sTotal = document.getElementById('rl-total-pages') && document.getElementById('rl-total-pages').value !== '' ? Number(document.getElementById('rl-total-pages').value) : '';
-          var sStart = document.getElementById('rl-start-page') && document.getElementById('rl-start-page').value !== '' ? Number(document.getElementById('rl-start-page').value) : '';
-          var sEnd = document.getElementById('rl-end-page') && document.getElementById('rl-end-page').value !== '' ? Number(document.getElementById('rl-end-page').value) : '';
-          var sCover = document.getElementById('rl-cover-url') ? document.getElementById('rl-cover-url').value.trim() : '';
-          var sNotes = document.getElementById('rl-notes') ? document.getElementById('rl-notes').value.trim() : '';
-
-          if (editingReadingLogId) {
-            var idx = readingLogs.findIndex(function(item) { return item.id === editingReadingLogId; });
-            if (idx !== -1) {
-              readingLogs[idx] = {
-                ...readingLogs[idx],
-                title: bTitle,
-                author: bAuthor,
-                date: sDate,
-                duration: sDur,
-                totalPages: sTotal,
-                startPage: sStart,
-                endPage: sEnd,
-                coverUrl: sCover,
-                notes: sNotes
-              };
-            }
-          } else {
-            readingLogs.unshift({
-              id: 'rl-' + Date.now(),
-              title: bTitle,
-              author: bAuthor,
-              date: sDate,
-              duration: sDur,
-              totalPages: sTotal,
-              startPage: sStart,
-              endPage: sEnd,
-              coverUrl: sCover,
-              notes: sNotes
-            });
-          }
-
-          saveReadingLogs();
-          closeReadingLogModal();
-          renderReadingLogs();
-        });
-      }
-
-      if (document.getElementById('rl-delete-btn')) {
-        document.getElementById('rl-delete-btn').addEventListener('click', function() {
-          if (!editingReadingLogId) return;
-          var delId = editingReadingLogId;
-          askConfirm('Delete Reading Session?', 'Remove this reading session from your log?', function() {
-            readingLogs = readingLogs.filter(function(item) { return item.id !== delId; });
-            saveReadingLogs();
-            closeReadingLogModal();
-            renderReadingLogs();
-          });
-        });
-      }
-
-      renderReadingLogs();
-
-      // ===== CUSTOMIZABLE READING TIMER =====
-      var timerMinutes = 25;
-      var timerSecondsLeft = 25 * 60;
-      var timerIntervalId = null;
-      var timerClockEl = document.getElementById('timer-clock-display');
-      var timerPresetLabelEl = document.getElementById('timer-preset-label');
-
-      function formatClock(totalSec) {
-        var safe = Math.max(0, Number(totalSec) || 0);
-        var mins = Math.floor(safe / 60);
-        var secs = safe % 60;
-        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-      }
-
-      function updateTimerDisplay() {
-        if (timerClockEl) timerClockEl.textContent = formatClock(timerSecondsLeft);
-        if (timerPresetLabelEl) timerPresetLabelEl.textContent = timerMinutes + ' min session';
-        document.querySelectorAll('.timer-preset-btn').forEach(function(b) {
-          b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === timerMinutes);
-        });
-      }
-
-      function pauseReadingTimer() {
-        if (timerIntervalId) {
-          clearInterval(timerIntervalId);
-          timerIntervalId = null;
-        }
-      }
-
-      function setTimerDurationMinutes(mins) {
-        var parsed = Number(mins);
-        if (!parsed || parsed <= 0 || isNaN(parsed)) return;
-        pauseReadingTimer();
-        timerMinutes = Math.round(parsed);
-        timerSecondsLeft = timerMinutes * 60;
-        updateTimerDisplay();
-      }
-
-      if (document.getElementById('open-reading-timer-btn')) {
-        document.getElementById('open-reading-timer-btn').addEventListener('click', function() {
-          updateTimerDisplay();
-          switchView('reading-timer');
-        });
-      }
-
-      if (document.getElementById('timer-back-btn')) {
-        document.getElementById('timer-back-btn').addEventListener('click', function() {
-          pauseReadingTimer();
-          renderReadingLogs();
-          switchView('books');
-        });
-      }
-
-      document.querySelectorAll('.timer-preset-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          setTimerDurationMinutes(btn.getAttribute('data-minutes'));
-        });
-      });
-
-      if (document.getElementById('timer-start-btn')) {
-        document.getElementById('timer-start-btn').addEventListener('click', function() {
-          if (timerIntervalId) return;
-          if (timerSecondsLeft <= 0) timerSecondsLeft = timerMinutes * 60;
-          timerIntervalId = setInterval(function() {
-            if (timerSecondsLeft > 0) {
-              timerSecondsLeft -= 1;
-              updateTimerDisplay();
-            } else {
-              pauseReadingTimer();
-              alert('Reading session finished!');
-            }
-          }, 1000);
-        });
-      }
-
-      if (document.getElementById('timer-change-time-btn')) {
-        document.getElementById('timer-change-time-btn').addEventListener('click', function() {
-          var inputVal = window.prompt('Enter timer duration in minutes (e.g., 25, 45):', String(timerMinutes));
-          if (inputVal === null) return;
-          var num = Number(inputVal);
-          if (!num || num <= 0 || isNaN(num)) {
-            alert('Please enter a valid positive number of minutes.');
-            return;
-          }
-          setTimerDurationMinutes(num);
-        });
-      }
-
-      if (document.getElementById('timer-pause-btn')) {
-        document.getElementById('timer-pause-btn').addEventListener('click', function() {
-          pauseReadingTimer();
-        });
-      }
-
-      updateTimerDisplay();
-
-      renderAll();
+        renderReadingLogs();
+        renderAll();
       }
 
       async function pullCloudSnapshot(forcePull) {
@@ -4174,6 +3827,15 @@ var MP3_TRACKS = [
       var lists = loadLists();
       var showWatchlist = loadShowWatchlist();
       var favOrder = loadFavOrder();
+      var readingLogs = [];
+      try {
+        var rawLogs = localStorage.getItem(READING_LOGS_STORAGE_KEY);
+        if (rawLogs) {
+          var parsedLogs = JSON.parse(rawLogs);
+          if (Array.isArray(parsedLogs)) readingLogs = parsedLogs;
+        }
+      } catch (e) {}
+
       var activeMovieId = null;
       var editingMovieId = null;
       var activeListId = null;
@@ -4189,7 +3851,6 @@ var MP3_TRACKS = [
       var selectedCalendarYear = null;
       var likedCollapsed = false;
       var watchedCollapsed = false;
-      var THEME_STORAGE_KEY = 'mvc_theme_v1';
       var currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
 
       var LIGHT_CURSOR_CSS = 'https://cdn.cursors-4u.net/cursors/animated/rainbow-bongo-cat-cursor-normal-select-1ac1d399-32.css';
@@ -4907,6 +4568,362 @@ var MP3_TRACKS = [
           if (typeof action === 'function') action();
         });
       }
+
+      // ===== READING LOGS (OPEN LIBRARY + SESSION LOGS, NO SEPARATE BOOKSHELF) =====
+      function saveReadingLogs() {
+        try {
+          localStorage.setItem(READING_LOGS_STORAGE_KEY, JSON.stringify(readingLogs));
+          scheduleCloudPush();
+        } catch (e) {}
+      }
+
+      var editingReadingLogId = null;
+      var readingLogsListEl = document.getElementById('reading-logs-list');
+      var readingLogModal = document.getElementById('reading-log-modal');
+      var readingSessionForm = document.getElementById('reading-session-form');
+      var openlibSearchInput = document.getElementById('openlib-search-input');
+      var openlibResultsEl = document.getElementById('openlib-results');
+      var openlibStatusEl = document.getElementById('openlib-status');
+      var openlibTimer = null;
+
+      function renderReadingLogs() {
+        if (!readingLogsListEl) return;
+        readingLogsListEl.innerHTML = '';
+        if (!Array.isArray(readingLogs) || readingLogs.length === 0) {
+          readingLogsListEl.innerHTML = '<p class="empty-note">No reading sessions logged yet. Click "log" to search Open Library and record a session.</p>';
+          return;
+        }
+        var sortedLogs = readingLogs.slice().sort(function(a, b) {
+          return (b.date || '').localeCompare(a.date || '');
+        });
+        sortedLogs.forEach(function(sess) {
+          var card = document.createElement('div');
+          card.className = 'reading-log-card';
+
+          var coverBox = document.createElement('div');
+          coverBox.className = 'reading-log-cover';
+          if (sess.coverUrl) {
+            var cImg = document.createElement('img');
+            cImg.src = sess.coverUrl;
+            cImg.alt = (sess.title || 'Book') + ' cover';
+            cImg.onerror = function() { cImg.replaceWith(document.createTextNode('cover')); };
+            coverBox.appendChild(cImg);
+          } else {
+            coverBox.textContent = 'cover';
+          }
+
+          var infoCol = document.createElement('div');
+          var pageStr = '';
+          if (sess.startPage !== '' && sess.startPage !== undefined && sess.endPage !== '' && sess.endPage !== undefined) {
+            pageStr = 'page ' + sess.startPage + ' to ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
+          } else if (sess.endPage !== '' && sess.endPage !== undefined) {
+            pageStr = 'page ' + sess.endPage + (sess.totalPages ? ' / ' + sess.totalPages : '');
+          }
+          var durStr = sess.duration ? (sess.duration + 'm') : '';
+          var metaLine = [durStr, pageStr].filter(Boolean).join(' - ');
+
+          infoCol.innerHTML =
+            '<div class="reading-log-title">' + escapeHtml(sess.title || 'Untitled Book') + '</div>' +
+            '<div class="reading-log-author">' + escapeHtml(sess.author || 'author') + '</div>' +
+            (metaLine ? '<div class="reading-log-meta">' + escapeHtml(metaLine) + '</div>' : '') +
+            (sess.notes ? '<div class="reading-log-notes">' + escapeHtml(sess.notes) + '</div>' : '');
+
+          var rightCol = document.createElement('div');
+          rightCol.className = 'reading-log-right';
+          var dateSpan = document.createElement('span');
+          dateSpan.textContent = sess.date || '';
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'retro-btn';
+          editBtn.textContent = 'edit';
+          editBtn.addEventListener('click', function() { openReadingLogModal(sess); });
+          rightCol.appendChild(dateSpan);
+          rightCol.appendChild(editBtn);
+
+          card.appendChild(coverBox);
+          card.appendChild(infoCol);
+          card.appendChild(rightCol);
+          readingLogsListEl.appendChild(card);
+        });
+      }
+
+      function openReadingLogModal(existingSession) {
+        if (!readingLogModal || !readingSessionForm) return;
+        readingSessionForm.reset();
+        if (openlibResultsEl) {
+          openlibResultsEl.classList.remove('is-open');
+          openlibResultsEl.innerHTML = '';
+        }
+        if (openlibStatusEl) openlibStatusEl.textContent = '';
+        var delBtn = document.getElementById('rl-delete-btn');
+
+        if (existingSession) {
+          editingReadingLogId = existingSession.id;
+          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Edit Reading Session';
+          if (delBtn) delBtn.style.display = 'inline-flex';
+          if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = existingSession.title || '';
+          if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = existingSession.author || '';
+          if (document.getElementById('rl-date')) document.getElementById('rl-date').value = existingSession.date || '';
+          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = existingSession.duration || 25;
+          if (document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = existingSession.totalPages || '';
+          if (document.getElementById('rl-start-page')) document.getElementById('rl-start-page').value = existingSession.startPage !== undefined ? existingSession.startPage : '';
+          if (document.getElementById('rl-end-page')) document.getElementById('rl-end-page').value = existingSession.endPage !== undefined ? existingSession.endPage : '';
+          if (document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = existingSession.coverUrl || '';
+          if (document.getElementById('rl-notes')) document.getElementById('rl-notes').value = existingSession.notes || '';
+        } else {
+          editingReadingLogId = null;
+          if (document.getElementById('rl-title')) document.getElementById('rl-title').textContent = 'Log Reading Session';
+          if (delBtn) delBtn.style.display = 'none';
+          if (document.getElementById('rl-date')) document.getElementById('rl-date').valueAsDate = new Date();
+          if (document.getElementById('rl-duration')) document.getElementById('rl-duration').value = 25;
+        }
+        readingLogModal.classList.add('is-open');
+      }
+
+      function closeReadingLogModal() {
+        editingReadingLogId = null;
+        if (readingLogModal) readingLogModal.classList.remove('is-open');
+      }
+
+      if (document.getElementById('open-reading-log-modal-btn')) {
+        document.getElementById('open-reading-log-modal-btn').addEventListener('click', function() {
+          openReadingLogModal(null);
+        });
+      }
+      if (document.getElementById('rl-close')) document.getElementById('rl-close').addEventListener('click', closeReadingLogModal);
+      if (document.getElementById('rl-cancel-btn')) document.getElementById('rl-cancel-btn').addEventListener('click', closeReadingLogModal);
+      if (readingLogModal) {
+        readingLogModal.addEventListener('click', function(e) {
+          if (e.target === readingLogModal) closeReadingLogModal();
+        });
+      }
+
+      if (openlibSearchInput) {
+        openlibSearchInput.addEventListener('input', function() {
+          clearTimeout(openlibTimer);
+          openlibTimer = setTimeout(async function() {
+            var q = openlibSearchInput.value.trim();
+            if (!q) {
+              if (openlibResultsEl) {
+                openlibResultsEl.classList.remove('is-open');
+                openlibResultsEl.innerHTML = '';
+              }
+              if (openlibStatusEl) openlibStatusEl.textContent = '';
+              return;
+            }
+            if (openlibStatusEl) openlibStatusEl.textContent = 'Searching Open Library...';
+            try {
+              var res = await fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=6');
+              if (!res.ok) throw new Error('Network error');
+              var data = await res.json();
+              var docs = Array.isArray(data.docs) ? data.docs : [];
+              if (!openlibResultsEl) return;
+              openlibResultsEl.innerHTML = '';
+              if (docs.length === 0) {
+                if (openlibStatusEl) openlibStatusEl.textContent = 'No books found';
+                openlibResultsEl.classList.remove('is-open');
+                return;
+              }
+              if (openlibStatusEl) openlibStatusEl.textContent = docs.length + ' match(es)';
+              docs.forEach(function(doc) {
+                var bookTitle = doc.title || '';
+                var authorName = Array.isArray(doc.author_name) && doc.author_name.length ? doc.author_name.slice(0, 2).join(', ') : '';
+                var yearNum = doc.first_publish_year || '';
+                var pagesNum = doc.number_of_pages_median || '';
+                var coverUrl = doc.cover_i ? ('https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg') : '';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'trakt-result-btn';
+                if (coverUrl) {
+                  var img = document.createElement('img');
+                  img.src = coverUrl;
+                  img.alt = '';
+                  img.className = 'trakt-thumb';
+                  btn.appendChild(img);
+                }
+                var info = document.createElement('div');
+                info.innerHTML = '<div><strong>' + escapeHtml(bookTitle) + '</strong></div><div class="movie-meta">' + escapeHtml([authorName, yearNum].filter(Boolean).join(' · ')) + '</div>';
+                btn.appendChild(info);
+                btn.addEventListener('click', function() {
+                  if (document.getElementById('rl-book-title')) document.getElementById('rl-book-title').value = bookTitle;
+                  if (document.getElementById('rl-book-author')) document.getElementById('rl-book-author').value = authorName;
+                  if (pagesNum && document.getElementById('rl-total-pages')) document.getElementById('rl-total-pages').value = pagesNum;
+                  if (coverUrl && document.getElementById('rl-cover-url')) document.getElementById('rl-cover-url').value = coverUrl;
+                  openlibResultsEl.classList.remove('is-open');
+                  if (openlibStatusEl) openlibStatusEl.textContent = 'Selected';
+                });
+                openlibResultsEl.appendChild(btn);
+              });
+              openlibResultsEl.classList.add('is-open');
+            } catch (err) {
+              if (openlibStatusEl) openlibStatusEl.textContent = 'Open Library unavailable';
+            }
+          }, 320);
+        });
+      }
+
+      if (readingSessionForm) {
+        readingSessionForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var bTitle = document.getElementById('rl-book-title') ? document.getElementById('rl-book-title').value.trim() : '';
+          if (!bTitle) return;
+          var bAuthor = document.getElementById('rl-book-author') ? document.getElementById('rl-book-author').value.trim() : '';
+          var sDate = document.getElementById('rl-date') ? document.getElementById('rl-date').value : '';
+          var sDur = document.getElementById('rl-duration') ? Number(document.getElementById('rl-duration').value) || 0 : 0;
+          var sTotal = document.getElementById('rl-total-pages') && document.getElementById('rl-total-pages').value !== '' ? Number(document.getElementById('rl-total-pages').value) : '';
+          var sStart = document.getElementById('rl-start-page') && document.getElementById('rl-start-page').value !== '' ? Number(document.getElementById('rl-start-page').value) : '';
+          var sEnd = document.getElementById('rl-end-page') && document.getElementById('rl-end-page').value !== '' ? Number(document.getElementById('rl-end-page').value) : '';
+          var sCover = document.getElementById('rl-cover-url') ? document.getElementById('rl-cover-url').value.trim() : '';
+          var sNotes = document.getElementById('rl-notes') ? document.getElementById('rl-notes').value.trim() : '';
+
+          if (editingReadingLogId) {
+            var idx = readingLogs.findIndex(function(item) { return item.id === editingReadingLogId; });
+            if (idx !== -1) {
+              readingLogs[idx] = {
+                ...readingLogs[idx],
+                title: bTitle,
+                author: bAuthor,
+                date: sDate,
+                duration: sDur,
+                totalPages: sTotal,
+                startPage: sStart,
+                endPage: sEnd,
+                coverUrl: sCover,
+                notes: sNotes
+              };
+            }
+          } else {
+            readingLogs.unshift({
+              id: 'rl-' + Date.now(),
+              title: bTitle,
+              author: bAuthor,
+              date: sDate,
+              duration: sDur,
+              totalPages: sTotal,
+              startPage: sStart,
+              endPage: sEnd,
+              coverUrl: sCover,
+              notes: sNotes
+            });
+          }
+
+          saveReadingLogs();
+          closeReadingLogModal();
+          renderReadingLogs();
+        });
+      }
+
+      if (document.getElementById('rl-delete-btn')) {
+        document.getElementById('rl-delete-btn').addEventListener('click', function() {
+          if (!editingReadingLogId) return;
+          var delId = editingReadingLogId;
+          askConfirm('Delete Reading Session?', 'Remove this reading session from your log?', function() {
+            readingLogs = readingLogs.filter(function(item) { return item.id !== delId; });
+            saveReadingLogs();
+            closeReadingLogModal();
+            renderReadingLogs();
+          });
+        });
+      }
+
+      renderReadingLogs();
+
+      // ===== CUSTOMIZABLE READING TIMER =====
+      var timerMinutes = 25;
+      var timerSecondsLeft = 25 * 60;
+      var timerIntervalId = null;
+      var timerClockEl = document.getElementById('timer-clock-display');
+      var timerPresetLabelEl = document.getElementById('timer-preset-label');
+
+      function formatClock(totalSec) {
+        var safe = Math.max(0, Number(totalSec) || 0);
+        var mins = Math.floor(safe / 60);
+        var secs = safe % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function updateTimerDisplay() {
+        if (timerClockEl) timerClockEl.textContent = formatClock(timerSecondsLeft);
+        if (timerPresetLabelEl) timerPresetLabelEl.textContent = timerMinutes + ' min session';
+        document.querySelectorAll('.timer-preset-btn').forEach(function(b) {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-minutes')) === timerMinutes);
+        });
+      }
+
+      function pauseReadingTimer() {
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      }
+
+      function setTimerDurationMinutes(mins) {
+        var parsed = Number(mins);
+        if (!parsed || parsed <= 0 || isNaN(parsed)) return;
+        pauseReadingTimer();
+        timerMinutes = Math.round(parsed);
+        timerSecondsLeft = timerMinutes * 60;
+        updateTimerDisplay();
+      }
+
+      if (document.getElementById('open-reading-timer-btn')) {
+        document.getElementById('open-reading-timer-btn').addEventListener('click', function() {
+          updateTimerDisplay();
+          switchView('reading-timer');
+        });
+      }
+
+      if (document.getElementById('timer-back-btn')) {
+        document.getElementById('timer-back-btn').addEventListener('click', function() {
+          pauseReadingTimer();
+          renderReadingLogs();
+          switchView('books');
+        });
+      }
+
+      document.querySelectorAll('.timer-preset-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          setTimerDurationMinutes(btn.getAttribute('data-minutes'));
+        });
+      });
+
+      if (document.getElementById('timer-start-btn')) {
+        document.getElementById('timer-start-btn').addEventListener('click', function() {
+          if (timerIntervalId) return;
+          if (timerSecondsLeft <= 0) timerSecondsLeft = timerMinutes * 60;
+          timerIntervalId = setInterval(function() {
+            if (timerSecondsLeft > 0) {
+              timerSecondsLeft -= 1;
+              updateTimerDisplay();
+            } else {
+              pauseReadingTimer();
+              alert('Reading session finished!');
+            }
+          }, 1000);
+        });
+      }
+
+      if (document.getElementById('timer-change-time-btn')) {
+        document.getElementById('timer-change-time-btn').addEventListener('click', function() {
+          var inputVal = window.prompt('Enter timer duration in minutes (e.g., 25, 45):', String(timerMinutes));
+          if (inputVal === null) return;
+          var num = Number(inputVal);
+          if (!num || num <= 0 || isNaN(num)) {
+            alert('Please enter a valid positive number of minutes.');
+            return;
+          }
+          setTimerDurationMinutes(num);
+        });
+      }
+
+      if (document.getElementById('timer-pause-btn')) {
+        document.getElementById('timer-pause-btn').addEventListener('click', function() {
+          pauseReadingTimer();
+        });
+      }
+
+      updateTimerDisplay();
 
       // ===== TRAKT API HELPERS (SEARCH, PEOPLE, SEASONS, REVIEWS) =====
       function traktHeaders() {
@@ -6082,337 +6099,114 @@ var MP3_TRACKS = [
               }) || results[0];
               if (match && match.posterUrl) {
                 entry.posterSrc = match.posterUrl;
+                entry.fileName = match.posterUrl;
                 if (!entry.bannerSrc && match.bannerUrl) entry.bannerSrc = match.bannerUrl;
                 if (!entry.description && match.description) entry.description = match.description;
+                if (!entry.director && match.traktId) {
+                  var extra = await fetchTraktExtraDetails(match.traktId, entry.type === 'show' ? 'show' : 'movie');
+                  if (extra.director) entry.director = extra.director;
+                }
                 loaded++;
               }
             } catch (e) {}
+            setStatus('Loading posters (' + (i + 1) + '/' + totalMissing + ')...');
           }
 
           for (var j = 0; j < missingListItems.length; j++) {
-            var ref = missingListItems[j];
-            var it = ref.item;
-            var existingMovie = movies.find(function(m) {
-              return normalizeTitleKey(m.title) === normalizeTitleKey(it.title) && (m.posterSrc || m.fileName);
-            });
-            if (existingMovie) {
-              it.posterSrc = existingMovie.posterSrc || existingMovie.fileName;
-              if (!it.bannerSrc && existingMovie.bannerSrc) it.bannerSrc = existingMovie.bannerSrc;
-              if (!it.description && existingMovie.description) it.description = existingMovie.description;
-              loaded++;
-              continue;
-            }
+            var pair = missingListItems[j];
             try {
-              var listResults = await fetchTraktSearch(it.title, it.type === 'show' ? 'show' : 'movie');
-              var listMatch = listResults.find(function(r) {
-                return r.title.toLowerCase() === it.title.toLowerCase() && (!it.year || String(r.year) === String(it.year));
-              }) || listResults[0];
-              if (listMatch && listMatch.posterUrl) {
-                it.posterSrc = listMatch.posterUrl;
-                if (!it.bannerSrc && listMatch.bannerUrl) it.bannerSrc = listMatch.bannerUrl;
-                if (!it.description && listMatch.description) it.description = listMatch.description;
-                if (ref.matchedMovie && !ref.matchedMovie.posterSrc) ref.matchedMovie.posterSrc = listMatch.posterUrl;
+              var lResults = await fetchTraktSearch(pair.item.title, pair.item.type === 'show' ? 'show' : 'movie');
+              var lMatch = lResults.find(function(r) {
+                return r.title.toLowerCase() === pair.item.title.toLowerCase() && (!pair.item.year || String(r.year) === String(pair.item.year));
+              }) || lResults[0];
+              if (lMatch && lMatch.posterUrl) {
+                pair.item.posterSrc = lMatch.posterUrl;
+                if (!pair.item.bannerSrc && lMatch.bannerUrl) pair.item.bannerSrc = lMatch.bannerUrl;
+                if (pair.matchedMovie && !pair.matchedMovie.posterSrc && !pair.matchedMovie.fileName) {
+                  pair.matchedMovie.posterSrc = lMatch.posterUrl;
+                  pair.matchedMovie.fileName = lMatch.posterUrl;
+                }
                 loaded++;
               }
             } catch (e) {}
+            setStatus('Loading posters (' + (missingMovies.length + j + 1) + '/' + totalMissing + ')...');
           }
 
           saveMovies(movies);
           saveLists(lists);
           renderAll();
-          setStatus('Loaded posters for ' + loaded + ' of ' + totalMissing + ' item(s).');
-          setTimeout(function() { setStatus(''); }, 4000);
+          setStatus('Loaded ' + loaded + ' poster(s).');
         });
       }
 
-      var importHistoryModal = document.getElementById('import-history-modal');
-      var letterboxdCsvFile = document.getElementById('letterboxd-csv-file');
-      var importFile = document.getElementById('import-file');
-      var activeCsvImportMode = 'auto';
-
-      function openImportHistoryModal() {
-        if (!importHistoryModal) return;
-        importHistoryModal.classList.add('is-open');
-        if (document.getElementById('ih-tab-import')) document.getElementById('ih-tab-import').classList.add('is-active');
-        if (document.getElementById('ih-tab-storage')) document.getElementById('ih-tab-storage').classList.remove('is-active');
-        if (document.getElementById('ih-pane-import')) document.getElementById('ih-pane-import').classList.add('is-active');
-        if (document.getElementById('ih-pane-storage')) document.getElementById('ih-pane-storage').classList.remove('is-active');
-      }
-
-      if (document.getElementById('open-csv-import-btn')) {
-        document.getElementById('open-csv-import-btn').addEventListener('click', function() {
+      var deleteAllFilmsBtn = document.getElementById('delete-all-films-btn');
+      if (deleteAllFilmsBtn) {
+        deleteAllFilmsBtn.addEventListener('click', function() {
           closeAllDrawers();
-          openImportHistoryModal();
-        });
-      }
-      if (document.getElementById('open-json-import-btn')) {
-        document.getElementById('open-json-import-btn').addEventListener('click', function() {
-          closeAllDrawers();
-          if (importFile) importFile.click();
-        });
-      }
-      if (document.getElementById('ih-close')) {
-        document.getElementById('ih-close').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
-      }
-      if (document.getElementById('ih-cancel-btn')) {
-        document.getElementById('ih-cancel-btn').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
-      }
-      if (importHistoryModal) {
-        importHistoryModal.addEventListener('click', function(e) {
-          if (e.target === importHistoryModal) importHistoryModal.classList.remove('is-open');
-        });
-      }
-
-      function triggerCsvImportWithMode(mode) {
-        activeCsvImportMode = mode || 'auto';
-        if (letterboxdCsvFile) letterboxdCsvFile.click();
-      }
-
-      if (document.getElementById('import-watched-csv-btn')) document.getElementById('import-watched-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('watched'); });
-      if (document.getElementById('import-diary-csv-btn')) document.getElementById('import-diary-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('diary'); });
-      if (document.getElementById('import-likes-csv-btn')) document.getElementById('import-likes-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('likes'); });
-      if (document.getElementById('import-watchlist-csv-btn')) document.getElementById('import-watchlist-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('watchlist'); });
-      if (document.getElementById('import-list-csv-btn')) document.getElementById('import-list-csv-btn').addEventListener('click', function() { triggerCsvImportWithMode('list'); });
-
-      if (document.getElementById('ih-tab-import')) {
-        document.getElementById('ih-tab-import').addEventListener('click', function() {
-          document.getElementById('ih-tab-import').classList.add('is-active');
-          document.getElementById('ih-tab-storage').classList.remove('is-active');
-          document.getElementById('ih-pane-import').classList.add('is-active');
-          document.getElementById('ih-pane-storage').classList.remove('is-active');
-        });
-      }
-
-      if (document.getElementById('ih-tab-storage')) {
-        document.getElementById('ih-tab-storage').addEventListener('click', function() {
-          document.getElementById('ih-tab-storage').classList.add('is-active');
-          document.getElementById('ih-tab-import').classList.remove('is-active');
-          document.getElementById('ih-pane-storage').classList.add('is-active');
-          document.getElementById('ih-pane-import').classList.remove('is-active');
-          renderLocalStorageManager();
-        });
-      }
-
-      function renderLocalStorageManager() {
-        var rowsEl = document.getElementById('local-storage-rows');
-        if (!rowsEl) return;
-        var filmCount = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; }).length;
-        var showCount = movies.filter(function(m) { return m.type === 'show'; }).length;
-        var listCount = lists.length;
-
-        var groups = [
-          { id: 'films', label: 'Films (Watched, Liked & Favorites)', status: filmCount + ' film(s)' },
-          { id: 'shows', label: 'Shows Archive', status: showCount + ' show(s), ' + showWatchlist.length + ' watchlist' },
-          { id: 'lists', label: 'Custom Lists, Covers & Banners', status: listCount + ' list(s)' }
-        ];
-
-        rowsEl.innerHTML = '';
-        groups.forEach(function(g) {
-          var row = document.createElement('div');
-          row.className = 'ls-row';
-          row.innerHTML = '<div><div class="ls-row-title">' + escapeHtml(g.label) + '</div><div class="ls-row-sub">' + escapeHtml(g.status) + '</div></div>';
-          var delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'retro-btn retro-btn-danger';
-          delBtn.textContent = 'Delete';
-          delBtn.addEventListener('click', function() {
-            if (g.id === 'films') {
-              movies = movies.filter(function(m) { return m.type === 'show'; });
-              saveMovies(movies);
-            } else if (g.id === 'shows') {
-              movies = movies.filter(function(m) { return (m.type || 'movie') !== 'show'; });
-              showWatchlist = [];
-              saveMovies(movies);
-              saveShowWatchlist(showWatchlist);
-            } else if (g.id === 'lists') {
-              lists = [];
-              saveLists(lists);
-            }
+          askConfirm('Delete All Films?', 'This permanently removes all logged films and shows from this browser.', function() {
+            movies = [];
+            favOrder = [];
+            saveFavOrder(favOrder);
+            saveMovies(movies);
             renderAll();
-            renderLocalStorageManager();
+            setStatus('All films deleted.');
           });
-          row.appendChild(delBtn);
-          rowsEl.appendChild(row);
         });
       }
 
-      function parseCsvRows(text) {
-        var rows = [], row = [], field = '', inQuotes = false;
-        for (var i = 0; i < text.length; i++) {
-          var ch = text[i], next = text[i + 1];
-          if (inQuotes) {
-            if (ch === '"' && next === '"') { field += '"'; i++; }
-            else if (ch === '"') { inQuotes = false; }
-            else { field += ch; }
-          } else if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === '\r' && next === '\n') {
-            row.push(field); rows.push(row); row = []; field = ''; i++;
-          } else if (ch === '\r' || ch === '\n') {
-            row.push(field); rows.push(row); row = []; field = '';
-          } else if (ch === ',') {
-            row.push(field); field = '';
-          } else {
-            field += ch;
-          }
-        }
-        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-        return rows;
-      }
-
-      async function processLetterboxdCsv(csvText, fileName, explicitMode) {
-        var cleanText = csvText.replace(/^\uFEFF/, '');
-        var rows = parseCsvRows(cleanText);
-        var headerRowIdx = findHeaderRowIndex(rows);
-        if (headerRowIdx === -1) {
-          alert('Could not find a "Name" or "Title" column in this CSV.');
-          return;
-        }
-        var headers = rows[headerRowIdx].map(function(h) { return h.trim().toLowerCase(); });
-        var nameIdx = headers.indexOf('name') >= 0 ? headers.indexOf('name') : headers.indexOf('title');
-        var yearIdx = headers.indexOf('year');
-        var ratingIdx = headers.indexOf('rating');
-        var watchedDateIdx = headers.indexOf('watched date');
-        var reviewIdx = headers.indexOf('review');
-        var dateIdx = headers.indexOf('date');
-
-        var mode = explicitMode || 'auto';
-        if (mode === 'auto') {
-          if (/list/i.test(fileName) || headers.indexOf('position') >= 0) mode = 'list';
-          else if (/watchlist/i.test(fileName)) mode = 'watchlist';
-          else if (/like/i.test(fileName) || (nameIdx >= 0 && dateIdx >= 0 && watchedDateIdx < 0 && ratingIdx < 0)) mode = 'likes';
-          else if (watchedDateIdx >= 0 || /diary/i.test(fileName)) mode = 'diary';
-          else mode = 'watched';
-        }
-
-        if (mode === 'list' || mode === 'watchlist') {
-          var defaultTitle = mode === 'watchlist' ? 'Watchlist' : 'Imported List';
-          var cleanListName = mode === 'watchlist'
-            ? 'Watchlist'
-            : (String(fileName || defaultTitle).replace(/\.csv$/i, '').replace(/[-_]+/g, ' ').trim() || defaultTitle);
-          var targetList = lists.find(function(l) { return l.name.toLowerCase() === cleanListName.toLowerCase(); });
-          if (!targetList) {
-            targetList = { id: 'list-' + Date.now(), name: cleanListName, coverSrc: '', bannerSrc: '', items: [] };
-            lists.unshift(targetList);
-          }
-          var addedCount = 0;
-          for (var lr = headerRowIdx + 1; lr < rows.length; lr++) {
-            var listTitle = (rows[lr][nameIdx] || '').trim();
-            if (!listTitle || /^(name|title|position)$/i.test(listTitle)) continue;
-            var listYear = yearIdx >= 0 ? Number(rows[lr][yearIdx]) || '' : '';
-            var alreadyInList = targetList.items.some(function(item) { return normalizeTitleKey(item.title) === normalizeTitleKey(listTitle); });
-            if (!alreadyInList) {
-              var matchedForList = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(listTitle); });
-              targetList.items.push({
-                title: listTitle,
-                year: listYear,
-                type: 'movie',
-                posterSrc: matchedForList ? (matchedForList.posterSrc || matchedForList.fileName || '') : '',
-                bannerSrc: matchedForList ? (matchedForList.bannerSrc || '') : '',
-                description: matchedForList ? (matchedForList.description || '') : ''
-              });
-              addedCount++;
-            }
-          }
-          saveLists(lists);
-          renderAll();
-          alert('Imported "' + addedCount + '" film(s) into list "' + targetList.name + '".');
-          return;
-        }
-
-        var isLikeImport = mode === 'likes';
-        var newEntries = [];
-        var updatedExistingCount = 0;
-
-        for (var r = headerRowIdx + 1; r < rows.length; r++) {
-          var title = (rows[r][nameIdx] || '').trim();
-          if (!title || /^(name|title)$/i.test(title)) continue;
-          var year = yearIdx >= 0 ? Number(rows[r][yearIdx]) || '' : '';
-          var rating = ratingIdx >= 0 ? Number(rows[r][ratingIdx]) || 0 : 0;
-          var watchedDate = watchedDateIdx >= 0
-            ? (rows[r][watchedDateIdx] || '').trim()
-            : (mode === 'diary' && dateIdx >= 0 ? (rows[r][dateIdx] || '').trim() : '');
-          var review = reviewIdx >= 0 ? (rows[r][reviewIdx] || '').trim() : '';
-
-          var existing = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(title); });
-          if (existing) {
-            if (isLikeImport) existing.liked = true;
-            if (!existing.year && year) existing.year = year;
-            if (!existing.rating && rating > 0) existing.rating = rating;
-            if (!existing.watchedDate && watchedDate) existing.watchedDate = watchedDate;
-            if (!existing.review && review) existing.review = review;
-            updatedExistingCount++;
-          } else {
-            newEntries.push({
-              id: 'lb-' + Date.now() + '-' + r,
-              type: 'movie',
-              title: title,
-              year: year,
-              director: '',
-              watchedDate: watchedDate,
-              rating: rating,
-              posterSrc: '',
-              fileName: '',
-              bannerSrc: '',
-              description: '',
-              favorite: false,
-              liked: isLikeImport,
-              review: review
-            });
-          }
-        }
-
-        if (newEntries.length > 0) {
-          movies = newEntries.concat(movies);
-          saveMovies(movies);
-          renderAll();
-        }
-        alert('Imported "' + fileName + '" (' + mode + '): ' + newEntries.length + ' new, ' + updatedExistingCount + ' updated.');
-      }
-
-      if (letterboxdCsvFile) {
-        letterboxdCsvFile.addEventListener('change', function(e) {
-          var file = e.target.files && e.target.files[0];
-          if (!file) return;
-          var modeToUse = activeCsvImportMode;
-          activeCsvImportMode = 'auto';
-          var reader = new FileReader();
-          reader.onload = function() { processLetterboxdCsv(String(reader.result || ''), file.name, modeToUse); };
-          reader.readAsText(file);
-          e.target.value = '';
+      var exportBtn = document.getElementById('export-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+          var payload = {
+            exportedAt: new Date().toISOString(),
+            movies: movies,
+            lists: lists,
+            favOrder: favOrder,
+            showWatchlist: showWatchlist,
+            readingLogs: readingLogs
+          };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'myvelvetcinema-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
         });
       }
 
-      if (importFile) {
-        importFile.addEventListener('change', function(e) {
+      var importFileInput = document.getElementById('import-file');
+      var openJsonImportBtn = document.getElementById('open-json-import-btn');
+      if (openJsonImportBtn && importFileInput) {
+        openJsonImportBtn.addEventListener('click', function() { importFileInput.click(); });
+        importFileInput.addEventListener('change', function(e) {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
           var reader = new FileReader();
           reader.onload = function() {
             try {
-              var parsed = JSON.parse(String(reader.result || ''));
-              if (Array.isArray(parsed)) {
-                movies = parsed;
-              } else if (parsed && Array.isArray(parsed.movies)) {
-                movies = parsed.movies;
-                if (Array.isArray(parsed.lists)) lists = parsed.lists;
-                if (Array.isArray(parsed.favOrder)) {
-                  favOrder = parsed.favOrder;
-                  saveFavOrder(favOrder);
-                }
-                if (Array.isArray(parsed.showWatchlist)) {
-                  showWatchlist = parsed.showWatchlist;
-                  saveShowWatchlist(showWatchlist);
-                }
-              } else {
-                throw new Error('Unsupported format');
+              var parsed = JSON.parse(String(reader.result || '{}'));
+              var importedMovies = Array.isArray(parsed) ? parsed : (parsed.movies || []);
+              var importedLists = Array.isArray(parsed.lists) ? parsed.lists : [];
+              var importedFav = Array.isArray(parsed.favOrder) ? parsed.favOrder : [];
+              var importedReadingLogs = Array.isArray(parsed.readingLogs) ? parsed.readingLogs : [];
+              if (!Array.isArray(importedMovies)) throw new Error('Invalid JSON');
+              movies = importedMovies;
+              if (importedLists.length > 0) lists = importedLists;
+              if (importedFav.length > 0) favOrder = importedFav.slice(0, 4);
+              if (importedReadingLogs.length > 0) {
+                readingLogs = importedReadingLogs;
+                saveReadingLogs();
               }
               saveMovies(movies);
               saveLists(lists);
+              saveFavOrder(favOrder);
+              closeAllDrawers();
               renderAll();
-              alert('Backup imported successfully!');
+              renderReadingLogs();
+              setStatus('Imported backup (' + movies.length + ' entries).');
             } catch (err) {
-              alert('Could not read backup JSON.');
+              alert('Could not import backup JSON.');
             }
           };
           reader.readAsText(file);
@@ -6420,100 +6214,397 @@ var MP3_TRACKS = [
         });
       }
 
-      if (document.getElementById('export-btn')) {
-        document.getElementById('export-btn').addEventListener('click', function() {
-          var payload = JSON.stringify({
-            movies: movies,
-            lists: lists,
-            favOrder: favOrder,
-            showWatchlist: showWatchlist
-          }, null, 2);
-          var blob = new Blob([payload], { type: 'application/json' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'my-velvet-cinema-backup.json';
-          a.click();
-          URL.revokeObjectURL(url);
-          closeAllDrawers();
+      // ===== IMPORT & LOCAL STORAGE MODAL (LETTERBOXD CSV) =====
+      var importHistoryModal = document.getElementById('import-history-modal');
+      var letterboxdCsvInput = document.getElementById('letterboxd-csv-file');
+      var activeCsvImportMode = 'watched';
+      var openCsvImportBtn = document.getElementById('open-csv-import-btn');
+
+      function setImportModalTab(tab) {
+        var tImp = document.getElementById('ih-tab-import');
+        var tSto = document.getElementById('ih-tab-storage');
+        var pImp = document.getElementById('ih-pane-import');
+        var pSto = document.getElementById('ih-pane-storage');
+        if (tImp) tImp.classList.toggle('is-active', tab === 'import');
+        if (tSto) tSto.classList.toggle('is-active', tab === 'storage');
+        if (pImp) pImp.classList.toggle('is-active', tab === 'import');
+        if (pSto) pSto.classList.toggle('is-active', tab === 'storage');
+        if (tab === 'storage') renderLocalStorageInspector();
+      }
+
+      function renderLocalStorageInspector() {
+        var container = document.getElementById('local-storage-rows');
+        if (!container) return;
+        container.innerHTML = '';
+        var groups = [
+          { label: 'Films & Shows', keys: [MOVIES_STORAGE_KEY, FAV_ORDER_STORAGE_KEY, SHOW_WATCHLIST_STORAGE_KEY], countText: movies.length + ' entries' },
+          { label: 'Custom Lists', keys: [LISTS_STORAGE_KEY], countText: lists.length + ' lists' },
+          { label: 'Reading Sessions', keys: [READING_LOGS_STORAGE_KEY], countText: readingLogs.length + ' sessions' },
+          { label: 'Background & Panel Images', keys: [BG_STORAGE_KEY, PANEL_MEDIA_STORAGE_KEY], countText: bgState.images.length + ' bg(s)' },
+          { label: 'Poster Frame Setting', keys: [FRAME_STORAGE_KEY], countText: currentPosterFrame }
+        ];
+        groups.forEach(function(g) {
+          var row = document.createElement('div');
+          row.className = 'ls-row';
+          row.innerHTML = '<div><div class="ls-row-title">' + escapeHtml(g.label) + '</div><div class="ls-row-sub">' + escapeHtml(g.countText) + '</div></div>';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'retro-btn retro-btn-danger';
+          btn.textContent = 'Delete';
+          btn.addEventListener('click', function() {
+            askConfirm('Delete ' + g.label + '?', 'Clear stored data for ' + g.label + '?', function() {
+              g.keys.forEach(function(k) { localStorage.removeItem(k); });
+              if (g.label === 'Films & Shows') { movies = []; favOrder = []; showWatchlist = []; }
+              if (g.label === 'Custom Lists') { lists = []; }
+              if (g.label === 'Reading Sessions') { readingLogs = []; }
+              if (g.label === 'Background & Panel Images') { bgState = { images: [], activeId: null, useImage: false }; panelMedia = { side1: '', side2: '', side3: '', banner: '' }; applyAppearance(); }
+              if (g.label === 'Poster Frame Setting') { currentPosterFrame = 'none'; }
+              scheduleCloudPush();
+              renderAll();
+              renderReadingLogs();
+              renderLocalStorageInspector();
+            });
+          });
+          row.appendChild(btn);
+          container.appendChild(row);
         });
       }
 
-      if (document.getElementById('delete-all-films-btn')) {
-        document.getElementById('delete-all-films-btn').addEventListener('click', function() {
+      if (openCsvImportBtn && importHistoryModal) {
+        openCsvImportBtn.addEventListener('click', function() {
           closeAllDrawers();
-          askConfirm('Delete All Films?', 'This will permanently remove all films from your diary.', function() {
-            movies = movies.filter(function(m) { return m.type === 'show'; });
-            favOrder = [];
-            saveFavOrder(favOrder);
+          setImportModalTab('import');
+          importHistoryModal.classList.add('is-open');
+        });
+      }
+      if (document.getElementById('ih-close')) document.getElementById('ih-close').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+      if (document.getElementById('ih-cancel-btn')) document.getElementById('ih-cancel-btn').addEventListener('click', function() { importHistoryModal.classList.remove('is-open'); });
+      if (document.getElementById('ih-tab-import')) document.getElementById('ih-tab-import').addEventListener('click', function() { setImportModalTab('import'); });
+      if (document.getElementById('ih-tab-storage')) document.getElementById('ih-tab-storage').addEventListener('click', function() { setImportModalTab('storage'); });
+
+      function triggerCsvPicker(mode) {
+        activeCsvImportMode = mode;
+        if (importHistoryModal) importHistoryModal.classList.remove('is-open');
+        if (letterboxdCsvInput) letterboxdCsvInput.click();
+      }
+      if (document.getElementById('import-watched-csv-btn')) document.getElementById('import-watched-csv-btn').addEventListener('click', function() { triggerCsvPicker('watched'); });
+      if (document.getElementById('import-diary-csv-btn')) document.getElementById('import-diary-csv-btn').addEventListener('click', function() { triggerCsvPicker('diary'); });
+      if (document.getElementById('import-likes-csv-btn')) document.getElementById('import-likes-csv-btn').addEventListener('click', function() { triggerCsvPicker('likes'); });
+      if (document.getElementById('import-watchlist-csv-btn')) document.getElementById('import-watchlist-csv-btn').addEventListener('click', function() { triggerCsvPicker('watchlist'); });
+      if (document.getElementById('import-list-csv-btn')) document.getElementById('import-list-csv-btn').addEventListener('click', function() { triggerCsvPicker('list'); });
+
+      function parseCsvRows(text) {
+        var rows = [];
+        var cur = [];
+        var field = '';
+        var inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          var next = text[i + 1];
+          if (ch === '"') {
+            if (inQuotes && next === '"') { field += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            cur.push(field); field = '';
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && next === '\n') i++;
+            cur.push(field);
+            if (cur.some(function(cell) { return cell.trim() !== ''; })) rows.push(cur);
+            cur = []; field = '';
+          } else {
+            field += ch;
+          }
+        }
+        if (field.length > 0 || cur.length > 0) {
+          cur.push(field);
+          if (cur.some(function(cell) { return cell.trim() !== ''; })) rows.push(cur);
+        }
+        return rows;
+      }
+
+      if (letterboxdCsvInput) {
+        letterboxdCsvInput.addEventListener('change', function(e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function() {
+            var rows = parseCsvRows(String(reader.result || ''));
+            if (rows.length < 2) { alert('CSV appears empty.'); return; }
+            var headerIdx = findHeaderRowIndex(rows);
+            if (headerIdx === -1) { alert('Could not find CSV header row.'); return; }
+
+            var listTitleFromMeta = '';
+            for (var mIdx = 0; mIdx < headerIdx; mIdx++) {
+              var metaRow = rows[mIdx];
+              for (var cIdx = 0; cIdx < metaRow.length - 1; cIdx++) {
+                if (metaRow[cIdx].trim().toLowerCase() === 'name' && metaRow[cIdx + 1].trim()) {
+                  listTitleFromMeta = metaRow[cIdx + 1].trim();
+                }
+              }
+            }
+
+            var headers = rows[headerIdx].map(function(h) { return h.trim().toLowerCase(); });
+            var idxName = headers.indexOf('name');
+            if (idxName === -1) idxName = headers.indexOf('title');
+            var idxYear = headers.indexOf('year');
+            var idxRating = headers.indexOf('rating');
+            var idxDate = headers.indexOf('watched date');
+            if (idxDate === -1) idxDate = headers.indexOf('date');
+            var idxReview = headers.indexOf('review');
+
+            var extracted = [];
+            for (var r = headerIdx + 1; r < rows.length; r++) {
+              var row = rows[r];
+              var name = (row[idxName] || '').trim();
+              if (!name) continue;
+              extracted.push({
+                title: name,
+                year: idxYear !== -1 ? Number(row[idxYear]) || '' : '',
+                rating: idxRating !== -1 ? Number(row[idxRating]) || 0 : 0,
+                watchedDate: idxDate !== -1 ? (row[idxDate] || '').trim() : '',
+                review: idxReview !== -1 ? (row[idxReview] || '').trim() : ''
+              });
+            }
+
+            if (activeCsvImportMode === 'list') {
+              var baseName = listTitleFromMeta || file.name.replace(/\.csv$/i, '');
+              var targetList = lists.find(function(l) { return l.name.toLowerCase() === baseName.toLowerCase(); });
+              if (!targetList) {
+                targetList = { id: 'list-' + Date.now(), name: baseName, coverSrc: '', bannerSrc: '', items: [] };
+                lists.unshift(targetList);
+              }
+              extracted.forEach(function(item) {
+                if (!targetList.items.some(function(existing) { return normalizeTitleKey(existing.title) === normalizeTitleKey(item.title); })) {
+                  targetList.items.push({ title: item.title, year: item.year, type: 'movie', posterSrc: '', bannerSrc: '', description: '' });
+                }
+              });
+              saveLists(lists);
+              renderListsView();
+              refreshRandomPickerOptions();
+              setStatus('Imported ' + extracted.length + ' item(s) into list "' + baseName + '".');
+              return;
+            }
+
+            if (activeCsvImportMode === 'watchlist') {
+              var wl = lists.find(function(l) { return l.name.toLowerCase() === 'watchlist'; });
+              if (!wl) {
+                wl = { id: 'list-' + Date.now(), name: 'Watchlist', coverSrc: '', bannerSrc: '', items: [] };
+                lists.unshift(wl);
+              }
+              extracted.forEach(function(item) {
+                if (!wl.items.some(function(existing) { return normalizeTitleKey(existing.title) === normalizeTitleKey(item.title); })) {
+                  wl.items.push({ title: item.title, year: item.year, type: 'movie', posterSrc: '', bannerSrc: '', description: '' });
+                }
+              });
+              saveLists(lists);
+              renderListsView();
+              refreshRandomPickerOptions();
+              setStatus('Imported ' + extracted.length + ' film(s) into Watchlist.');
+              return;
+            }
+
+            var added = 0;
+            extracted.forEach(function(item) {
+              var existing = movies.find(function(m) {
+                return normalizeTitleKey(m.title) === normalizeTitleKey(item.title) && (!item.year || !m.year || String(m.year) === String(item.year));
+              });
+              if (existing) {
+                if (activeCsvImportMode === 'likes') existing.liked = true;
+                if (item.rating && !existing.rating) existing.rating = item.rating;
+                if (item.watchedDate && !existing.watchedDate) existing.watchedDate = item.watchedDate;
+                if (item.review && !existing.review) existing.review = item.review;
+              } else {
+                movies.unshift({
+                  id: 'movie-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  type: 'movie',
+                  title: item.title,
+                  year: item.year,
+                  director: '',
+                  watchedDate: item.watchedDate,
+                  rating: item.rating,
+                  posterSrc: '',
+                  fileName: '',
+                  bannerSrc: '',
+                  description: '',
+                  liked: activeCsvImportMode === 'likes',
+                  favorite: false,
+                  review: item.review
+                });
+                added++;
+              }
+            });
             saveMovies(movies);
             renderAll();
-          });
+            setStatus('CSV import complete (' + added + ' new entry/entries). Click "Load Poster" in Data to fetch artwork.');
+          };
+          reader.readAsText(file);
+          e.target.value = '';
         });
       }
 
-      // ===== RENDER FUNCTIONS =====
-      function createFallbackPoster(item) {
-        var div = document.createElement('div');
-        div.className = 'poster-fallback';
-        div.innerHTML = '<span class="fallback-title">' + escapeHtml(item.title) + '</span><span class="fallback-meta">' + escapeHtml(item.year || '') + '</span>';
-        return div;
+      // ===== CARD & POSTER RENDERING =====
+      function createFallbackPoster(entry) {
+        var fb = document.createElement('div');
+        fb.className = 'poster-fallback';
+        fb.innerHTML = '<div class="fallback-title">' + escapeHtml(entry.title || 'Untitled') + '</div>' + (entry.year ? '<div class="fallback-meta">' + escapeHtml(String(entry.year)) + '</div>' : '');
+        return fb;
       }
 
-      function applyCardFrameToElement(el) {
-        if (!el) return;
-        if (!currentPosterFrame || currentPosterFrame === 'none') {
-          el.classList.remove('has-card-frame');
-          el.style.removeProperty('--active-card-frame');
-          return;
-        }
-        el.classList.add('has-card-frame');
-        el.style.setProperty('--active-card-frame', 'url("' + currentPosterFrame.replace(/"/g, '"') + '")');
+      function appendPosterOverlayFrame(frameEl) {
+        if (!frameEl || !currentPosterFrame || currentPosterFrame === 'none') return;
+        var host = frameEl.closest('.movie-card') || frameEl;
+        host.classList.add('has-card-frame');
+        host.style.setProperty('--active-card-frame', 'url("' + currentPosterFrame + '")');
       }
 
-      function appendPosterOverlayFrame(container) {
-        // Frame is applied directly onto the card/container rather than as a separate overlay layer
-        applyCardFrameToElement(container);
-      }
-
-      function createPosterFrame(item) {
+      function createPosterFrame(entry) {
         var frame = document.createElement('div');
         frame.className = 'poster-frame';
-        var src = item.posterSrc || item.fileName || '';
+        var src = entry.posterSrc || entry.fileName || '';
         if (src) {
           var img = document.createElement('img');
           img.className = 'poster-img';
           img.src = src;
-          img.alt = item.title + ' poster';
+          img.alt = (entry.title || 'Poster') + ' poster';
           img.loading = 'lazy';
-          img.addEventListener('error', function() { img.replaceWith(createFallbackPoster(item)); });
+          img.onerror = function() {
+            frame.innerHTML = '';
+            frame.appendChild(createFallbackPoster(entry));
+            appendPosterOverlayFrame(frame);
+          };
           frame.appendChild(img);
         } else {
-          frame.appendChild(createFallbackPoster(item));
+          frame.appendChild(createFallbackPoster(entry));
         }
+        appendPosterOverlayFrame(frame);
         return frame;
       }
 
-      function buildCard(item) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'movie-card';
-        applyCardFrameToElement(btn);
-        btn.appendChild(createPosterFrame(item));
+      function createEntryCard(entry, opts) {
+        var showBadge = Boolean(opts && opts.showBadge);
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'movie-card';
+        card.appendChild(createPosterFrame(entry));
+
         var body = document.createElement('div');
         body.className = 'card-body';
-        var starsText = formatStars(item.rating);
-        var heartHtml = item.liked ? '<span class="pink-heart">♥</span>' : '';
-        body.innerHTML =
-          '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
-          '<div class="movie-meta">' + escapeHtml(item.year || '') + (item.director ? ' · ' + escapeHtml(item.director) : '') + '</div>' +
-          '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>';
-        btn.addEventListener('click', function() { openReviewModal(item); });
-        btn.appendChild(body);
-        return btn;
+
+        var titleLine = document.createElement('div');
+        titleLine.className = 'title-line';
+        var titleEl = document.createElement('div');
+        titleEl.className = 'movie-title';
+        titleEl.textContent = entry.title || 'Untitled';
+        titleLine.appendChild(titleEl);
+
+        if (showBadge) {
+          var badge = document.createElement('span');
+          badge.className = 'media-badge';
+          badge.textContent = entry.type === 'show' ? 'Show' : 'Movie';
+          titleLine.appendChild(badge);
+        }
+        body.appendChild(titleLine);
+
+        var metaBits = [];
+        if (entry.year) metaBits.push(String(entry.year));
+        if (entry.director) metaBits.push(entry.director);
+        if (metaBits.length > 0) {
+          var metaEl = document.createElement('div');
+          metaEl.className = 'movie-meta';
+          metaEl.textContent = metaBits.join(' · ');
+          body.appendChild(metaEl);
+        }
+
+        var starsText = formatStars(entry.rating);
+        if (starsText || entry.liked) {
+          var ratingRow = document.createElement('div');
+          ratingRow.className = 'rating-row';
+          var starsSpan = document.createElement('span');
+          starsSpan.className = 'stars';
+          starsSpan.textContent = starsText;
+          ratingRow.appendChild(starsSpan);
+          if (entry.liked) {
+            var heartSpan = document.createElement('span');
+            heartSpan.className = 'pink-heart';
+            heartSpan.textContent = '♥';
+            ratingRow.appendChild(heartSpan);
+          }
+          body.appendChild(ratingRow);
+        }
+
+        card.appendChild(body);
+        card.addEventListener('click', function() { openReviewModal(entry); });
+        return card;
       }
 
-      function sortEntries(list, mode) {
+      // ===== FAVORITES (TOP 4 DRAG & DROP REORDERABLE) =====
+      function getOrderedFavoritesForType(mediaType) {
+        var pool = movies.filter(function(m) { return Boolean(m.favorite) && (m.type || 'movie') === mediaType; });
+        var ordered = [];
+        favOrder.forEach(function(id) {
+          var found = pool.find(function(m) { return m.id === id; });
+          if (found) ordered.push(found);
+        });
+        pool.forEach(function(m) {
+          if (!ordered.some(function(x) { return x.id === m.id; })) ordered.push(m);
+        });
+        return ordered.slice(0, 4);
+      }
+
+      var draggedFavId = null;
+
+      function renderFavoritesIntoGrid(gridEl, mediaType) {
+        if (!gridEl) return;
+        gridEl.innerHTML = '';
+        var favs = getOrderedFavoritesForType(mediaType);
+        if (favs.length === 0) {
+          gridEl.innerHTML = '<p class="empty-note">No favorite ' + (mediaType === 'show' ? 'shows' : 'films') + ' selected yet. Toggle Favorite when logging or editing an entry.</p>';
+          return;
+        }
+        favs.forEach(function(entry) {
+          var wrap = document.createElement('div');
+          wrap.className = 'fav-slot-wrapper';
+          wrap.draggable = true;
+
+          wrap.addEventListener('dragstart', function(e) {
+            draggedFavId = entry.id;
+            wrap.classList.add('is-dragging');
+            if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', entry.id); }
+          });
+          wrap.addEventListener('dragend', function() {
+            draggedFavId = null;
+            wrap.classList.remove('is-dragging');
+            gridEl.querySelectorAll('.fav-slot-wrapper').forEach(function(el) { el.classList.remove('is-drag-over'); });
+          });
+          wrap.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            if (draggedFavId && draggedFavId !== entry.id) wrap.classList.add('is-drag-over');
+          });
+          wrap.addEventListener('dragleave', function() { wrap.classList.remove('is-drag-over'); });
+          wrap.addEventListener('drop', function(e) {
+            e.preventDefault();
+            wrap.classList.remove('is-drag-over');
+            var sourceId = draggedFavId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+            if (!sourceId || sourceId === entry.id) return;
+            var currentIds = favs.map(function(m) { return m.id; });
+            var fromIdx = currentIds.indexOf(sourceId);
+            var toIdx = currentIds.indexOf(entry.id);
+            if (fromIdx === -1 || toIdx === -1) return;
+            currentIds.splice(fromIdx, 1);
+            currentIds.splice(toIdx, 0, sourceId);
+            var otherFavIds = favOrder.filter(function(id) { return currentIds.indexOf(id) === -1; });
+            favOrder = currentIds.concat(otherFavIds).slice(0, 4);
+            saveFavOrder(favOrder);
+            renderFavoritesIntoGrid(gridEl, mediaType);
+          });
+
+          wrap.appendChild(createEntryCard(entry, { showBadge: false }));
+          gridEl.appendChild(wrap);
+        });
+      }
+
+      // ===== LIKED & WATCHED FILMS =====
+      function sortEntriesList(list, mode) {
         var copy = list.slice();
         if (mode === 'rating') {
           copy.sort(function(a, b) { return (Number(b.rating) || 0) - (Number(a.rating) || 0); });
@@ -6525,80 +6616,95 @@ var MP3_TRACKS = [
         return copy;
       }
 
-      function getOrderedTopFourFavorites(onlyMovies) {
-        var favs = onlyMovies.filter(function(m) { return Boolean(m.favorite); });
-        var favIds = favs.map(function(m) { return m.id; });
-        var validSavedOrder = favOrder.filter(function(id) { return favIds.indexOf(id) !== -1; });
-        var remainingIds = favIds.filter(function(id) { return validSavedOrder.indexOf(id) === -1; });
-        var mergedIds = validSavedOrder.concat(remainingIds).slice(0, 4);
-        favOrder = mergedIds;
-        saveFavOrder(favOrder);
-        return mergedIds.map(function(id) { return favs.find(function(m) { return m.id === id; }); }).filter(Boolean);
-      }
+      function renderHomeView() {
+        renderFavoritesIntoGrid(document.getElementById('favorites-grid'), 'movie');
 
-      function renderWatchedMovies() {
+        var likedGrid = document.getElementById('liked-grid');
+        if (likedGrid) {
+          likedGrid.innerHTML = '';
+          var likedFilms = movies.filter(function(m) { return Boolean(m.liked) && (m.type || 'movie') === 'movie'; });
+          if (likedFilms.length === 0) {
+            likedGrid.innerHTML = '<p class="empty-note">No liked films yet.</p>';
+          } else {
+            likedFilms.forEach(function(m) { likedGrid.appendChild(createEntryCard(m, { showBadge: false })); });
+          }
+        }
+
         var watchedGrid = document.getElementById('watched-grid');
-        if (!watchedGrid) return;
-        watchedGrid.innerHTML = '';
-        var q = watchedSearchQuery.trim().toLowerCase();
-        var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
-        var filtered = q ? onlyMovies.filter(function(m) { return (m.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyMovies;
-        var sorted = sortEntries(filtered, currentSortMode);
-        if (sorted.length === 0) {
-          watchedGrid.innerHTML = '<p class="empty-note">No matching watched films.</p>';
-        } else {
-          sorted.forEach(function(m) { watchedGrid.appendChild(buildCard(m)); });
+        if (watchedGrid) {
+          watchedGrid.innerHTML = '';
+          var q = watchedSearchQuery.trim().toLowerCase();
+          var filmsOnly = movies.filter(function(m) {
+            if ((m.type || 'movie') !== 'movie') return false;
+            if (!q) return true;
+            return (m.title || '').toLowerCase().indexOf(q) !== -1 || (m.director || '').toLowerCase().indexOf(q) !== -1 || String(m.year || '').indexOf(q) !== -1;
+          });
+          var sortedFilms = sortEntriesList(filmsOnly, currentSortMode);
+          if (sortedFilms.length === 0) {
+            watchedGrid.innerHTML = '<p class="empty-note">' + (q ? 'No films match "' + escapeHtml(watchedSearchQuery) + '".' : 'No films logged yet.') + '</p>';
+          } else {
+            sortedFilms.forEach(function(m) { watchedGrid.appendChild(createEntryCard(m, { showBadge: false })); });
+          }
         }
       }
 
+      if (document.getElementById('toggle-liked-btn')) {
+        document.getElementById('toggle-liked-btn').addEventListener('click', function() {
+          likedCollapsed = !likedCollapsed;
+          var box = document.getElementById('liked-collapsible');
+          var arrow = document.getElementById('toggle-liked-arrow');
+          var lbl = document.getElementById('toggle-liked-label');
+          if (box) box.classList.toggle('is-collapsed', likedCollapsed);
+          if (arrow) arrow.textContent = likedCollapsed ? '▸' : '▾';
+          if (lbl) lbl.textContent = likedCollapsed ? 'Show' : 'Hide';
+        });
+      }
+
+      if (document.getElementById('toggle-watched-btn')) {
+        document.getElementById('toggle-watched-btn').addEventListener('click', function() {
+          watchedCollapsed = !watchedCollapsed;
+          var box = document.getElementById('watched-collapsible');
+          var arrow = document.getElementById('toggle-watched-arrow');
+          var lbl = document.getElementById('toggle-watched-label');
+          if (box) box.classList.toggle('is-collapsed', watchedCollapsed);
+          if (arrow) arrow.textContent = watchedCollapsed ? '▸' : '▾';
+          if (lbl) lbl.textContent = watchedCollapsed ? 'Show' : 'Hide';
+        });
+      }
+
+      if (document.getElementById('watched-search-input')) {
+        document.getElementById('watched-search-input').addEventListener('input', function(e) {
+          watchedSearchQuery = e.target.value || '';
+          renderHomeView();
+        });
+      }
+      if (document.getElementById('sort-watched-select')) {
+        document.getElementById('sort-watched-select').addEventListener('change', function(e) {
+          currentSortMode = e.target.value || 'watchDate';
+          renderHomeView();
+        });
+      }
+
+      // ===== SHOWS VIEW =====
       function renderShowsView() {
-        var favShowsGrid = document.getElementById('fav-shows-grid');
-        var watchlistShowsGrid = document.getElementById('shows-watchlist-grid');
-        var watchedShowsGrid = document.getElementById('watched-shows-grid');
-        if (favShowsGrid) favShowsGrid.innerHTML = '';
-        if (watchlistShowsGrid) watchlistShowsGrid.innerHTML = '';
-        if (watchedShowsGrid) watchedShowsGrid.innerHTML = '';
+        renderFavoritesIntoGrid(document.getElementById('fav-shows-grid'), 'show');
 
-        var onlyShows = movies.filter(function(m) { return m.type === 'show'; });
-        var favShows = onlyShows.filter(function(s) { return s.favorite; }).slice(0, 4);
-        if (favShows.length === 0) {
-          if (favShowsGrid) favShowsGrid.innerHTML = '<p class="empty-note">No favorite shows yet.</p>';
-        } else {
-          favShows.forEach(function(s) { if (favShowsGrid) favShowsGrid.appendChild(buildCard(s)); });
-        }
-
-        if (watchlistShowsGrid) {
-          if (showWatchlist.length === 0) {
-            watchlistShowsGrid.innerHTML = '<p class="empty-note">No shows in your watchlist yet.</p>';
+        var wlGrid = document.getElementById('shows-watchlist-grid');
+        if (wlGrid) {
+          wlGrid.innerHTML = '';
+          if (!Array.isArray(showWatchlist) || showWatchlist.length === 0) {
+            wlGrid.innerHTML = '<p class="empty-note">No shows in watchlist yet. Search for a show and click "add to watchlist".</p>';
           } else {
             showWatchlist.forEach(function(item, idx) {
-              var wrapper = document.createElement('div');
-              wrapper.className = 'list-item-tile';
-
-              var removeBtn = document.createElement('button');
-              removeBtn.type = 'button';
-              removeBtn.className = 'list-tile-remove-btn';
-              removeBtn.title = 'Remove from watchlist';
-              removeBtn.innerHTML = '&times;';
-              removeBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                askConfirm('Remove from Watchlist?', 'Remove "' + item.title + '" from Shows Watchlist?', function() {
-                  showWatchlist.splice(idx, 1);
-                  saveShowWatchlist(showWatchlist);
-                  renderShowsView();
-                });
-              });
-
-              var cardBtn = document.createElement('button');
-              cardBtn.type = 'button';
-              cardBtn.className = 'movie-card';
-              cardBtn.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterSrc }));
+              var card = document.createElement('button');
+              card.type = 'button';
+              card.className = 'movie-card';
+              card.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: item.posterSrc }));
               var body = document.createElement('div');
               body.className = 'card-body';
-              body.innerHTML =
-                '<div class="movie-title">' + escapeHtml(item.title) + '</div>' +
-                '<div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
-              cardBtn.addEventListener('click', function() {
+              body.innerHTML = '<div class="title-line"><div class="movie-title">' + escapeHtml(item.title) + '</div><span class="media-badge">Show</span></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+              card.appendChild(body);
+              card.addEventListener('click', function() {
                 openBrowseDetail({
                   type: 'show',
                   title: item.title,
@@ -6606,635 +6712,512 @@ var MP3_TRACKS = [
                   director: item.director || '',
                   description: item.description || '',
                   posterUrl: item.posterSrc || '',
-                  bannerUrl: item.bannerSrc || ''
+                  bannerUrl: item.bannerSrc || '',
+                  listRef: { name: 'Watchlist', items: showWatchlist },
+                  listItemIndex: idx
                 });
               });
-              cardBtn.appendChild(body);
-              wrapper.appendChild(removeBtn);
-              wrapper.appendChild(cardBtn);
-              watchlistShowsGrid.appendChild(wrapper);
+              wlGrid.appendChild(card);
             });
           }
         }
 
-        var q = showsSearchQuery.trim().toLowerCase();
-        var filteredShows = q ? onlyShows.filter(function(s) { return (s.title || '').toLowerCase().indexOf(q) !== -1; }) : onlyShows;
-        var sortedShows = sortEntries(filteredShows, showsSortMode);
-        if (sortedShows.length === 0) {
-          if (watchedShowsGrid) watchedShowsGrid.innerHTML = '<p class="empty-note">No watched shows yet.</p>';
-        } else {
-          sortedShows.forEach(function(s) { if (watchedShowsGrid) watchedShowsGrid.appendChild(buildCard(s)); });
-        }
-      }
-
-      function renderListsView() {
-        var overviewEl = document.getElementById('lists-overview-container');
-        var detailEl = document.getElementById('list-detail-container');
-        var grid = document.getElementById('lists-grid');
-        if (!grid) return;
-        var currentList = activeListId ? lists.find(function(l) { return l.id === activeListId; }) : null;
-
-        if (currentList) {
-          if (overviewEl) overviewEl.style.display = 'none';
-          if (detailEl) detailEl.style.display = 'block';
-          var heroBox = document.getElementById('list-detail-hero-box');
-          if (heroBox) {
-            if (currentList.bannerSrc) {
-              heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '"') + '")';
-              heroBox.classList.add('has-banner');
-            } else {
-              heroBox.style.backgroundImage = '';
-              heroBox.classList.remove('has-banner');
-            }
-          }
-          if (document.getElementById('list-detail-title')) document.getElementById('list-detail-title').textContent = currentList.name;
-          if (document.getElementById('list-detail-count')) document.getElementById('list-detail-count').textContent = currentList.items.length + ' film(s)';
-          var detailGrid = document.getElementById('list-detail-grid');
-          if (detailGrid) {
-            detailGrid.innerHTML = '';
-            if (currentList.items.length === 0) {
-              detailGrid.innerHTML = '<p class="empty-note">This list has no films yet.</p>';
-            } else {
-              var draggedListItemIndex = null;
-              currentList.items.forEach(function(it, itemIdx) {
-                var matchedMovie = movies.find(function(m) { return normalizeTitleKey(m.title) === normalizeTitleKey(it.title); });
-                var resolvedPoster = it.posterSrc || (matchedMovie ? (matchedMovie.posterSrc || matchedMovie.fileName || '') : '');
-                var resolvedYear = it.year || (matchedMovie && matchedMovie.year) || '';
-                var resolvedBanner = it.bannerSrc || (matchedMovie && matchedMovie.bannerSrc) || '';
-                var resolvedDesc = it.description || (matchedMovie && matchedMovie.description) || '';
-
-                var wrapper = document.createElement('div');
-                wrapper.className = 'list-item-tile';
-                wrapper.draggable = true;
-                wrapper.dataset.itemIndex = String(itemIdx);
-
-                wrapper.addEventListener('dragstart', function(e) {
-                  draggedListItemIndex = itemIdx;
-                  wrapper.classList.add('is-dragging');
-                  if (e.dataTransfer) {
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', String(itemIdx));
-                  }
-                });
-
-                wrapper.addEventListener('dragend', function() {
-                  draggedListItemIndex = null;
-                  wrapper.classList.remove('is-dragging');
-                  detailGrid.querySelectorAll('.list-item-tile').forEach(function(el) {
-                    el.classList.remove('is-drag-over');
-                  });
-                });
-
-                wrapper.addEventListener('dragover', function(e) {
-                  e.preventDefault();
-                  if (draggedListItemIndex !== null && draggedListItemIndex !== itemIdx) {
-                    wrapper.classList.add('is-drag-over');
-                  }
-                });
-
-                wrapper.addEventListener('dragleave', function() {
-                  wrapper.classList.remove('is-drag-over');
-                });
-
-                wrapper.addEventListener('drop', function(e) {
-                  e.preventDefault();
-                  wrapper.classList.remove('is-drag-over');
-                  var fromIdx = draggedListItemIndex;
-                  if (fromIdx === null && e.dataTransfer) {
-                    var parsedIdx = Number(e.dataTransfer.getData('text/plain'));
-                    if (!isNaN(parsedIdx)) fromIdx = parsedIdx;
-                  }
-                  if (fromIdx === null || isNaN(fromIdx) || fromIdx === itemIdx) return;
-                  if (fromIdx < 0 || fromIdx >= currentList.items.length) return;
-                  var movedItem = currentList.items.splice(fromIdx, 1)[0];
-                  currentList.items.splice(itemIdx, 0, movedItem);
-                  saveLists(lists);
-                  renderListsView();
-                });
-
-                var removeBtn = document.createElement('button');
-                removeBtn.type = 'button';
-                removeBtn.className = 'list-tile-remove-btn';
-                removeBtn.title = 'Remove from list';
-                removeBtn.innerHTML = '&times;';
-                removeBtn.addEventListener('click', function(e) {
-                  e.stopPropagation();
-                  askConfirm('Remove from List?', 'Remove "' + it.title + '" from "' + currentList.name + '"?', function() {
-                    currentList.items.splice(itemIdx, 1);
-                    saveLists(lists);
-                    renderListsView();
-                    refreshRandomPickerOptions();
-                  });
-                });
-
-                var cardBtn = document.createElement('button');
-                cardBtn.type = 'button';
-                cardBtn.className = 'movie-card';
-                cardBtn.appendChild(createPosterFrame({ title: it.title, year: resolvedYear, posterSrc: resolvedPoster }));
-                var body = document.createElement('div');
-                body.className = 'card-body';
-                var starsText = matchedMovie ? formatStars(matchedMovie.rating) : '';
-                var heartHtml = (matchedMovie && matchedMovie.liked) ? '<span class="pink-heart">♥</span>' : '';
-                body.innerHTML =
-                  '<div class="movie-title">' + escapeHtml(it.title) + '</div>' +
-                  '<div class="movie-meta">' + escapeHtml(resolvedYear) + '</div>' +
-                  ((starsText || heartHtml) ? '<div class="rating-row"><span class="stars">' + escapeHtml(starsText) + '</span>' + heartHtml + '</div>' : '');
-
-                cardBtn.addEventListener('click', function() {
-                  if (matchedMovie) {
-                    openReviewModal(matchedMovie, { listRef: currentList, listItemIndex: itemIdx });
-                  } else {
-                    openBrowseDetail({
-                      type: it.type === 'show' ? 'show' : 'movie',
-                      title: it.title,
-                      year: resolvedYear,
-                      director: '',
-                      description: resolvedDesc,
-                      posterUrl: resolvedPoster,
-                      bannerUrl: resolvedBanner,
-                      listRef: currentList,
-                      listItemIndex: itemIdx
-                    });
-                  }
-                });
-
-                cardBtn.appendChild(body);
-                wrapper.appendChild(removeBtn);
-                wrapper.appendChild(cardBtn);
-                detailGrid.appendChild(wrapper);
-              });
-            }
-          }
-          return;
-        }
-
-        if (overviewEl) overviewEl.style.display = 'block';
-        if (detailEl) detailEl.style.display = 'none';
-        grid.innerHTML = '';
-        if (lists.length === 0) {
-          grid.innerHTML = '<p class="empty-note">No lists yet.</p>';
-          return;
-        }
-        lists.forEach(function(lst) {
-          var card = document.createElement('div');
-          card.className = 'list-cover-card';
-          var openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'list-card-open-btn';
-          var art = document.createElement('div');
-          art.className = 'list-cover-art';
-          if (lst.coverSrc) {
-            var img = document.createElement('img');
-            img.src = lst.coverSrc;
-            img.alt = lst.name + ' cover';
-            img.loading = 'lazy';
-            img.addEventListener('error', function() { img.remove(); });
-            art.appendChild(img);
+        var watchedShowsGrid = document.getElementById('watched-shows-grid');
+        if (watchedShowsGrid) {
+          watchedShowsGrid.innerHTML = '';
+          var q = showsSearchQuery.trim().toLowerCase();
+          var showsOnly = movies.filter(function(m) {
+            if (m.type !== 'show') return false;
+            if (!q) return true;
+            return (m.title || '').toLowerCase().indexOf(q) !== -1 || (m.director || '').toLowerCase().indexOf(q) !== -1 || String(m.year || '').indexOf(q) !== -1;
+          });
+          var sortedShows = sortEntriesList(showsOnly, showsSortMode);
+          if (sortedShows.length === 0) {
+            watchedShowsGrid.innerHTML = '<p class="empty-note">No watched shows logged yet.</p>';
           } else {
-            art.innerHTML = '<span class="fallback-title">' + escapeHtml(lst.name) + '</span>';
+            sortedShows.forEach(function(s) { watchedShowsGrid.appendChild(createEntryCard(s, { showBadge: false })); });
           }
-          var footer = document.createElement('div');
-          footer.className = 'list-card-footer';
-          footer.innerHTML = '<div class="list-box-title">' + escapeHtml(lst.name) + '</div><div class="movie-meta">' + lst.items.length + ' film(s)</div>';
-          openBtn.appendChild(art);
-          openBtn.appendChild(footer);
-          openBtn.addEventListener('click', function() {
-            activeListId = lst.id;
-            renderListsView();
-          });
-          card.appendChild(openBtn);
-          grid.appendChild(card);
-        });
-      }
-
-      // ===== LIST EDITOR MODAL =====
-      var listEditorModal = document.getElementById('list-editor-modal');
-      var listEditorForm = document.getElementById('list-editor-form');
-      var listNameInput = document.getElementById('le-name-input');
-      var listCoverUrlInput = document.getElementById('le-cover-url');
-      var listBannerUrlInput = document.getElementById('le-banner-url');
-      var listCoverFileInput = document.getElementById('le-cover-file');
-      var listBannerFileInput = document.getElementById('le-banner-file');
-
-      function closeListEditor() {
-        if (listEditorModal) listEditorModal.classList.remove('is-open');
-      }
-
-      function openListEditor(listToEdit) {
-        if (!listEditorModal || !listEditorForm) return;
-        listEditorForm.reset();
-        editingListId = listToEdit ? listToEdit.id : null;
-        listCoverDataUrl = '';
-        listBannerDataUrl = '';
-        if (document.getElementById('le-title')) document.getElementById('le-title').textContent = listToEdit ? 'Edit List' : 'New List';
-        if (document.getElementById('le-delete-btn')) document.getElementById('le-delete-btn').style.display = listToEdit ? 'inline-flex' : 'none';
-        if (listNameInput) listNameInput.value = listToEdit ? listToEdit.name : '';
-        if (listCoverUrlInput) listCoverUrlInput.value = listToEdit ? listToEdit.coverSrc : '';
-        if (listBannerUrlInput) listBannerUrlInput.value = listToEdit ? listToEdit.bannerSrc : '';
-        listEditorModal.classList.add('is-open');
-      }
-
-      if (document.getElementById('new-list-btn')) document.getElementById('new-list-btn').addEventListener('click', function() { openListEditor(null); });
-      if (document.getElementById('list-detail-back-btn')) document.getElementById('list-detail-back-btn').addEventListener('click', function() { activeListId = null; renderListsView(); });
-      if (document.getElementById('list-detail-edit-art-btn')) {
-        document.getElementById('list-detail-edit-art-btn').addEventListener('click', function() {
-          var listToEdit = lists.find(function(item) { return item.id === activeListId; });
-          if (listToEdit) openListEditor(listToEdit);
-        });
-      }
-      if (document.getElementById('le-delete-btn')) {
-        document.getElementById('le-delete-btn').addEventListener('click', function() {
-          var listToDelete = lists.find(function(item) { return item.id === activeListId; });
-          if (!listToDelete) return;
-          askConfirm('Delete List?', 'Delete "' + listToDelete.name + '" and its items?', function() {
-            lists = lists.filter(function(item) { return item.id !== activeListId; });
-            activeListId = null;
-            saveLists(lists);
-            closeListEditor();
-            renderListsView();
-            refreshRandomPickerOptions();
-          });
-        });
-      }
-      if (document.getElementById('list-detail-add-film-btn')) {
-        document.getElementById('list-detail-add-film-btn').addEventListener('click', function() {
-          var targetList = lists.find(function(item) { return item.id === activeListId; });
-          if (!targetList) return;
-          var candidates = movies.filter(function(entry) {
-            return !targetList.items.some(function(listItem) { return normalizeTitleKey(listItem.title) === normalizeTitleKey(entry.title); });
-          });
-          if (candidates.length === 0) {
-            alert('There are no unlisted diary entries to add.');
-            return;
-          }
-          var choice = prompt(
-            'Type the number of the entry to add:\n' +
-            candidates.map(function(entry, index) {
-              return (index + 1) + '. ' + entry.title + (entry.year ? ' (' + entry.year + ')' : '');
-            }).join('\n')
-          );
-          if (choice === null) return;
-          var selectedIndex = Number(choice) - 1;
-          if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= candidates.length) return;
-          var selected = candidates[selectedIndex];
-          targetList.items.push({
-            title: selected.title,
-            year: selected.year || '',
-            type: selected.type === 'show' ? 'show' : 'movie',
-            posterSrc: selected.posterSrc || selected.fileName || '',
-            bannerSrc: selected.bannerSrc || '',
-            description: selected.description || ''
-          });
-          saveLists(lists);
-          renderListsView();
-          refreshRandomPickerOptions();
-        });
-      }
-      if (document.getElementById('le-close')) document.getElementById('le-close').addEventListener('click', closeListEditor);
-      if (document.getElementById('le-cancel-btn')) document.getElementById('le-cancel-btn').addEventListener('click', closeListEditor);
-      if (listEditorModal) {
-        listEditorModal.addEventListener('click', function(e) { if (e.target === listEditorModal) closeListEditor(); });
-      }
-      if (document.getElementById('le-clear-cover-btn')) {
-        document.getElementById('le-clear-cover-btn').addEventListener('click', function() {
-          listCoverDataUrl = '';
-          if (listCoverUrlInput) listCoverUrlInput.value = '';
-          if (listCoverFileInput) listCoverFileInput.value = '';
-        });
-      }
-      if (document.getElementById('le-clear-banner-btn')) {
-        document.getElementById('le-clear-banner-btn').addEventListener('click', function() {
-          listBannerDataUrl = '';
-          if (listBannerUrlInput) listBannerUrlInput.value = '';
-          if (listBannerFileInput) listBannerFileInput.value = '';
-        });
-      }
-      if (listCoverFileInput) {
-        listCoverFileInput.addEventListener('change', function() {
-          var file = listCoverFileInput.files && listCoverFileInput.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function() {
-            listCoverDataUrl = String(reader.result || '');
-            if (listCoverUrlInput) listCoverUrlInput.value = '';
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-      if (listBannerFileInput) {
-        listBannerFileInput.addEventListener('change', function() {
-          var file = listBannerFileInput.files && listBannerFileInput.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function() {
-            listBannerDataUrl = String(reader.result || '');
-            if (listBannerUrlInput) listBannerUrlInput.value = '';
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-      if (listEditorForm) {
-        listEditorForm.addEventListener('submit', function(e) {
-          e.preventDefault();
-          var name = listNameInput ? listNameInput.value.trim() : '';
-          if (!name) return;
-          var existingList = editingListId ? lists.find(function(item) { return item.id === editingListId; }) : null;
-          var coverSrc = listCoverDataUrl || (listCoverUrlInput ? listCoverUrlInput.value.trim() : '') || (existingList ? existingList.coverSrc : '');
-          var bannerSrc = listBannerDataUrl || (listBannerUrlInput ? listBannerUrlInput.value.trim() : '') || (existingList ? existingList.bannerSrc : '');
-          if (existingList) {
-            existingList.name = name;
-            existingList.coverSrc = coverSrc;
-            existingList.bannerSrc = bannerSrc;
-          } else {
-            var newList = { id: 'list-' + Date.now(), name: name, coverSrc: coverSrc, bannerSrc: bannerSrc, items: [] };
-            lists.unshift(newList);
-            activeListId = newList.id;
-          }
-          saveLists(lists);
-          closeListEditor();
-          renderListsView();
-          refreshRandomPickerOptions();
-        });
-      }
-
-      // ===== FULL CALENDAR VIEW =====
-      function renderCalendarView() {
-        var calendarMonthsContainer = document.getElementById('calendar-months-container');
-        var calendarYearButtons = document.getElementById('calendar-year-buttons');
-        var calendarBarLabel = document.getElementById('calendar-bar-label');
-        if (!calendarMonthsContainer) return;
-
-        var availableYears = Array.from(new Set(
-          movies.map(function(m) { return Number((m.watchedDate || '').slice(0, 4)); })
-            .filter(function(y) { return Number.isInteger(y) && y > 0; })
-        )).sort(function(a, b) { return b - a; });
-
-        if (availableYears.length === 0) availableYears = [new Date().getFullYear()];
-        var activeCalendarYear = selectedCalendarYear || availableYears[0];
-        var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        var WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-        if (calendarBarLabel) calendarBarLabel.textContent = activeCalendarYear + ' Watch Calendar';
-        if (calendarYearButtons) {
-          calendarYearButtons.innerHTML = '';
-          availableYears.forEach(function(year) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'retro-btn' + (year === activeCalendarYear ? ' is-active' : '');
-            btn.textContent = String(year);
-            btn.addEventListener('click', function() {
-              selectedCalendarYear = year;
-              renderCalendarView();
-            });
-            calendarYearButtons.appendChild(btn);
-          });
-        }
-
-        calendarMonthsContainer.innerHTML = '';
-        for (var mIdx = 11; mIdx >= 0; mIdx--) {
-          var prefix = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-';
-          var monthMovies = movies.filter(function(m) { return (m.watchedDate || '').startsWith(prefix); });
-          var block = document.createElement('div');
-          block.className = 'calendar-month-block';
-          block.innerHTML = '<h3 class="calendar-month-title">' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</h3>';
-
-          if (monthMovies.length === 0) {
-            block.innerHTML += '<p class="calendar-empty-month">No entries in ' + MONTH_NAMES[mIdx] + ' ' + activeCalendarYear + '</p>';
-            calendarMonthsContainer.appendChild(block);
-            continue;
-          }
-
-          var wd = document.createElement('div');
-          wd.className = 'calendar-weekdays';
-          WEEKDAY_NAMES.forEach(function(d) { wd.innerHTML += '<div>' + d + '</div>'; });
-          block.appendChild(wd);
-
-          var grid = document.createElement('div');
-          grid.className = 'calendar-days';
-          var firstDay = new Date(activeCalendarYear, mIdx, 1).getDay();
-          var totalDays = new Date(activeCalendarYear, mIdx + 1, 0).getDate();
-
-          for (var i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day is-empty"></div>';
-          for (var d = 1; d <= totalDays; d++) {
-            var dateStr = activeCalendarYear + '-' + String(mIdx + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-            var dayItems = monthMovies.filter(function(m) { return m.watchedDate === dateStr; });
-            var cell = document.createElement('div');
-            cell.className = 'cal-day';
-            cell.innerHTML = '<div class="cal-day-num">' + d + '</div>';
-            dayItems.forEach(function(item) {
-              var chip = document.createElement('button');
-              chip.type = 'button';
-              chip.className = 'cal-movie-chip';
-              chip.textContent = item.title;
-              chip.addEventListener('click', function() { openReviewModal(item); });
-              cell.appendChild(chip);
-            });
-            grid.appendChild(cell);
-          }
-          block.appendChild(grid);
-          calendarMonthsContainer.appendChild(block);
         }
       }
 
-      // ===== RENDER ALL =====
-      function renderAll() {
-        var reelBadge = document.getElementById('reel-count-badge');
-        if (reelBadge) reelBadge.textContent = movies.length + ' entries';
-
-        refreshRandomPickerOptions();
-
-        var favGrid = document.getElementById('favorites-grid');
-        var likedGrid = document.getElementById('liked-grid');
-        if (favGrid) favGrid.innerHTML = '';
-        if (likedGrid) likedGrid.innerHTML = '';
-
-        var onlyMovies = movies.filter(function(m) { return (m.type || 'movie') === 'movie'; });
-        var favs = getOrderedTopFourFavorites(onlyMovies);
-
-        if (favs.length === 0) {
-          if (favGrid) favGrid.innerHTML = '<p class="empty-note">No favorite films selected yet.</p>';
-        } else {
-          var draggedFavId = null;
-          favs.forEach(function(m) {
-            var slot = document.createElement('div');
-            slot.className = 'fav-slot-wrapper';
-            slot.draggable = true;
-            slot.dataset.movieId = m.id;
-
-            slot.addEventListener('dragstart', function(e) {
-              draggedFavId = m.id;
-              slot.classList.add('is-dragging');
-              if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-            });
-            slot.addEventListener('dragend', function() {
-              draggedFavId = null;
-              slot.classList.remove('is-dragging');
-              if (favGrid) favGrid.querySelectorAll('.fav-slot-wrapper').forEach(function(el) { el.classList.remove('is-drag-over'); });
-            });
-            slot.addEventListener('dragover', function(e) {
-              e.preventDefault();
-              if (draggedFavId && draggedFavId !== m.id) slot.classList.add('is-drag-over');
-            });
-            slot.addEventListener('dragleave', function() { slot.classList.remove('is-drag-over'); });
-            slot.addEventListener('drop', function(e) {
-              e.preventDefault();
-              slot.classList.remove('is-drag-over');
-              if (!draggedFavId || draggedFavId === m.id) return;
-              var fromIdx = favOrder.indexOf(draggedFavId);
-              var toIdx = favOrder.indexOf(m.id);
-              if (fromIdx !== -1 && toIdx !== -1) {
-                favOrder.splice(fromIdx, 1);
-                favOrder.splice(toIdx, 0, draggedFavId);
-                saveFavOrder(favOrder);
-                renderAll();
-              }
-            });
-
-            slot.appendChild(buildCard(m));
-            if (favGrid) favGrid.appendChild(slot);
-          });
-        }
-
-        var liked = onlyMovies.filter(function(m) { return Boolean(m.liked); });
-        if (liked.length === 0) {
-          if (likedGrid) likedGrid.innerHTML = '<p class="empty-note">No liked films yet.</p>';
-        } else {
-          liked.forEach(function(m) { if (likedGrid) likedGrid.appendChild(buildCard(m)); });
-        }
-
-        renderWatchedMovies();
-        renderShowsView();
-        renderListsView();
-        if (viewSections.calendar && !viewSections.calendar.classList.contains('is-hidden')) {
-          renderCalendarView();
-        }
-      }
-
-      if (document.getElementById('watched-search-input')) {
-        document.getElementById('watched-search-input').addEventListener('input', function(e) {
-          watchedSearchQuery = e.target.value;
-          renderWatchedMovies();
-        });
-      }
-      if (document.getElementById('sort-watched-select')) {
-        document.getElementById('sort-watched-select').addEventListener('change', function(e) {
-          currentSortMode = e.target.value;
-          renderWatchedMovies();
-        });
-      }
       if (document.getElementById('shows-search-input')) {
         document.getElementById('shows-search-input').addEventListener('input', function(e) {
-          showsSearchQuery = e.target.value;
+          showsSearchQuery = e.target.value || '';
           renderShowsView();
         });
       }
       if (document.getElementById('sort-shows-select')) {
         document.getElementById('sort-shows-select').addEventListener('change', function(e) {
-          showsSortMode = e.target.value;
+          showsSortMode = e.target.value || 'watchDate';
           renderShowsView();
         });
       }
 
-      if (document.getElementById('toggle-liked-btn')) {
-        document.getElementById('toggle-liked-btn').addEventListener('click', function() {
-          likedCollapsed = !likedCollapsed;
-          document.getElementById('liked-collapsible').classList.toggle('is-collapsed', likedCollapsed);
-          document.getElementById('toggle-liked-label').textContent = likedCollapsed ? 'Show' : 'Hide';
-          document.getElementById('toggle-liked-arrow').textContent = likedCollapsed ? '▸' : '▾';
-        });
-      }
-      if (document.getElementById('toggle-watched-btn')) {
-        document.getElementById('toggle-watched-btn').addEventListener('click', function() {
-          watchedCollapsed = !watchedCollapsed;
-          document.getElementById('watched-collapsible').classList.toggle('is-collapsed', watchedCollapsed);
-          document.getElementById('toggle-watched-label').textContent = watchedCollapsed ? 'Show' : 'Hide';
-          document.getElementById('toggle-watched-arrow').textContent = watchedCollapsed ? '▸' : '▾';
-        });
-      }
+      // ===== LISTS VIEW & CREATE/EDIT LIST MODAL =====
+      var listsOverviewEl = document.getElementById('lists-overview-container');
+      var listDetailEl = document.getElementById('list-detail-container');
+      var listsGridEl = document.getElementById('lists-grid');
+      var listEditorModal = document.getElementById('list-editor-modal');
+      var draggedListItemIndex = null;
 
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-          document.querySelectorAll('.modal-backdrop.is-open').forEach(function(modal) { modal.classList.remove('is-open'); });
-          closeAllDrawers();
+      function renderListsView() {
+        refreshRandomPickerOptions();
+        if (!listsOverviewEl || !listDetailEl) return;
+
+        if (activeListId) {
+          var currentList = lists.find(function(l) { return l.id === activeListId; });
+          if (!currentList) { activeListId = null; }
+          else {
+            listsOverviewEl.style.display = 'none';
+            listDetailEl.style.display = 'block';
+            if (document.getElementById('list-detail-title')) document.getElementById('list-detail-title').textContent = currentList.name;
+            if (document.getElementById('list-detail-count')) document.getElementById('list-detail-count').textContent = currentList.items.length + ' item(s)';
+
+            var heroBox = document.getElementById('list-detail-hero-box');
+            if (heroBox) {
+              if (currentList.bannerSrc) {
+                heroBox.style.backgroundImage = 'url("' + currentList.bannerSrc.replace(/"/g, '"') + '")';
+                heroBox.classList.add('has-banner');
+              } else {
+                heroBox.style.backgroundImage = '';
+                heroBox.classList.remove('has-banner');
+              }
+            }
+
+            var detailGrid = document.getElementById('list-detail-grid');
+            if (detailGrid) {
+              detailGrid.innerHTML = '';
+              if (currentList.items.length === 0) {
+                detailGrid.innerHTML = '<p class="empty-note">This list is empty. Click "+ Add Film" or search Trakt to add items.</p>';
+              } else {
+                currentList.items.forEach(function(item, idx) {
+                  var matchedMovie = movies.find(function(m) {
+                    return normalizeTitleKey(m.title) === normalizeTitleKey(item.title);
+                  });
+                  var resolvedPoster = item.posterSrc || (matchedMovie ? (matchedMovie.posterSrc || matchedMovie.fileName || '') : '');
+                  var resolvedBanner = item.bannerSrc || (matchedMovie ? (matchedMovie.bannerSrc || '') : '');
+                  var resolvedDesc = item.description || (matchedMovie ? (matchedMovie.description || '') : '');
+                  var resolvedDirector = item.director || (matchedMovie ? (matchedMovie.director || '') : '');
+
+                  var tile = document.createElement('div');
+                  tile.className = 'list-item-tile';
+                  tile.draggable = true;
+
+                  tile.addEventListener('dragstart', function(e) {
+                    draggedListItemIndex = idx;
+                    tile.classList.add('is-dragging');
+                    if (e.dataTransfer) {
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', String(idx));
+                    }
+                  });
+
+                  tile.addEventListener('dragend', function() {
+                    draggedListItemIndex = null;
+                    tile.classList.remove('is-dragging');
+                    detailGrid.querySelectorAll('.list-item-tile').forEach(function(el) {
+                      el.classList.remove('is-drag-over');
+                    });
+                  });
+
+                  tile.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    if (draggedListItemIndex !== null && draggedListItemIndex !== idx) {
+                      tile.classList.add('is-drag-over');
+                    }
+                  });
+
+                  tile.addEventListener('dragleave', function() {
+                    tile.classList.remove('is-drag-over');
+                  });
+
+                  tile.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    tile.classList.remove('is-drag-over');
+                    var fromIdx = draggedListItemIndex;
+                    if (fromIdx === null && e.dataTransfer) {
+                      var parsed = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                      if (!isNaN(parsed)) fromIdx = parsed;
+                    }
+                    if (fromIdx === null || fromIdx === idx || fromIdx < 0 || fromIdx >= currentList.items.length) return;
+                    var moved = currentList.items.splice(fromIdx, 1)[0];
+                    currentList.items.splice(idx, 0, moved);
+                    saveLists(lists);
+                    renderListsView();
+                  });
+
+                  var card = document.createElement('button');
+                  card.type = 'button';
+                  card.className = 'movie-card';
+                  card.appendChild(createPosterFrame({ title: item.title, year: item.year, posterSrc: resolvedPoster }));
+                  var body = document.createElement('div');
+                  body.className = 'card-body';
+                  body.innerHTML = '<div class="title-line"><div class="movie-title">' + escapeHtml(item.title) + '</div></div><div class="movie-meta">' + escapeHtml(item.year || '') + '</div>';
+                  card.appendChild(body);
+                  card.addEventListener('click', function() {
+                    openBrowseDetail({
+                      type: item.type === 'show' ? 'show' : 'movie',
+                      title: item.title,
+                      year: item.year || '',
+                      director: resolvedDirector,
+                      description: resolvedDesc,
+                      posterUrl: resolvedPoster,
+                      bannerUrl: resolvedBanner,
+                      listRef: currentList,
+                      listItemIndex: idx
+                    });
+                  });
+
+                  var remBtn = document.createElement('button');
+                  remBtn.type = 'button';
+                  remBtn.className = 'list-tile-remove-btn';
+                  remBtn.title = 'Remove from list';
+                  remBtn.textContent = '×';
+                  remBtn.addEventListener('click', function(ev) {
+                    ev.stopPropagation();
+                    askConfirm('Remove from List?', 'Remove "' + item.title + '" from "' + currentList.name + '"?', function() {
+                      currentList.items.splice(idx, 1);
+                      saveLists(lists);
+                      renderListsView();
+                    });
+                  });
+
+                  tile.appendChild(card);
+                  tile.appendChild(remBtn);
+                  detailGrid.appendChild(tile);
+                });
+              }
+            }
+            return;
+          }
         }
-      });
 
-      renderAll();
+        listsOverviewEl.style.display = 'block';
+        listDetailEl.style.display = 'none';
+        if (!listsGridEl) return;
+        listsGridEl.innerHTML = '';
 
-      var syncSaveKeyBtn = document.getElementById('cloud-sync-save-key-btn');
-      var syncKeyInput = document.getElementById('cloud-sync-key-input');
-      var syncUploadBtn = document.getElementById('cloud-upload-btn');
-      var syncDownloadBtn = document.getElementById('cloud-download-btn');
+        if (lists.length === 0) {
+          listsGridEl.innerHTML = '<p class="empty-note">No lists yet. Click "+ New List" to create one.</p>';
+          return;
+        }
+
+        lists.forEach(function(lst) {
+          var card = document.createElement('div');
+          card.className = 'list-cover-card';
+
+          var openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'list-card-open-btn';
+
+          var art = document.createElement('div');
+          art.className = 'list-cover-art';
+          if (currentPosterFrame && currentPosterFrame !== 'none') {
+            art.style.backgroundImage = 'url("' + currentPosterFrame + '")';
+            art.style.backgroundSize = '100% 100%';
+            art.style.padding = '12px';
+          }
+          if (lst.coverSrc) {
+            var img = document.createElement('img');
+            img.src = lst.coverSrc;
+            img.alt = lst.name + ' cover';
+            img.onerror = function() { img.remove(); };
+            art.appendChild(img);
+          } else {
+            art.innerHTML = '<div class="fallback-title">' + escapeHtml(lst.name) + '</div>';
+          }
+
+          var footer = document.createElement('div');
+          footer.className = 'list-card-footer';
+          footer.innerHTML = '<div class="list-box-title">' + escapeHtml(lst.name) + '</div><div class="movie-meta">' + lst.items.length + ' item(s)</div>';
+
+          openBtn.appendChild(art);
+          openBtn.appendChild(footer);
+          openBtn.addEventListener('click', function() { activeListId = lst.id; renderListsView(); });
+          card.appendChild(openBtn);
+          listsGridEl.appendChild(card);
+        });
+      }
+
+      function openListEditorModal(listToEdit) {
+        if (!listEditorModal) return;
+        listCoverDataUrl = '';
+        listBannerDataUrl = '';
+        if (document.getElementById('le-cover-file')) document.getElementById('le-cover-file').value = '';
+        if (document.getElementById('le-banner-file')) document.getElementById('le-banner-file').value = '';
+        var delBtn = document.getElementById('le-delete-btn');
+
+        if (listToEdit) {
+          editingListId = listToEdit.id;
+          if (document.getElementById('le-title')) document.getElementById('le-title').textContent = 'Edit List';
+          if (document.getElementById('le-name-input')) document.getElementById('le-name-input').value = listToEdit.name || '';
+          if (document.getElementById('le-cover-url')) document.getElementById('le-cover-url').value = listToEdit.coverSrc || '';
+          if (document.getElementById('le-banner-url')) document.getElementById('le-banner-url').value = listToEdit.bannerSrc || '';
+          if (delBtn) delBtn.style.display = 'inline-flex';
+        } else {
+          editingListId = null;
+          if (document.getElementById('le-title')) document.getElementById('le-title').textContent = 'New List';
+          if (document.getElementById('le-name-input')) document.getElementById('le-name-input').value = '';
+          if (document.getElementById('le-cover-url')) document.getElementById('le-cover-url').value = '';
+          if (document.getElementById('le-banner-url')) document.getElementById('le-banner-url').value = '';
+          if (delBtn) delBtn.style.display = 'none';
+        }
+        listEditorModal.classList.add('is-open');
+      }
+
+      if (document.getElementById('new-list-btn')) document.getElementById('new-list-btn').addEventListener('click', function() { openListEditorModal(null); });
+      if (document.getElementById('list-detail-edit-art-btn')) {
+        document.getElementById('list-detail-edit-art-btn').addEventListener('click', function() {
+          var cur = lists.find(function(l) { return l.id === activeListId; });
+          if (cur) openListEditorModal(cur);
+        });
+      }
+      if (document.getElementById('list-detail-add-film-btn')) {
+        document.getElementById('list-detail-add-film-btn').addEventListener('click', function() {
+          if (topBrowseSearch) { topBrowseSearch.focus(); topBrowseSearch.placeholder = 'Type title to search & add...'; }
+        });
+      }
+      if (document.getElementById('list-detail-back-btn')) {
+        document.getElementById('list-detail-back-btn').addEventListener('click', function() { activeListId = null; renderListsView(); });
+      }
+      if (document.getElementById('le-close')) document.getElementById('le-close').addEventListener('click', function() { listEditorModal.classList.remove('is-open'); });
+      if (document.getElementById('le-cancel-btn')) document.getElementById('le-cancel-btn').addEventListener('click', function() { listEditorModal.classList.remove('is-open'); });
+      if (document.getElementById('le-clear-cover-btn')) {
+        document.getElementById('le-clear-cover-btn').addEventListener('click', function() {
+          listCoverDataUrl = '';
+          if (document.getElementById('le-cover-url')) document.getElementById('le-cover-url').value = '';
+          if (document.getElementById('le-cover-file')) document.getElementById('le-cover-file').value = '';
+        });
+      }
+      if (document.getElementById('le-clear-banner-btn')) {
+        document.getElementById('le-clear-banner-btn').addEventListener('click', function() {
+          listBannerDataUrl = '';
+          if (document.getElementById('le-banner-url')) document.getElementById('le-banner-url').value = '';
+          if (document.getElementById('le-banner-file')) document.getElementById('le-banner-file').value = '';
+        });
+      }
+      if (document.getElementById('le-cover-file')) {
+        document.getElementById('le-cover-file').addEventListener('change', function(e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function() { listCoverDataUrl = String(r.result || ''); if (document.getElementById('le-cover-url')) document.getElementById('le-cover-url').value = ''; };
+          r.readAsDataURL(f);
+        });
+      }
+      if (document.getElementById('le-banner-file')) {
+        document.getElementById('le-banner-file').addEventListener('change', function(e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function() { listBannerDataUrl = String(r.result || ''); if (document.getElementById('le-banner-url')) document.getElementById('le-banner-url').value = ''; };
+          r.readAsDataURL(f);
+        });
+      }
+
+      if (document.getElementById('list-editor-form')) {
+        document.getElementById('list-editor-form').addEventListener('submit', function(e) {
+          e.preventDefault();
+          var name = document.getElementById('le-name-input') ? document.getElementById('le-name-input').value.trim() : '';
+          if (!name) return;
+          var coverVal = listCoverDataUrl || (document.getElementById('le-cover-url') ? document.getElementById('le-cover-url').value.trim() : '');
+          var bannerVal = listBannerDataUrl || (document.getElementById('le-banner-url') ? document.getElementById('le-banner-url').value.trim() : '');
+
+          if (editingListId) {
+            var idx = lists.findIndex(function(l) { return l.id === editingListId; });
+            if (idx !== -1) {
+              lists[idx].name = name;
+              lists[idx].coverSrc = coverVal;
+              lists[idx].bannerSrc = bannerVal;
+            }
+          } else {
+            var newId = 'list-' + Date.now();
+            lists.unshift({ id: newId, name: name, coverSrc: coverVal, bannerSrc: bannerVal, items: [] });
+            activeListId = newId;
+          }
+          saveLists(lists);
+          listEditorModal.classList.remove('is-open');
+          renderListsView();
+        });
+      }
+
+      if (document.getElementById('le-delete-btn')) {
+        document.getElementById('le-delete-btn').addEventListener('click', function() {
+          if (!editingListId) return;
+          var delId = editingListId;
+          askConfirm('Delete List?', 'Delete this list permanently?', function() {
+            lists = lists.filter(function(l) { return l.id !== delId; });
+            if (activeListId === delId) activeListId = null;
+            saveLists(lists);
+            listEditorModal.classList.remove('is-open');
+            renderListsView();
+          });
+        });
+      }
+
+      // ===== CALENDAR VIEW =====
+      var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function getAvailableYears() {
+        var yearsSet = { 2026: true };
+        movies.forEach(function(m) {
+          if (m.watchedDate && /^\d{4}-\d{2}-\d{2}$/.test(m.watchedDate)) {
+            yearsSet[Number(m.watchedDate.slice(0, 4))] = true;
+          }
+        });
+        return Object.keys(yearsSet).map(Number).sort(function(a, b) { return b - a; });
+      }
+
+      function renderCalendarView() {
+        var years = getAvailableYears();
+        if (!selectedCalendarYear || years.indexOf(selectedCalendarYear) === -1) {
+          selectedCalendarYear = years.indexOf(2026) !== -1 ? 2026 : years[0];
+        }
+
+        var barLabel = document.getElementById('calendar-bar-label');
+        if (barLabel) barLabel.textContent = selectedCalendarYear + ' Watch Calendar';
+
+        var yearBtns = document.getElementById('calendar-year-buttons');
+        if (yearBtns) {
+          yearBtns.innerHTML = '';
+          years.forEach(function(yr) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'retro-btn' + (yr === selectedCalendarYear ? ' is-active' : '');
+            btn.textContent = String(yr);
+            btn.addEventListener('click', function() { selectedCalendarYear = yr; renderCalendarView(); });
+            yearBtns.appendChild(btn);
+          });
+        }
+
+        var byDay = {};
+        var monthsWithEntries = {};
+        movies.forEach(function(m) {
+          if (!m.watchedDate || !/^\d{4}-\d{2}-\d{2}$/.test(m.watchedDate)) return;
+          var parts = m.watchedDate.split('-');
+          if (Number(parts[0]) !== selectedCalendarYear) return;
+          var mIdx = Number(parts[1]) - 1;
+          var dNum = Number(parts[2]);
+          var key = mIdx + '-' + dNum;
+          if (!byDay[key]) byDay[key] = [];
+          byDay[key].push(m);
+          monthsWithEntries[mIdx] = true;
+        });
+
+        var container = document.getElementById('calendar-months-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        for (var mIdx = 0; mIdx < 12; mIdx++) {
+          if (!monthsWithEntries[mIdx]) continue;
+          var block = document.createElement('div');
+          block.className = 'calendar-month-block';
+          var titleEl = document.createElement('div');
+          titleEl.className = 'calendar-month-title';
+          titleEl.textContent = monthNames[mIdx] + ' ' + selectedCalendarYear;
+          block.appendChild(titleEl);
+
+          var wdRow = document.createElement('div');
+          wdRow.className = 'calendar-weekdays';
+          weekdayLabels.forEach(function(wd) {
+            var d = document.createElement('div');
+            d.textContent = wd;
+            wdRow.appendChild(d);
+          });
+          block.appendChild(wdRow);
+
+          var daysGrid = document.createElement('div');
+          daysGrid.className = 'calendar-days';
+          var firstDay = new Date(selectedCalendarYear, mIdx, 1).getDay();
+          var daysInMonth = new Date(selectedCalendarYear, mIdx + 1, 0).getDate();
+
+          for (var e = 0; e < firstDay; e++) {
+            var emptyCell = document.createElement('div');
+            emptyCell.className = 'cal-day is-empty';
+            daysGrid.appendChild(emptyCell);
+          }
+
+          for (var dNum = 1; dNum <= daysInMonth; dNum++) {
+            var cell = document.createElement('div');
+            cell.className = 'cal-day';
+            var numEl = document.createElement('div');
+            numEl.className = 'cal-day-num';
+            numEl.textContent = String(dNum);
+            cell.appendChild(numEl);
+
+            var dayEntries = byDay[mIdx + '-' + dNum] || [];
+            dayEntries.forEach(function(entry) {
+              var chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'cal-movie-chip';
+              chip.textContent = entry.title;
+              chip.title = entry.title;
+              chip.addEventListener('click', function() { openReviewModal(entry); });
+              cell.appendChild(chip);
+            });
+            daysGrid.appendChild(cell);
+          }
+          block.appendChild(daysGrid);
+          container.appendChild(block);
+        }
+
+        if (!container.children.length) {
+          container.innerHTML = '<p class="empty-note">No entries with watch dates in ' + selectedCalendarYear + ' yet.</p>';
+        }
+      }
+
+      // ===== MASTER RENDER =====
+      function renderAll() {
+        var reelBadge = document.getElementById('reel-count-badge');
+        if (reelBadge) reelBadge.textContent = movies.length + (movies.length === 1 ? ' entry' : ' entries');
+        renderHomeView();
+        renderShowsView();
+        renderListsView();
+        refreshRandomPickerOptions();
+        if (currentActiveView === 'calendar') renderCalendarView();
+      }
+
+      var saveKeyBtn = document.getElementById('cloud-sync-save-key-btn');
+      var keyInputEl = document.getElementById('cloud-sync-key-input');
+      var uploadBtn = document.getElementById('cloud-upload-btn');
+      var downloadBtn = document.getElementById('cloud-download-btn');
       var syncNowBtn = document.getElementById('cloud-sync-now-btn');
-      var syncPromptBtn = document.getElementById('cloud-sync-prompt-btn');
+      var promptKeyBtn = document.getElementById('cloud-sync-prompt-btn');
 
-      if (syncSaveKeyBtn && syncKeyInput) {
-        syncSaveKeyBtn.addEventListener('click', function() {
-          var clean = syncKeyInput.value.trim();
+      if (saveKeyBtn && keyInputEl) {
+        saveKeyBtn.addEventListener('click', function() {
+          var clean = keyInputEl.value.trim();
           try {
             if (clean) localStorage.setItem(SYNC_KEY_STORAGE, clean);
             else localStorage.removeItem(SYNC_KEY_STORAGE);
-            localStorage.setItem(SYNC_PROMPTED_STORAGE, '1');
           } catch (e) {}
           updateCloudSyncStatusUi();
           if (clean) smartSyncOnce(true);
         });
       }
-
-      if (syncUploadBtn) {
-        syncUploadBtn.addEventListener('click', async function() {
-          if (!getSyncKey()) {
-            promptForSyncKey(false);
-            return;
-          }
-          await pushCloudSnapshot(true);
-        });
-      }
-
-      if (syncDownloadBtn) {
-        syncDownloadBtn.addEventListener('click', async function() {
-          if (!getSyncKey()) {
-            promptForSyncKey(false);
-            return;
-          }
-          await pullCloudSnapshot(true);
-        });
-      }
-
-      if (syncNowBtn) {
-        syncNowBtn.addEventListener('click', async function() {
-          if (!getSyncKey()) {
-            promptForSyncKey(false);
-            return;
-          }
-          await smartSyncOnce(true);
-        });
-      }
-
-      if (syncPromptBtn) {
-        syncPromptBtn.addEventListener('click', function() {
-          promptForSyncKey(false);
-        });
-      }
+      if (uploadBtn) uploadBtn.addEventListener('click', function() { pushCloudSnapshot(true); });
+      if (downloadBtn) downloadBtn.addEventListener('click', function() { pullCloudSnapshot(true); });
+      if (syncNowBtn) syncNowBtn.addEventListener('click', function() { smartSyncOnce(true); });
+      if (promptKeyBtn) promptKeyBtn.addEventListener('click', function() { promptForSyncKey(false); });
 
       updateCloudSyncStatusUi();
-      if (cloudClient && !getSyncKey() && !localStorage.getItem(SYNC_PROMPTED_STORAGE)) {
-        setTimeout(function() { promptForSyncKey(true); }, 500);
-      } else if (cloudClient && getSyncKey()) {
-        pullCloudSnapshot(false);
-      }
+      renderAll();
 
-      window.addEventListener('focus', function() {
-        if (cloudClient && getSyncKey()) pullCloudSnapshot(false);
-      });
+      if (cloudClient && getSyncKey()) {
+        smartSyncOnce(false);
+        setInterval(function() {
+          if (!document.hidden && getSyncKey()) {
+            pullCloudSnapshot(false);
+          }
+        }, 12000);
+        document.addEventListener('visibilitychange', function() {
+          if (!document.hidden && getSyncKey()) {
+            pullCloudSnapshot(false);
+          }
+        });
+      }
     });
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
-      });
-    }
   </script>
 </body>
 </html>
