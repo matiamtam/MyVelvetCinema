@@ -4409,9 +4409,16 @@ var MP3_TRACKS = [
             };
           }));
 
-          // Exclude comments with more dislikes than likes, then sort by true positive likes
+          // Block specific usernames and hide low-rated (<= 1 star) hate comments
+          var blockedUsers = ['oyoy'];
+
           return enriched
-            .filter(function(item) { return item.likes >= item.dislikes; })
+            .filter(function(item) {
+              var uname = (item.username || '').toLowerCase().trim();
+              if (blockedUsers.indexOf(uname) !== -1) return false;
+              if (item.stars > 0 && item.stars <= 1) return false;
+              return item.likes > 0;
+            })
             .sort(function(a, b) { return b.likes - a.likes; })
             .slice(0, 8);
         } catch (e) {
