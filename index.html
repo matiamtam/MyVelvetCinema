@@ -4396,7 +4396,7 @@ var MP3_TRACKS = [
       var homeBrandBtn = document.getElementById('home-nav-btn');
       if (homeBrandBtn) homeBrandBtn.addEventListener('click', function() { switchView('home'); });
       if (navTabButtons.home) navTabButtons.home.addEventListener('click', function() { switchView('home'); });
-      if (navTabButtons.books) navTabButtons.books.addEventListener('click', function() { renderReadingLogs(); switchView('books'); });
+      if (navTabButtons.books) navTabButtons.books.addEventListener('click', function() { if (typeof renderReadingLogs === 'function') renderReadingLogs(); switchView('books'); });
       if (navTabButtons.shows) navTabButtons.shows.addEventListener('click', function() { switchView('shows'); });
       if (navTabButtons.lists) navTabButtons.lists.addEventListener('click', function() { activeListId = null; switchView('lists'); });
       if (navTabButtons.calendar) navTabButtons.calendar.addEventListener('click', function() { switchView('calendar'); });
